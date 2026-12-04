@@ -1,7 +1,7 @@
-Cryo est une appli de gestion de budget simple et complète. Elle suit revenus, dépenses, cartes, dettes, placements et objectifs d'épargne, et montre tout dans une vue d'ensemble claire.
+Bambua est une appli de gestion de budget simple et complète. Elle suit revenus, dépenses, cartes, dettes, placements et objectifs d'épargne, et montre tout dans une vue d'ensemble claire.
 
 <b>Saisissez comme vous parlez</b>
-Écrivez ou dites « déjeuner 15 € par carte bancaire » ou « télé 800 en 4 fois avec la carte de crédit ». Cryo comprend le montant, la catégorie, le compte, la date et même le paiement en plusieurs fois. Vous n'avez qu'à vérifier et enregistrer. Il apprend aussi de vos corrections.
+Écrivez ou dites « déjeuner 15 € par carte bancaire » ou « télé 800 en 4 fois avec la carte de crédit ». Bambua comprend le montant, la catégorie, le compte, la date et même le paiement en plusieurs fois. Vous n'avez qu'à vérifier et enregistrer. Il apprend aussi de vos corrections.
 
 <b>Ce que vous trouverez</b>
 <ul>
@@ -19,10 +19,13 @@ Cryo est une appli de gestion de budget simple et complète. Elle suit revenus, 
 <li>Virements entre comptes</li>
 </ul>
 
+<b>Saldito, ton assistant financier (facultatif)</b>
+Demande avec tes mots et il te propose les changements : rien n’est écrit tant que tu ne confirmes pas à l’écran. Il est désactivé et le reste de l’app fonctionne pareil sans lui. Plan gratuit : 2 propositions par jour. Saldito Pro : 10 par jour, pour 14 900 COP par mois ou 149 000 COP par an en abonnement facultatif sur Google Play (Google Play affiche le prix dans ta devise). Gère ou annule-le sur Google Play.
+
 <b>Une vraie confidentialité</b>
 <ul>
-<li>Vos données restent sur votre téléphone. Seul Saldito, si vous l'activez, utilise internet, et il n'écrit jamais les montants à votre place</li>
-<li>Sans inscription, sans pub et sans pistage</li>
+<li>Tes données restent sur ton téléphone. Seul Saldito, si tu l’actives, utilise internet : il envoie ce que tu lui écris et un résumé agrégé de tes finances (jamais les noms de tes comptes ou cartes, ni tes opérations ou notes) au serveur de Bambua, qui ne les garde pas</li>
+<li>Pas de compte, pas de pub, pas de pistage, pas d’analyse. Saldito Pro est un abonnement facultatif géré par Google Play</li>
 <li>Verrouillage par empreinte, visage ou code du téléphone</li>
 <li>Option pour masquer les montants à l'écran</li>
 <li>Sauvegarde automatique dans un dossier du téléphone ou dans votre cloud (Google Drive, Nextcloud…) : c'est l'appli du cloud qui envoie le fichier</li>

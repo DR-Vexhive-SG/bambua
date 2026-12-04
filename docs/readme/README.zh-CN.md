@@ -28,6 +28,8 @@
   <img src="../../fastlane/metadata/android/zh-CN/images/phoneScreenshots/6.png" width="19%" alt="深色模式">
 </p>
 
+> **Bambua 说明（2026-12-04）：** 本页是原项目 Cryo 的 README，仅作参考保留，内容描述的是 Cryo。Bambua 继承了这些全部功能，并新增了可选助手 Saldito（需要联网，开启前保持关闭）。Bambua 的当前行为请见[英文 README](../../README.md)。
+
 ## 它能做什么
 
 - **用一句话或语音记账。** 写下或说出“午饭 35”或“电视 1400 分10期 信用卡”。Cryo 能听懂金额、分类、账户、日期和分期数。你只需确认并保存。

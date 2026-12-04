@@ -1567,4 +1567,5 @@
     <string name="saldito_plan_pendiente_servidor">Dein Kauf ist bei Google Play registriert. Der Plan wird aktiv, sobald der Server ihn bestätigt; komm in ein paar Minuten wieder.</string>
     <string name="saldito_plan_rechazada">Der Server hat diesen Kauf nicht akzeptiert: %1$s</string>
     <string name="saldito_plan_sin_compra">Auf diesem Google-Konto gibt es keinen aktiven Kauf von Saldito Pro.</string>
+    <string name="saldito_plan_condiciones">Optionales Abo. Es verlängert sich von selbst, bis du es in Google Play kündigst, wo du es auch verwalten kannst.</string>
 </resources>

@@ -1,7 +1,7 @@
-Cryo è un'app di gestione delle spese semplice e completa. Registra entrate, uscite, carte di credito, debiti, investimenti e obiettivi di risparmio, e mostra tutto in una panoramica chiara.
+Bambua è un'app di gestione delle spese semplice e completa. Registra entrate, uscite, carte di credito, debiti, investimenti e obiettivi di risparmio, e mostra tutto in una panoramica chiara.
 
 <b>Registra come parli</b>
-Scrivi o di' "pranzo 14 con bancomat" o "tv 1000 in 10 rate con carta di credito". Cryo capisce l'importo, la categoria, il conto, la data e perfino le rate. Tu controlli e salvi. Impara anche dalle tue correzioni.
+Scrivi o di' "pranzo 14 con bancomat" o "tv 1000 in 10 rate con carta di credito". Bambua capisce l'importo, la categoria, il conto, la data e perfino le rate. Tu controlli e salvi. Impara anche dalle tue correzioni.
 
 <b>Cosa trovi</b>
 <ul>
@@ -19,10 +19,13 @@ Scrivi o di' "pranzo 14 con bancomat" o "tv 1000 in 10 rate con carta di credito
 <li>Trasferimenti tra conti</li>
 </ul>
 
+<b>Saldito, il tuo assistente di soldi (facoltativo)</b>
+Chiedi con le tue parole e ti propone le modifiche: non scrive niente finché non confermi sullo schermo. È disattivato e il resto dell’app funziona uguale senza di lui. Piano gratuito: 2 proposte al giorno. Saldito Pro: 10 al giorno, a 14.900 COP al mese o 149.000 COP all’anno come abbonamento facoltativo su Google Play (Google Play mostra il prezzo nella tua valuta). Gestisci o annulla su Google Play.
+
 <b>Privacy vera</b>
 <ul>
-<li>I tuoi dati restano sul telefono. Solo Saldito, se lo attivi, usa internet, e non scrive mai gli importi al posto tuo</li>
-<li>Senza registrazione, senza pubblicità e senza tracciamento</li>
+<li>I tuoi dati restano sul telefono. Solo Saldito, se lo attivi, usa internet: invia ciò che gli scrivi e un riepilogo aggregato delle tue finanze (mai i nomi dei tuoi conti o carte, né i tuoi movimenti o note) al server di Bambua, che non li conserva</li>
+<li>Nessun account, nessuna pubblicità, nessun tracciamento, nessuna analisi. Saldito Pro è un abbonamento facoltativo gestito da Google Play</li>
 <li>Blocco con impronta, volto o codice del telefono</li>
 <li>Opzione per nascondere gli importi sullo schermo</li>
 <li>Backup automatico in una cartella del telefono o nel tuo cloud (Google Drive, Nextcloud e altri): il caricamento lo fa l'app del cloud</li>

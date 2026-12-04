@@ -28,6 +28,8 @@ App Android de finanças pessoais: simples de usar, completo, offline e de códi
   <img src="../../fastlane/metadata/android/pt-BR/images/phoneScreenshots/6.png" width="19%" alt="Modo escuro">
 </p>
 
+> **Nota do Bambua (2026-12-04):** esta página é o README do projeto original, o Cryo, guardado como referência. Ela descreve o Cryo. O Bambua herda todos esses recursos e acrescenta o Saldito, um assistente opcional que usa internet e fica desligado até você ativá-lo. O comportamento atual do Bambua está no [README em inglês](../../README.md).
+
 ## O que ele faz
 
 - **Registro por frase ou voz.** Escreva ou fale "almoço 32,50 no débito" ou "tv 1300 em 10x no cartão". O Cryo entende o valor, a categoria, a conta, a data e as parcelas. Você só confere e salva.

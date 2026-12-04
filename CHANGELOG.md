@@ -2,6 +2,17 @@
 
 **English** · [Português](docs/CHANGELOG.pt-BR.md)
 
+## Unreleased — Saldito, the money assistant
+
+Branch `feature/saldito-protocolo`. Operator decisions D1–D15 (2026-12-04). **Not released: the version number is still 0.3.0.**
+
+- **Saldito, optional money assistant.** You write what you want in your own words and it proposes the changes; nothing is written until you confirm on a sheet that shows which account, category, goal, debt or transaction each change touches. It is off until you turn it on. Free plan: 2 proposals a day. The engine is not in the app: the phone talks only to the Bambua server.
+- **The app now declares `INTERNET`.** It is used only by Saldito's client (`data/SalditoHttpGateway.kt`). What it sends: what you type, an aggregate summary (state, months of coverage, weekly balance and income, streak), the names of categories and goals and the type of each account. It never sends account or card names, transactions or notes (catalog with positional references).
+- **Saldito Pro** (10 proposals a day): Google Play Billing Library **9.1.0** — Play no longer accepts version 7 since November 1st, 2026. The plan turns on only when the server validates the Google Play receipt; it expires on its own, and the phone asks Play again only if it has already seen a purchase or the plan is about to expire.
+- **Privacy in the build**: the Play Billing library's usage logger (which reports API usage to Google) and its unused `play-services-location` dependency are excluded. Licenses of every dependency are pinned by `DependencyLicenseTest`; the one non-free component is documented in `NOTICE`.
+- **Disconnecting the assistant** also deletes the anonymous account on the server.
+- **Truthful texts**: store title and descriptions now say Bambua (they said Cryo) and no longer claim the app has no internet permission; README and onboarding consent describe what Saldito sends.
+
 ## 0.3.0 — themes, depth and stateful Saldito
 
 Themes phase v0.3 (PROMPT-TEMAS): selectable backgrounds, colors with depth and the character tied to financial health.

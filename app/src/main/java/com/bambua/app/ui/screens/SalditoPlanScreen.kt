@@ -188,6 +188,13 @@ fun SalditoPlanScreen(billing: SalditoBilling? = null, gateway: SalditoGateway? 
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(top = 4.dp),
                     )
+                    // Play pide decir junto al precio que la suscripción se renueva y dónde se cancela.
+                    Text(
+                        Res.s(R.string.saldito_plan_condiciones),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                     Text(
                         Res.s(R.string.saldito_plan_beneficio_cupos),
                         style = MaterialTheme.typography.bodyMedium,

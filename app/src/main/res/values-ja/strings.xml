@@ -1540,4 +1540,5 @@
     <string name="saldito_plan_pendiente_servidor">購入は Google Play に記録されました。サーバーが検証し次第、プランが有効になります。数分後にまた開いてください。</string>
     <string name="saldito_plan_rechazada">サーバーがこの購入を受け付けませんでした: %1$s</string>
     <string name="saldito_plan_sin_compra">この Google アカウントには有効な Saldito Pro の購入がありません。</string>
+    <string name="saldito_plan_condiciones">任意のサブスクリプションです。Google Play で解約するまで自動更新され、Google Play で管理できます。</string>
 </resources>

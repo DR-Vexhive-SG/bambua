@@ -1567,4 +1567,5 @@
     <string name="saldito_plan_pendiente_servidor">Ton achat est enregistré sur Google Play. Le plan s’active dès que le serveur le valide ; reviens dans quelques minutes.</string>
     <string name="saldito_plan_rechazada">Le serveur n’a pas accepté cet achat : %1$s</string>
     <string name="saldito_plan_sin_compra">Il n’y a pas d’achat Saldito Pro actif sur ce compte Google.</string>
+    <string name="saldito_plan_condiciones">Abonnement facultatif. Il se renouvelle tout seul jusqu’à ce que tu l’annules dans Google Play, où tu peux aussi le gérer.</string>
 </resources>

@@ -1692,4 +1692,5 @@
     <string name="saldito_plan_pendiente_servidor">A sua compra ficou registrada no Google Play. O plano é ativado assim que o servidor a validar; volte em alguns minutos.</string>
     <string name="saldito_plan_rechazada">O servidor não aceitou esta compra: %1$s</string>
     <string name="saldito_plan_sin_compra">Não há uma compra ativa do Saldito Pro nesta conta do Google.</string>
+    <string name="saldito_plan_condiciones">Assinatura opcional. Ela é renovada sozinha até você cancelar no Google Play, onde também é gerenciada.</string>
 </resources>

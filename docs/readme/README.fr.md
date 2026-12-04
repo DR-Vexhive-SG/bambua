@@ -28,6 +28,8 @@ Application Android de finances personnelles : simple, complète, hors ligne et 
   <img src="../../fastlane/metadata/android/fr-FR/images/phoneScreenshots/6.png" width="19%" alt="Mode sombre">
 </p>
 
+> **Remarque de Bambua (04/12/2026) :** cette page est le README du projet d’origine, Cryo, gardé comme référence. Elle décrit Cryo. Bambua reprend toutes ces fonctions et ajoute Saldito, un assistant facultatif qui utilise internet et reste désactivé tant que tu ne l’actives pas. Le comportement actuel de Bambua est décrit dans le [README en anglais](../../README.md).
+
 ## Ce qu'elle fait
 
 - **Saisie par phrase ou à la voix.** Écrivez ou dites « déjeuner 12,50 par carte bancaire » ou « télé 500 en 10 fois avec la carte de crédit ». Cryo comprend le montant, la catégorie, le compte, la date et les échéances. Vous n'avez qu'à vérifier et enregistrer.

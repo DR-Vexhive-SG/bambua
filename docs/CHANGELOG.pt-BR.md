@@ -2,6 +2,17 @@
 
 [English](../CHANGELOG.md) · **Português**
 
+## Não publicado — Saldito, o assistente de dinheiro
+
+Branch `feature/saldito-protocolo`. Decisões D1–D15 do operador (2026-12-04). **Ainda não lançado: a versão continua 0.3.0.**
+
+- **Saldito, assistente de dinheiro opcional.** Você pede com suas palavras e ele propõe as mudanças; nada é escrito até você confirmar numa folha que mostra a qual conta, categoria, meta, dívida ou lançamento cada mudança vai. Ele vem desligado. Plano gratuito: 2 propostas por dia. O motor não está no app: o celular só fala com o servidor do Bambua.
+- **O app agora declara `INTERNET`.** Só o cliente do Saldito usa (`data/SalditoHttpGateway.kt`). O que ele envia: o que você digita, um resumo agregado (estado, meses de cobertura, saldo e receita da semana, sequência de dias), os nomes das categorias e metas e o tipo de cada conta. Nunca envia nomes de contas ou cartões, nem lançamentos ou notas (catálogo com referências posicionais).
+- **Saldito Pro** (10 propostas por dia): Google Play Billing Library **9.1.0** — o Play não aceita mais a versão 7 desde 1º de novembro de 2026. O plano só é ativado quando o servidor valida o recibo do Google Play; vence sozinho, e o celular só consulta o Play de novo se já viu uma compra ou se o plano está para vencer.
+- **Privacidade na compilação**: o logger de uso da biblioteca do Play Billing (que reportaria o uso da API ao Google) e a dependência `play-services-location`, não usada, ficam fora. As licenças de todas as dependências são fixadas pelo `DependencyLicenseTest`; o único componente não livre está documentado no `NOTICE`.
+- **Desconectar o assistente** também apaga a conta anônima no servidor.
+- **Textos verdadeiros**: o título e as descrições da loja agora dizem Bambua (diziam Cryo) e não afirmam mais que o app não tem permissão de internet; o README e o consentimento do onboarding descrevem o que o Saldito envia.
+
 ## 0.3.0 — temas, profundidad y Saldito estatal
 
 Fase de temas v0.3 (PROMPT-TEMAS): fondos seleccionables, colores con profundidad y el personaje ligado a la salud financiera.

@@ -1,7 +1,7 @@
-Cryo é um app de organização financeira simples de usar e completo. Ele registra entradas, saídas, cartões, dívidas, investimentos e metas, e mostra tudo numa visão geral clara.
+Bambua é um app de organização financeira simples de usar e completo. Ele registra entradas, saídas, cartões, dívidas, investimentos e metas, e mostra tudo numa visão geral clara.
 
 <b>Registre do jeito que você fala</b>
-Escreva ou diga "almoço 32,50 no débito" ou "tv 1200 em 10x no cartão". O Cryo entende o valor, a categoria, a conta, a data e até as parcelas. Você só confere e salva. Ele também aprende com as suas correções.
+Escreva ou diga "almoço 32,50 no débito" ou "tv 1200 em 10x no cartão". O Bambua entende o valor, a categoria, a conta, a data e até as parcelas. Você só confere e salva. Ele também aprende com as suas correções.
 
 <b>O que você encontra</b>
 <ul>
@@ -19,10 +19,13 @@ Escreva ou diga "almoço 32,50 no débito" ou "tv 1200 em 10x no cartão". O Cry
 <li>Transferências entre contas</li>
 </ul>
 
+<b>Saldito, seu assistente de dinheiro (opcional)</b>
+Peça com suas palavras e ele propõe as mudanças: nada é escrito até você confirmar na tela. Ele vem desligado e o resto do app funciona igual sem ele. Plano gratuito: 2 propostas por dia. Saldito Pro: 10 por dia, por COP 14.900 por mês ou COP 149.000 por ano como assinatura opcional no Google Play (o Google Play mostra o preço na sua moeda). Gerencie ou cancele no Google Play.
+
 <b>Privacidade de verdade</b>
 <ul>
-<li>Os dados ficam no seu celular. Só o Saldito, se você ativar, usa internet, e ele nunca escreve valores por você</li>
-<li>Sem cadastro, sem anúncios e sem rastreamento</li>
+<li>Seus dados ficam no seu celular. Só o Saldito, se você ativar, usa internet: ele envia o que você escreve para ele e um resumo agregado das suas finanças (nunca os nomes das suas contas ou cartões, nem seus lançamentos ou notas) ao servidor do Bambua, que não guarda nada disso</li>
+<li>Sem cadastro, sem anúncios, sem rastreamento e sem análise. O Saldito Pro é uma assinatura opcional gerenciada pelo Google Play</li>
 <li>Bloqueio com digital, rosto ou senha do celular</li>
 <li>Modo para esconder os valores da tela</li>
 <li>Backup automático numa pasta do celular ou na sua nuvem (Google Drive, Nextcloud e outras): quem envia o arquivo é o app da nuvem</li>

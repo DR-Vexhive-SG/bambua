@@ -1567,4 +1567,5 @@
     <string name="saldito_plan_pendiente_servidor">आपकी खरीद Google Play पर दर्ज हो गई है। सर्वर जैसे ही इसकी पुष्टि करेगा, प्लान सक्रिय हो जाएगा; कुछ मिनटों में फिर से आएँ।</string>
     <string name="saldito_plan_rechazada">सर्वर ने यह खरीद स्वीकार नहीं की: %1$s</string>
     <string name="saldito_plan_sin_compra">इस Google खाते पर Saldito Pro की कोई सक्रिय खरीद नहीं है।</string>
+    <string name="saldito_plan_condiciones">वैकल्पिक सदस्यता। Google Play में रद्द करने तक यह अपने आप नवीनीकृत होती है और वहीं से प्रबंधित होती है।</string>
 </resources>

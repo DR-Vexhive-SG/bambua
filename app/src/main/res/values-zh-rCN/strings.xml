@@ -1540,4 +1540,5 @@
     <string name="saldito_plan_pendiente_servidor">您的购买已记录在 Google Play。服务器验证后方案即会生效，请几分钟后回来。</string>
     <string name="saldito_plan_rechazada">服务器未接受此次购买：%1$s</string>
     <string name="saldito_plan_sin_compra">此 Google 账号没有有效的 Saldito Pro 购买。</string>
+    <string name="saldito_plan_condiciones">可选订阅。在 Google Play 中取消前会自动续订，也可在 Google Play 中管理。</string>
 </resources>

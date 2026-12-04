@@ -1,7 +1,7 @@
-Cryo es una app de finanzas personales sencilla y completa. Registra ingresos, gastos, tarjetas, deudas, inversiones y metas de ahorro, y lo muestra todo en un resumen claro.
+Bambua es una app de finanzas personales sencilla y completa. Registra ingresos, gastos, tarjetas, deudas, inversiones y metas de ahorro, y lo muestra todo en un resumen claro.
 
 <b>Registra como hablas</b>
-Escribe o di "almuerzo 12,50 con débito" o "tele 600 en 12 cuotas con tarjeta". Cryo entiende el importe, la categoría, la cuenta, la fecha y hasta las cuotas. Tú solo revisas y guardas. También aprende de tus correcciones.
+Escribe o di "almuerzo 12,50 con débito" o "tele 600 en 12 cuotas con tarjeta". Bambua entiende el importe, la categoría, la cuenta, la fecha y hasta las cuotas. Tú solo revisas y guardas. También aprende de tus correcciones.
 
 <b>Lo que encontrarás</b>
 <ul>
@@ -19,10 +19,13 @@ Escribe o di "almuerzo 12,50 con débito" o "tele 600 en 12 cuotas con tarjeta".
 <li>Transferencias entre cuentas</li>
 </ul>
 
+<b>Saldito, tu asistente de dinero (opcional)</b>
+Pedile algo con tus palabras y te propone los cambios: no se escribe nada hasta que lo confirmás en pantalla. Viene desactivado y el resto de la app funciona igual sin él. Plan gratuito: 2 propuestas al día. Saldito Pro: 10 al día, por 14.900 COP al mes o 149.000 COP al año como suscripción opcional en Google Play (Google Play muestra el precio en tu moneda). Se gestiona o se cancela en Google Play.
+
 <b>Privacidad de verdad</b>
 <ul>
-<li>Tus datos se quedan en tu móvil. Solo Saldito, si lo activás, usa internet, y nunca escribe importes por vos</li>
-<li>Sin registro, sin anuncios y sin rastreo</li>
+<li>Tus datos se quedan en tu móvil. Solo Saldito, si lo activás, usa internet: envía lo que le escribas y un resumen agregado de tus finanzas (nunca los nombres de tus cuentas o tarjetas, ni tus movimientos o notas) al servidor de Bambua, que no los guarda</li>
+<li>Sin registro, sin anuncios, sin rastreo y sin analítica. Saldito Pro es una suscripción opcional gestionada por Google Play</li>
 <li>Bloqueo con huella, rostro o el PIN del móvil</li>
 <li>Opción para ocultar los importes en pantalla</li>
 <li>Copia automática en una carpeta del móvil o en tu nube (Google Drive, Nextcloud y otras): la subida la hace la app de la nube</li>

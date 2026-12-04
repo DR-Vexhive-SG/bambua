@@ -28,6 +28,8 @@ Android용 가계부 앱: 쉽고, 기능이 충분하고, 오프라인으로 동
   <img src="../../fastlane/metadata/android/ko-KR/images/phoneScreenshots/6.png" width="19%" alt="다크 모드">
 </p>
 
+> **Bambua 안내(2026-12-04):** 이 문서는 원래 프로젝트인 Cryo의 README를 참고용으로 보관한 것입니다. 내용은 Cryo를 설명합니다. Bambua는 이 기능을 모두 물려받고, 선택형 도우미 Saldito(인터넷 사용, 켜기 전에는 꺼짐)를 추가했습니다. Bambua의 현재 동작은 [영어 README](../../README.md)를 참고하세요.
+
 ## 할 수 있는 일
 
 - **문장이나 음성으로 기록.** "점심 12000"이나 "TV 480000 10개월 할부"라고 쓰거나 말하세요. Cryo가 금액, 카테고리, 계좌, 날짜, 할부 개월 수를 알아듣습니다. 확인하고 저장만 하면 돼요.

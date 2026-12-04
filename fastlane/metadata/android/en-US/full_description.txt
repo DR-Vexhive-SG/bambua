@@ -1,7 +1,7 @@
-Cryo is a simple yet complete personal finance app. It tracks income, expenses, credit cards, debts, investments and savings goals, and shows everything in one clear overview.
+Bambua is a simple yet complete personal finance app. It tracks income, expenses, credit cards, debts, investments and savings goals, and shows everything in one clear overview.
 
 <b>Log money the way you talk</b>
-Type or say a phrase like "lunch 32.50 on debit" or "tv 1200 in 10 installments on credit card". Cryo understands the amount, category, account, date and even installments. You just check and save. It also learns from your corrections.
+Type or say a phrase like "lunch 32.50 on debit" or "tv 1200 in 10 installments on credit card". Bambua understands the amount, category, account, date and even installments. You just check and save. It also learns from your corrections.
 
 <b>Features</b>
 <ul>
@@ -19,10 +19,13 @@ Type or say a phrase like "lunch 32.50 on debit" or "tv 1200 in 10 installments 
 <li>Transfers between accounts</li>
 </ul>
 
+<b>Saldito, your money assistant (optional)</b>
+Ask in your own words and it proposes the changes: nothing is written until you confirm on screen. It is off until you turn it on, and the rest of the app works the same without it. Free plan: 2 proposals a day. Saldito Pro: 10 a day, for COP 14,900 a month or COP 149,000 a year as an optional Google Play subscription (Google Play shows the price in your currency). Manage or cancel it in Google Play.
+
 <b>Real privacy</b>
 <ul>
-<li>Your data stays on your phone. Only Saldito, if you turn it on, uses the internet, and it never writes amounts for you</li>
-<li>No account, no ads, no tracking</li>
+<li>Your data stays on your phone. Only Saldito, if you turn it on, uses the internet: it sends what you type to it and an aggregate summary of your finances (never your account or card names, transactions or notes) to Bambua's server, which does not keep it</li>
+<li>No account, no ads, no tracking, no analytics. Saldito Pro is an optional subscription handled by Google Play</li>
 <li>Lock with fingerprint, face or your device PIN</li>
 <li>Option to hide amounts on screen</li>
 <li>Automatic backup to a folder on your phone or to your cloud (Google Drive, Nextcloud and others): the cloud app does the uploading</li>

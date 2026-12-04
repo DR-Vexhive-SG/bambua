@@ -1567,4 +1567,5 @@
     <string name="saldito_plan_pendiente_servidor">L’acquisto è registrato su Google Play. Il piano si attiva non appena il server lo convalida; torna tra qualche minuto.</string>
     <string name="saldito_plan_rechazada">Il server non ha accettato questo acquisto: %1$s</string>
     <string name="saldito_plan_sin_compra">Non c’è un acquisto attivo di Saldito Pro su questo account Google.</string>
+    <string name="saldito_plan_condiciones">Abbonamento facoltativo. Si rinnova da solo finché non lo annulli su Google Play, dove puoi anche gestirlo.</string>
 </resources>

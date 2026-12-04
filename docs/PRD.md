@@ -112,7 +112,7 @@ Toda decisão é conferida contra estes princípios, nesta ordem de prioridade.
 
 | ID | Fora do escopo | Por quê |
 |---|---|---|
-| ESC-01 | Internet em geral, sincronização própria, conta online | PRI-01. A única conexão do app é a do motor do Saldito, e só quando a pessoa ativa (RNF-PRIV-01). A nuvem só entra pelo seletor de arquivos do Android (o app da nuvem envia). |
+| ESC-01 | Internet em geral, sincronização própria, conta online | PRI-01. A única conexão do app é a do motor do Saldito, e só quando a pessoa ativa (RNF-PRIV-01). A nuvem só entra pelo seletor de arquivos do Android (o app da nuvem envia). Fork Bambua (D8/D9, 2026-12-04): además la suscripción Saldito Pro va por Google Play Billing, que habla con la app de Play Store por IPC, no por `INTERNET`. |
 | ESC-02 | Open Finance / conexão com bancos | Exige internet e instituição autorizada; decidido importar arquivos (CLAUDE.md, seção 13). Se um dia voltar, será outro app, nunca o principal. |
 | ESC-03 | Anúncios, analytics, crash reporting online | PRI-01. |
 | ESC-04 | Várias moedas ao mesmo tempo (conversão entre moedas) | Decidido (04/11/2026): **uma moeda para o app todo** (RF-MOE-01). Sem internet não há cotação; compras internacionais entram pelo valor na moeda da fatura. |
@@ -498,8 +498,8 @@ Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para 
 
 | ID | Requisito | Como se confere | Status |
 |---|---|---|---|
-| RNF-PRIV-01 | **Rede só para o Saldito, via backend do operador** (D1/D10, 2026-12-04). Permissões declaradas: `INTERNET`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`. A conexão fica confinada a `SalditoHttpGateway`: sessão anônima + proposta no servidor (/v1/session e /v1/propose), que é quem fala com o provedor; a chave do LLM não está no telefone nem no repositório, e os prompts do motor também não (vivem no servidor). Fora do Saldito, o app continua offline. | `PrdConformanceTest` | ✅ |
-| RNF-PRIV-02 | Sem bibliotecas de analytics, anúncios ou crash reporting. | Revisão de dependências (PRC-07) | ✅ |
+| RNF-PRIV-01 | **Rede só para o Saldito, via backend do operador** (D1/D10, 2026-12-04). Permissões declaradas: `INTERNET`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`. A conexão fica confinada a `SalditoHttpGateway`: sessão anônima + proposta no servidor (/v1/session e /v1/propose), que é quem fala com o provedor; a chave do LLM não está no telefone nem no repositório, e os prompts do motor também não (vivem no servidor). Fora do Saldito, o app continua offline. | `PrdConformanceTest` | ✅ (fork Bambua, 2026-12-04: Google Play Billing 9.1.0 añade el permiso `com.android.vending.BILLING`; su registro de uso hacia Google se excluye de la compilación, ver `NOTICE` y `DependencyLicenseTest`) |
+| RNF-PRIV-02 | Sem bibliotecas de analytics, anúncios ou crash reporting. Fork Bambua (2026-12-04): a Play Billing Library traz um logger que registraria o uso da API para a Google; o artefato que o envia, `transport-backend-cct`, fica fora da compilação (medido en el emulador el 2026-12-04: 0 eventos encolados tras conectar con Play). | Revisão de dependências (PRC-07) e `DependencyLicenseTest` | ✅ |
 | RNF-PRIV-03 | `android:allowBackup="false"`; transferência entre aparelhos sem permissões do backup e sem o modo de teste. | `PrdConformanceTest` + revisão | ✅ |
 | RNF-PRIV-04 | Nunca colocar extratos reais no repositório (nem em testes). | `PrdConformanceTest` (sem `.ofx/.csv/.xlsx/.pdf` versionados) | ✅ |
 | RNF-SEG-01 | Chave de assinatura nunca no git (`keystore/` no `.gitignore`). | `PrdConformanceTest` | ✅ |
@@ -745,7 +745,7 @@ Uma mudança só está pronta quando **tudo** abaixo é verdade:
 
 1. Clone limpo do commit exato; copiar a pasta `keystore/` (fora do git); `./gradlew assembleRelease --no-daemon`.
 2. `apksigner verify --print-certs`: SHA-256 `6e13e284c2f00b72473589391776ed2f28dbad5506f515de3fac99a364a3a2e7`.
-3. `aapt2 dump badging`: versão certa, **com `INTERNET`** e só ele além de `POST_NOTIFICATIONS` e `USE_BIOMETRIC`.
+3. `aapt2 dump badging`: versão certa, **com `INTERNET`** e só ele além de `POST_NOTIFICATIONS` e `USE_BIOMETRIC` (fork Bambua: também `com.android.vending.BILLING`, trazido pela Play Billing Library).
 4. Reprodutibilidade: segunda compilação de outro clone limpo, **sem cache** (`--no-build-cache --rerun-tasks`), com o mesmo
    SHA-256 de arquivo.
 5. Apagar as cópias da chave usadas na compilação.
@@ -753,6 +753,10 @@ Uma mudança só está pronta quando **tudo** abaixo é verdade:
 ### 11.7 Dependências e segurança (PRC-07)
 
 - Biblioteca nova só com decisão registrada no CLAUDE.md (seção 13): por quê, tamanho, licença compatível com AGPL, sem rede.
+  - Exceção registrada (fork Bambua, D8/D9, 2026-12-04): **Google Play Billing Library 9.1.0**. Por quê: é a única forma de vender a
+    assinatura Saldito Pro no Google Play (D8); a 7.x não é mais aceita pelo Play desde 2026-11-01. Licença: "Android Software
+    Development Kit License", propietária da Google — não é código AGPL nem está no repositório (Gradle a baixa ao compilar);
+    ver `NOTICE`. Rede: só IPC com o app da Play Store. O logger de uso para a Google fica fora da compilação (RNF-PRIV-02).
 - Atualizar dependências uma vez por versão, com todos os testes e a reprodutibilidade conferidos.
 - Achado de segurança (bloqueio, privacidade, dados): severidade S1 (veja 11.8), corrige antes de qualquer outra coisa.
 
@@ -775,7 +779,7 @@ conferir sozinho:
 | Confere | Regra |
 |---|---|
 | Todo `.kt` começa com `// SPDX-License-Identifier: AGPL-3.0-or-later`; `LICENSE` é a AGPL v3 | RNF-LIC-01 |
-| Manifesto com `INTERNET` confinado ao `SalditoHttpGateway` (backend do operador; nenhum outro destino); `POST_NOTIFICATIONS` e `USE_BIOMETRIC` declaradas; `allowBackup="false"` | RNF-PRIV-01, RNF-PRIV-03 |
+| Manifesto com `INTERNET` confinado ao `SalditoHttpGateway` (backend do operador; nenhum outro destino) e, fork Bambua (D8), a compra Saldito Pro por Google Play Billing; `POST_NOTIFICATIONS` e `USE_BIOMETRIC` declaradas; `allowBackup="false"` | RNF-PRIV-01, RNF-PRIV-03 |
 | Nenhum extrato (`.ofx`, `.csv`, `.xlsx`, `.xls`, `.pdf`) nem chave (`.jks`, `.keystore`) versionado; `keystore/` no `.gitignore` | RNF-PRIV-04, RNF-SEG-01 |
 | Nenhuma cor fixa (`Color(0x…)`) em telas e componentes | DS-COR-02 |
 | Toda rota de `Routes` está no catálogo de telas (5.2) | PRC-02 |
