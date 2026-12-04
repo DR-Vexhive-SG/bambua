@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Hanry Franco
 // Modificaciones © 2026 operador Bambua: Google Play Billing real (D8/D9), mensual y anual.
+// Play Billing Library 9.1.0 (2026-12-04): Play ya no acepta apps nuevas con la 7.x (plazo agotado el
+// 2026-11-01), así que se migró siguiendo la guía oficial de la 9.
 package com.bambua.app.data
 
 import android.app.Activity
@@ -11,19 +13,23 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryProductDetailsResult
 import com.android.billingclient.api.QueryPurchasesParams
 import com.bambua.app.domain.SalditoBilling
 import com.bambua.app.domain.SalditoBillingResult
 import com.bambua.app.domain.SalditoPaidPlan
 import com.bambua.app.domain.SalditoPurchase
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.security.MessageDigest
 import kotlin.coroutines.resume
@@ -55,13 +61,20 @@ class PlayBilling(
 
     private fun newClient(): BillingClient = BillingClient.newBuilder(activity)
         .setListener(listener)
-        .enablePendingPurchases()
+        // Bambua solo vende suscripciones (no hay productos únicos cuyas compras pendientes atender).
+        // Esto equivale a lo que hacía enablePendingPurchases() sin argumentos en la 7.x y es la forma
+        // que pide la guía de integración de la 9.
+        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+        // Si se cae la conexión con Play, la propia librería la restablece antes de la siguiente llamada.
+        .enableAutoServiceReconnection()
         .build()
 
     override suspend fun buy(plan: SalditoPaidPlan): SalditoBillingResult = lock.withLock {
         val client = newClient()
+        var conectado = false
         try {
-            if (!connect(client)) return@withLock SalditoBillingResult.UNAVAILABLE
+            conectado = connect(client)
+            if (!conectado) return@withLock SalditoBillingResult.UNAVAILABLE
             val details = query(client, plan.productId) ?: return@withLock SalditoBillingResult.UNAVAILABLE
 
             val deferred = CompletableDeferred<Pair<BillingResult, List<Purchase>>>()
@@ -77,7 +90,8 @@ class PlayBilling(
                 .setObfuscatedAccountId(pseudonym())
                 .build()
 
-            val launched = client.launchBillingFlow(activity, params)
+            // La hoja de pago tiene que abrirse desde el hilo principal (guía de integración).
+            val launched = withContext(Dispatchers.Main.immediate) { client.launchBillingFlow(activity, params) }
             if (launched.responseCode != BillingClient.BillingResponseCode.OK) {
                 pending = null
                 return@withLock when (launched.responseCode) {
@@ -119,20 +133,23 @@ class PlayBilling(
             }
         } finally {
             pending = null
-            client.endConnection()
+            // Cerrar lo que se abrió: si Play no llegó a conectar, no hay servicio del que desenlazar.
+            if (conectado) client.endConnection()
         }
     }
 
     override suspend fun restore(): SalditoBillingResult = lock.withLock {
         val client = newClient()
+        var conectado = false
         try {
-            if (!connect(client)) return@withLock SalditoBillingResult.UNAVAILABLE
+            conectado = connect(client)
+            if (!conectado) return@withLock SalditoBillingResult.UNAVAILABLE
             val purchases = queryPurchases(client) ?: return@withLock SalditoBillingResult.FAILED
             val active = purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
             active.forEach { acknowledge(client, it) }
             if (active.isEmpty()) SalditoBillingResult.CANCELLED else SalditoBillingResult.PURCHASED
         } finally {
-            client.endConnection()
+            if (conectado) client.endConnection()
         }
     }
 
@@ -142,15 +159,17 @@ class PlayBilling(
      */
     override suspend fun activePurchases(): List<SalditoPurchase>? = lock.withLock {
         val client = newClient()
+        var conectado = false
         try {
-            if (!connect(client)) return@withLock null
+            conectado = connect(client)
+            if (!conectado) return@withLock null
             val purchases = queryPurchases(client) ?: return@withLock null
             val proProducts = SalditoPaidPlan.entries.map { it.productId }.toSet()
             purchases
                 .filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && it.products.any(proProducts::contains) }
                 .map { p -> SalditoPurchase(p.purchaseToken, p.products.first(proProducts::contains)) }
         } finally {
-            client.endConnection()
+            if (conectado) client.endConnection()
         }
     }
 
@@ -178,10 +197,11 @@ class PlayBilling(
                     ),
                 )
                 .build()
-            client.queryProductDetailsAsync(params) { result, list ->
-                if (cont.isActive) {
-                    cont.resume(if (result.responseCode == BillingClient.BillingResponseCode.OK) list.firstOrNull() else null)
-                }
+            client.queryProductDetailsAsync(params) { result, details: QueryProductDetailsResult ->
+                // Desde la 8 la respuesta trae dos listas: lo que se pudo consultar y lo que no
+                // (producto inexistente, sin oferta aplicable). Solo sirve lo primero.
+                val consulted = if (result.responseCode == BillingClient.BillingResponseCode.OK) details.productDetailsList else emptyList()
+                if (cont.isActive) cont.resume(consulted.firstOrNull { it.productId == productId })
             }
         }
 

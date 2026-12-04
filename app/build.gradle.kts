@@ -131,7 +131,18 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.fragment.ktx)
     // D8/D9: suscripción mensual y anual con Google Play Billing; la app corre en Play Store.
-    implementation(libs.android.billing.ktx)
+    // Play Billing Library 9.1.0: Play no acepta apps nuevas con la 7.x desde el 2026-11-01.
+    implementation(libs.android.billing.ktx) {
+        // Privacidad (carta §6: sin analítica). Desde su versión 6, la librería de Google registra cada
+        // llamada a su API (resultado, hora, modelo y fabricante del teléfono, huella de compilación,
+        // versión de Android, país, nombre del paquete) y la sube a Google con este artefacto
+        // (MEDIDO en el emulador el 2026-12-04: dos eventos encolados tras un "Restaurar compra").
+        // Sin él, el logger de la librería falla en silencio —lleva un "atrapa todo" en su
+        // inicialización— y la compra no depende de él. Si alguna vez hay que devolverlo, es esta línea.
+        exclude(group = "com.google.android.datatransport", module = "transport-backend-cct")
+        // billing la declara pero ninguna de sus clases la usa (revisado en el bytecode de 7.1.1 y 9.1.0).
+        exclude(group = "com.google.android.gms", module = "play-services-location")
+    }
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

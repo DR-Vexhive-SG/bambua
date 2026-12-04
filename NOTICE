@@ -1,6 +1,6 @@
 Bambua — fork de Cryo por Hanry Franco (H3yK0), licencia AGPL-3.0.
 Modificaciones © 2026 [operador].
-Cambios: renombrado de marca, paquete, tema visual, export CSV, onboarding.
+Cambios: renombrado de marca, paquete, tema visual, export CSV, onboarding, asistente Saldito.
 
 Código fuente del fork: https://github.com/DR-Vexhive-SG/bambua
 
@@ -9,3 +9,30 @@ Copyright © 2026 Hanry Franco, licenciado bajo GNU Affero General Public Licens
 o posterior (AGPL-3.0-or-later). El archivo LICENSE de este repositorio contiene
 el texto completo de la licencia. Los avisos de copyright originales se conservan
 en los archivos fuente modificados.
+
+
+Componentes que no son AGPL
+----------------------------
+
+Todo el código fuente de este repositorio es AGPL-3.0-or-later. El APK que se
+distribuye por Google Play enlaza, además, un componente que no lo es:
+
+- Google Play Billing Library (`com.android.billingclient:billing`), © Google LLC,
+  bajo la "Android Software Development Kit License Agreement" (licencia
+  propietaria de Google: https://developer.android.com/studio/terms). Bambua la usa
+  solo para la suscripción opcional Saldito Pro. No es código de Bambua ni está en
+  este repositorio: Gradle la descarga de Maven al compilar. Es el cliente de un
+  servicio del sistema (Google Play Store), no una parte del programa.
+- Con ella llegan `transport-api` y `transport-runtime` (Apache-2.0),
+  `firebase-encoders` y `firebase-encoders-proto` (Apache-2.0), y
+  `play-services-base`, `play-services-basement` y `play-services-tasks`
+  (la misma licencia de Google que Play Billing).
+
+Por privacidad se excluyen en `app/build.gradle.kts` dos artefactos que Play
+Billing declara: `transport-backend-cct`, que sube a Google el registro de uso de
+la API que lleva la librería, y `play-services-location`, que ninguna de sus
+clases usa.
+
+Hoy el código no compila sin esa dependencia (`data/PlayBilling.kt` la usa), así
+que no hay una variante sin ella. Separar la compra en un "product flavor" sin
+Play Billing es una decisión del operador que todavía no se ha tomado.
