@@ -594,7 +594,7 @@
     <string name="locale_currency_hint">Bambua 中所有金额都用这种货币显示。</string>
     <string name="locale_currency_device">跟随手机所在国家</string>
     <string name="locale_currency_confirm_title">更换货币？</string>
-    <string name="locale_currency_confirm_text">已记录的金额数字不变，只改变符号和写法。Bambua 不联网、没有汇率，所以不会换算货币。</string>
+    <string name="locale_currency_confirm_text">已记录的金额数字不变，只改变符号和书写方式。Bambua 不做货币换算：它不使用汇率。</string>
     <string name="locale_currency_confirm_button">更换货币</string>
     <string name="settings_hide_values_hint">用 %1$s 代替数字显示</string>
     <plurals name="category_keywords">
@@ -659,7 +659,7 @@
     <string name="settings_bambua">Bambua %1$s</string>
     <string name="settings_mais_toques_para_modo">再点 %1$s 次进入开发者模式</string>
     <string name="settings_mais_toque_para_modo">再点 1 次进入开发者模式</string>
-    <string name="settings_organizacao_financeira_com_registro">语音记账，预测月底结余，看清资金流向。无需联网，没有广告，没有追踪。</string>
+    <string name="settings_organizacao_financeira_com_registro">语音记账、月度预测和资金流向的个人财务。没有广告和追踪；只有 Saldito 使用网络。</string>
     <string name="settings_2026_hanry_franco_este">© 2026 Hanry Franco。本程序是自由软件：你可以依据 GNU AGPL 第 3 版或更高版本的条款再发布和修改它。本程序不提供任何担保。</string>
     <string name="settings_como_quer_ser_chamado">想让我怎么称呼你？</string>
     <string name="settings_restaurar_backup">从备份恢复？</string>
@@ -730,7 +730,7 @@
     <string name="backup_este_celular_nao_tem">这台手机没有 Android 文件选择器。</string>
     <string name="backup_sem_permissao_aviso_nao">没有权限就不会显示提醒。可以在 Android 设置中开启。</string>
     <string name="backup_copia_tudo_sem_voce">不用记着，也能备份全部数据</string>
-    <string name="backup_bambua_salva_seus_dados">Bambua 会自动把数据保存到手机文件夹、云盘或两者。Bambua 本身仍不联网：上传到云盘的是云盘自己的 App。</string>
+    <string name="backup_bambua_salva_seus_dados">Bambua 自行保存你的数据：手机文件夹、云端或两者。Bambua 本身不会上传，上传文件的是云端的应用。</string>
     <string name="backup_fazer_backup_automatico">自动备份</string>
     <string name="backup_escolha_abaixo_onde_guardar">在下方选择保存位置</string>
     <string name="backup_segundo_plano_mesmo_com">在后台运行，即使 App 已关闭</string>
@@ -1389,8 +1389,8 @@
     <string name="tour_3_installments">10 期 × %1$s</string>
     <string name="tour_4_title">提前规划，什么都不忘</string>
     <string name="tour_4_text">带提醒的固定支出、按分类的预算，以及攒钱的目标。</string>
-    <string name="tour_5_text">无需联网、无需注册、没有广告。一切只保存在你的手机上，可以加锁，也能随时备份。</string>
-    <string name="tour_5_offline">无需联网</string>
+    <string name="tour_5_text">无需注册，没有广告。数据留在你的手机上，可随时加锁和备份。只有使用 Saldito 时，它才会通过网络与引擎通信。</string>
+    <string name="tour_5_offline">数据在你的手机里</string>
     <string name="tour_5_on_device">只在你的手机上</string>
     <string name="tour_5_lock">指纹锁</string>
     <string name="tour_next">下一步</string>
@@ -1400,7 +1400,7 @@
 
     <!-- 数据同意（第 1581 号法律）与哥伦比亚语调，引导第 0 步。 -->
     <string name="onboarding_consent_titulo">数据由你做主</string>
-    <string name="onboarding_consent_texto">Bambua 只在这部手机上保存你的收支、账户、卡片和余额。没有自动云端，无需注册，没有分析，也不申请互联网权限。你可以随时在自己的文件夹或云端做备份。</string>
+    <string name="onboarding_consent_texto">Bambua 只把交易、账户、卡片和余额保存在这部手机上。助手 Saldito 是唯一使用互联网的部分：它与引擎通信，只发送汇总数字，绝不发送你的描述、备注或账户。没有注册、没有分析、没有广告。你可以随时备份到自己的文件夹或云端。</string>
     <string name="onboarding_consent_disclaimer">Bambua 负责整理、分析并建议习惯。不发放信贷，也不替代会计或理财顾问。</string>
     <string name="onboarding_consent_acepto">我同意 Bambua 在这部手机上保存这些数据</string>
     <string name="onboarding_consent_tono">哥伦比亚语调</string>
@@ -1409,7 +1409,7 @@
     <!-- Bambua 分支 v0.1：Saldito（占位）与“关于”中的署名。 -->
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">即将推出</string>
-    <string name="saldito_concepto">这只指南针会告诉你钱花到了哪里、如何改善你的习惯。它将随 Coach 系统一同到来。</string>
+    <string name="saldito_concepto">你的助手：用你的话提出请求，它给出改动建议，由你决定。没有 Saldito，应用照常工作。</string>
     <string name="settings_basado_en_cryo">基于 Hanry Franco（H3yK0）的 Cryo。许可证：GNU AGPL-3.0。</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
@@ -1456,4 +1456,72 @@
     <string name="habit_delta">对比上周：%1$s</string>
     <string name="habit_balance_titulo">本周收支</string>
     <string name="habit_export">导出 CSV</string>
+    <string name="saldito_confirmar_titulo">确认建议</string>
+    <string name="saldito_confirmar_aviso">Saldito 建议了这些更改。在你确认之前不会写入任何内容。</string>
+    <string name="saldito_confirmar_aplicar">应用更改</string>
+    <string name="saldito_confirmar_escribe">输入“%1$s”以确认</string>
+    <string name="saldito_confirmar_rechazadas">被校验器丢弃</string>
+    <string name="saldito_confirmar_motivo">原因：%1$s</string>
+    <string name="saldito_dev_probar">试用 Saldito 建议</string>
+    <string name="saldito_dev_probar_sub">一条新增和一条删除（离线）</string>
+    <string name="saldito_dev_aplicada">已应用建议：%1$d 项操作</string>
+    <string name="saldito_dev_nada">未应用任何内容</string>
+    <string name="saldito_dev_ejemplo_alta">示例支出</string>
+    <string name="saldito_dev_ejemplo_baja">删除示例交易</string>
+    <string name="saldito_pedido_hint">写下你想做的事或想问的问题</string>
+    <string name="saldito_enviar">发送</string>
+    <string name="saldito_pensando">Saldito 正在思考…</string>
+    <string name="saldito_sin_clave">Saldito 尚未在此手机连接。在此期间，请手动记录支出。</string>
+    <string name="saldito_sin_red">没有连接。数据仍在这里，你可以手动记录。</string>
+    <string name="saldito_sin_suscripcion">Saldito 需要有效订阅。你仍可继续手动记录。</string>
+    <string name="saldito_nada_que_hacer">Saldito 没有找到可应用的内容。请写得更具体一些。</string>
+    <string name="saldito_error">Saldito 无法回答：%1$s</string>
+    <string name="saldito_estado_local">本地模式：其他功能无需 Saldito 也能使用。</string>
+    <string name="saldito_motivo_importe">该金额不来自你的要求，因此不会应用。</string>
+    <string name="saldito_asistente_sub">你的理财助手</string>
+    <string name="saldito_propuesta_lista">Saldito 建议 %1$d 项更改</string>
+    <string name="saldito_config_titulo">配置助手</string>
+    <string name="saldito_config_sub">可选：助手的服务器</string>
+    <string name="saldito_config_url">服务器地址</string>
+    <string name="saldito_config_url_hint">https://…</string>
+    <string name="saldito_config_privacidad">可选。账户是匿名的，服务器只接收请求文本：不会保存您的数据、个人资料或描述。使用备用模式时，提供商密钥只留在本机。</string>
+    <string name="saldito_config_guardar">保存</string>
+    <string name="saldito_config_borrar">断开连接</string>
+    <string name="saldito_config_borrar_aviso">地址和密钥会从本机删除。您的财务和个人资料保持不变。</string>
+    <string name="saldito_config_borrada">已断开连接。</string>
+    <string name="saldito_config_guardada">已在本机配置助手。</string>
+    <string name="saldito_config_estado_si">已连接：本机已有保存的服务器。</string>
+    <string name="saldito_config_estado_no">未连接：助手提供本地模式。</string>
+    <string name="saldito_config_opcional">如果不配置，其他功能照常工作：只是助手不可用。</string>
+    <string name="saldito_config_ir">配置</string>
+    <string name="saldito_config_revisando">正在检查服务器…</string>
+    <string name="saldito_config_probe_ok">服务器已响应。</string>
+    <string name="saldito_config_probe_bad">服务器拒绝了连接。请检查地址。</string>
+    <string name="saldito_config_probe_unknown">暂时无法检查（无连接或服务器无响应）。</string>
+    <string name="saldito_cupos_hoy">今天还剩 %1$d/%2$d 次建议</string>
+    <string name="saldito_cupos_agotados">已达到今天的 %1$d 次建议。你仍可手动记录。</string>
+    <string name="saldito_cupos_servidor">服务器今天不再接受更多建议。你仍可手动记录。</string>
+    <string name="saldito_propuesta_descartada">验证器已丢弃此建议：%1$s</string>
+    <string name="saldito_plan_titulo">Saldito Pro</string>
+    <string name="saldito_plan_sub">每天更多建议</string>
+    <string name="saldito_plan_ver">查看方案</string>
+    <string name="saldito_plan_actual_gratis">免费方案：每天 %1$d 次建议</string>
+    <string name="saldito_plan_actual_pago">Pro 方案：每天 %1$d 次建议</string>
+    <string name="saldito_plan_precio">每月 %1$s</string>
+    <string name="saldito_plan_beneficio_cupos">每天 10 次而非 2 次</string>
+    <string name="saldito_plan_beneficio_datos">你的数据和个人资料留在手机上；账户是匿名的</string>
+    <string name="saldito_plan_beneficio_retencion">为防止滥用，我们只保留 30 天的使用计数</string>
+    <string name="saldito_plan_comprar">订阅</string>
+    <string name="saldito_plan_restaurar">恢复购买</string>
+    <string name="saldito_plan_no_disponible">应用在 Play 上发布后即可购买。在此之前请使用免费方案。</string>
+    <string name="saldito_plan_gracias">完成：此手机上的 Pro 方案已生效。</string>
+    <string name="saldito_plan_error">无法完成购买。</string>
+    <string name="saldito_plan_cancelada">购买已取消。</string>
+    <string name="voz_aviso">麦克风使用系统的语音识别，可能是手机的云端服务：使用前请查看其隐私说明。Bambua 不保存音频。</string>
+    <string name="voz_aceptar">明白</string>
+
+    <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
+    <string name="saldito_plan_precio_anual">每年 %1$s</string>
+    <string name="saldito_plan_comprar_anual">订阅一年</string>
+    <string name="saldito_plan_pendiente">Play 中的付款待处理。确认后将激活方案。</string>
 </resources>

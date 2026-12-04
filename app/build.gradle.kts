@@ -130,6 +130,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.fragment.ktx)
+    // D8/D9: suscripción mensual y anual con Google Play Billing; la app corre en Play Store.
+    implementation(libs.android.billing.ktx)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

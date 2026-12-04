@@ -21,7 +21,7 @@ Escreva ou diga "almoço 32,50 no débito" ou "tv 1200 em 10x no cartão". O Cry
 
 <b>Privacidade de verdade</b>
 <ul>
-<li>Os dados ficam só no seu celular. O app não tem permissão de acesso à internet</li>
+<li>Os dados ficam no seu celular. Só o Saldito, se você ativar, usa internet, e ele nunca escreve valores por você</li>
 <li>Sem cadastro, sem anúncios e sem rastreamento</li>
 <li>Bloqueio com digital, rosto ou senha do celular</li>
 <li>Modo para esconder os valores da tela</li>

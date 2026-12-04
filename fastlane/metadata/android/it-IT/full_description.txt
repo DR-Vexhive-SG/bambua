@@ -21,7 +21,7 @@ Scrivi o di' "pranzo 14 con bancomat" o "tv 1000 in 10 rate con carta di credito
 
 <b>Privacy vera</b>
 <ul>
-<li>I tuoi dati restano sul telefono. L'app non ha il permesso di accedere a internet</li>
+<li>I tuoi dati restano sul telefono. Solo Saldito, se lo attivi, usa internet, e non scrive mai gli importi al posto tuo</li>
 <li>Senza registrazione, senza pubblicità e senza tracciamento</li>
 <li>Blocco con impronta, volto o codice del telefono</li>
 <li>Opzione per nascondere gli importi sullo schermo</li>

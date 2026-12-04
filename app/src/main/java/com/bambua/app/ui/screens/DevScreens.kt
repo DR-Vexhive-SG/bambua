@@ -333,6 +333,7 @@ fun DevScreen() {
                     }
                 }
             }
+
             item { DevHeader(Res.s(R.string.dev_umbrales)) }
             item {
                 val settings = com.bambua.app.ui.components.LocalSettings.current
@@ -397,6 +398,7 @@ fun DevScreen() {
             onDismiss = { confirmEnter = false },
         )
     }
+
     if (confirmRefill) {
         ConfirmDialog(
             Res.s(R.string.dev_recriar_dados_exemplo), Res.s(R.string.dev_tudo_que_esta_modo),

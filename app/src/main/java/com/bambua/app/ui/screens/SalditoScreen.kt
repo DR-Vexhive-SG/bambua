@@ -1,110 +1,334 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Hanry Franco
-// Modificaciones © 2026 operador Bambua: placeholder de Saldito (la puerta, PROMPT-FORK §3 Paso 4).
+// Modificaciones © 2026 operador Bambua: asistente Saldito real (D1). Intención → motor → validador →
+// hoja de confirmación → Room. Sin clave, sin red o con 402 se degrada y el resto sigue funcionando.
 package com.bambua.app.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bambua.app.R
+import com.bambua.app.data.SalditoConfig
+import com.bambua.app.data.SalditoException
+import com.bambua.app.data.SalditoLocal
+import com.bambua.app.data.SalditoSubscription
+import com.bambua.app.domain.Ledger
+import com.bambua.app.domain.Proposal
+import com.bambua.app.domain.ProposalValidator
+import com.bambua.app.domain.RejectReason
 import com.bambua.app.domain.Res
+import com.bambua.app.domain.SalditoGateway
+import com.bambua.app.domain.SalditoMetricsCalculator
 import com.bambua.app.domain.SalditoState
 import com.bambua.app.domain.SalditoStateEvaluator
-import com.bambua.app.domain.SalditoMetricsCalculator
+import com.bambua.app.domain.SalditoTone
+import com.bambua.app.domain.ValidationResult
 import com.bambua.app.ui.LocalNav
+import com.bambua.app.ui.Routes
+import com.bambua.app.ui.components.BambuaCard
 import com.bambua.app.ui.components.BambuaTopBar
+import com.bambua.app.ui.components.LocalContainer
+import com.bambua.app.ui.components.LocalSettings
+import com.bambua.app.ui.components.QuickConfirmSheet
+import com.bambua.app.ui.components.motivoDeRechazo
 import com.bambua.app.ui.components.rememberLedger
+import com.bambua.app.ui.tx.LoadingBox
+import java.io.IOException
 
 /**
- * Saldito v0.1: placeholder de UI (la puerta). Cero lógica, cero red: el motor de IA vive en un
- * servicio propietario separado y NO se construye en este repo (PROMPT-FORK §5).
+ * Saldito para el usuario normal. No es un chat libre: es el ciclo del protocolo —
+ * intención escrita → motor → `Proposal` → validador en el teléfono → hoja → Room.
+ *
+ * Degradación explícita y sin crash: sin clave, sin red o con 402 la pantalla lo dice y el registro
+ * manual sigue intacto (Saldito nunca es requisito para anotar un gasto).
  */
 @Composable
-fun SalditoScreen() {
+fun SalditoScreen(gateway: SalditoGateway? = null) {
     val nav = LocalNav.current
-    val c = com.bambua.app.ui.components.LocalContainer.current
+    val ctx = LocalContext.current
+    val c = LocalContainer.current
+    val settings = LocalSettings.current
+    val l = rememberLedger() ?: return LoadingBox()
+
+    var intent by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<SalditoProblem?>(null) }
+    var proposal by remember { mutableStateOf<Proposal?>(null) }
+    var result by remember { mutableStateOf<ValidationResult?>(null) }
+    var cupos by remember { mutableStateOf(SalditoSubscription.cupos(ctx)) }
+
+    val state = remember(l, settings.celebrateUntil) {
+        when {
+            settings.celebrateUntil > System.currentTimeMillis() -> SalditoState.CELEBRA
+            else -> SalditoStateEvaluator.evaluate(
+                SalditoMetricsCalculator.of(l.s, l.today), settings.salditoThresholds,
+            )
+        }
+    }
+
+    fun enviar() {
+        val texto = intent.trim()
+        if (texto.isEmpty() || busy) return
+        // Compuerta explícita: sin clave guardada en este teléfono no se llama al motor.
+        if (!SalditoConfig.isConfigured(ctx)) {
+            problem = SalditoProblem.NO_KEY
+            return
+        }
+        val gw = gateway ?: SalditoLocal.gateway(ctx)
+        if (gw == null) {
+            problem = SalditoProblem.NO_KEY
+            return
+        }
+        // Cupos del día: 2 gratis / 10 Pro. Se revisa antes de gastar una llamada al motor.
+        if (cupos.exhausted) {
+            problem = SalditoProblem.QUOTA
+            return
+        }
+        busy = true
+        problem = null
+        proposal = null
+        result = null
+        c.launch {
+            try {
+                val snap = c.repo.loadOnce()
+                val ledger = Ledger(snap, l.today)
+                val facts = SalditoLocal.facts(snap, ledger, settings.salditoThresholds)
+                val p = gw.propose(
+                    SalditoLocal.request(
+                        intent = texto,
+                        facts = facts,
+                        catalog = SalditoLocal.catalog(snap),
+                        tone = if (settings.colombianTone) SalditoTone.COLOMBIAN else SalditoTone.NEUTRAL,
+                    ),
+                )
+                val restante = SalditoSubscription.consumir(ctx)
+                if (restante == null) {
+                    problem = SalditoProblem.QUOTA
+                    return@launch
+                }
+                cupos = restante
+                val validado = ProposalValidator(ledger).validate(p)
+                result = validado
+                // El validador puede descartar la propuesta entera (p. ej. sin confirmación humana):
+                // la hoja no se abre vacía, se dice el motivo.
+                if (validado.proposalRejected != null) {
+                    problem = SalditoProblem.REJECTED(validado.proposalRejected)
+                } else {
+                    proposal = p
+                    if (p.ops.isEmpty()) problem = SalditoProblem.NOTHING_TO_DO
+                }
+            } catch (e: SalditoException) {
+                problem = when (e.status) {
+                    402 -> SalditoProblem.SUBSCRIPTION
+                    429 -> SalditoProblem.SERVER_QUOTA
+                    else -> SalditoProblem.FAILED(e.message.orEmpty())
+                }
+            } catch (e: IOException) {
+                problem = SalditoProblem.OFFLINE
+            } catch (e: Exception) {
+                problem = SalditoProblem.FAILED(e.message ?: e::class.java.simpleName)
+            } finally {
+                busy = false
+            }
+        }
+    }
+
     Scaffold(
         topBar = { BambuaTopBar(Res.s(R.string.saldito_titulo), onBack = nav::back) },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { pad ->
         Column(
-            Modifier.padding(pad).fillMaxSize().padding(32.dp),
+            Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
         ) {
-            // El personaje Saldito v0.2 (asset del Coach) con su estado normal.
-            Image(
-                painterResource(R.drawable.saldito_furry_neutral), null,
-                Modifier.size(180.dp).padding(top = 8.dp),
-            )
-            Text(Res.s(R.string.saldito_titulo), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 12.dp))
+            Image(painterResource(R.drawable.saldito_furry_neutral), null, Modifier.size(120.dp))
             Text(
-                Res.s(R.string.saldito_proximamente),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(top = 8.dp),
+                Res.s(R.string.saldito_estado, Res.s(estadoName(state))),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
             )
-            // v0.3: el estado semanal evaluado (el placeholder siempre dibuja el personaje normal).
-            val settings = com.bambua.app.ui.components.LocalSettings.current
-            val l = rememberLedger()
-            val state = remember(l, settings.celebrateUntil) {
-                when {
-                    settings.celebrateUntil > System.currentTimeMillis() -> SalditoState.CELEBRA
-                    l != null -> SalditoStateEvaluator.evaluate(
-                        SalditoMetricsCalculator.of(l.s, l.today), settings.salditoThresholds,
-                    )
-                    else -> SalditoState.NEUTRAL
-                }
-            }
-            if (state != SalditoState.CELEBRA) {
-                Text(
-                    Res.s(R.string.saldito_estado, Res.s(estadoName(state))),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-            // Regla de dignidad (pre-registro): en CRISIS, la línea acompaña — jamás humillación.
             if (state == SalditoState.CRISIS) {
                 Text(
                     Res.s(R.string.saldito_dignidad),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
+
+            OutlinedTextField(
+                value = intent,
+                onValueChange = { intent = it },
+                label = { Text(Res.s(R.string.saldito_pedido_hint)) },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Button(onClick = { enviar() }, enabled = intent.isNotBlank() && !busy) {
+                    Text(Res.s(R.string.saldito_enviar))
+                }
+            }
+            if (busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
+                Text(
+                    Res.s(R.string.saldito_pensando),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+
+            proposal?.let { p ->
+                Text(
+                    Res.s(R.string.saldito_propuesta_lista, p.ops.size),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+                // Si el validador descartó algo, el motivo se ve acá aunque la hoja se cierre.
+                result?.rejected?.forEach { r ->
+                    Text(
+                        "${r.opId} · ${motivoDeRechazo(r)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+
+            problem?.let { p ->
+                BambuaCard(Modifier.padding(top = 16.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(mensaje(p, cupos), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            Res.s(R.string.saldito_estado_local),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                        if (p == SalditoProblem.NO_KEY) {
+                            Button(
+                                onClick = { nav.go(Routes.SALDITO_CONFIG) },
+                                modifier = Modifier.padding(top = 10.dp),
+                            ) { Text(Res.s(R.string.saldito_config_ir)) }
+                        }
+                        if (p == SalditoProblem.QUOTA || p == SalditoProblem.SERVER_QUOTA) {
+                            Button(
+                                onClick = { nav.go(Routes.SALDITO_PLAN) },
+                                modifier = Modifier.padding(top = 10.dp),
+                            ) { Text(Res.s(R.string.saldito_plan_ver)) }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
             Text(
-                Res.s(R.string.saldito_concepto),
-                style = MaterialTheme.typography.bodyMedium,
+                Res.s(R.string.saldito_cupos_hoy, cupos.left, cupos.limit),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 12.dp),
+            )
+            TextButton(onClick = { nav.go(Routes.SALDITO_PLAN) }) {
+                Text(Res.s(R.string.saldito_plan_ver))
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Text(
+                Res.s(R.string.saldito_estado_local),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+
+    proposal?.let { p ->
+        result?.let { r ->
+            QuickConfirmSheet(
+                proposal = p,
+                result = r,
+                onDismiss = { proposal = null; result = null },
+                onApplied = { out ->
+                    proposal = null
+                    result = null
+                    intent = ""
+                    c.message(
+                        if (out.appliedCount > 0) Res.s(R.string.saldito_dev_aplicada, out.appliedCount)
+                        else Res.s(R.string.saldito_dev_nada),
+                    )
+                },
             )
         }
     }
 }
 
+/** Por qué Saldito no puede responder ahora. Cada uno tiene su frase, no un error técnico. */
+private sealed interface SalditoProblem {
+    data object NO_KEY : SalditoProblem
+    data object OFFLINE : SalditoProblem
+    data object SUBSCRIPTION : SalditoProblem
+    data object NOTHING_TO_DO : SalditoProblem
+    data object QUOTA : SalditoProblem
+
+    /** El servidor rechazó la propuesta por su propio cupo: no se promete el límite del plan local. */
+    data object SERVER_QUOTA : SalditoProblem
+
+    /** El validador descartó la propuesta completa: se explica el código, no se abre la hoja. */
+    data class REJECTED(val reason: RejectReason) : SalditoProblem
+    data class FAILED(val detail: String) : SalditoProblem
+}
+
+@Composable
+private fun mensaje(p: SalditoProblem, cupos: com.bambua.app.data.SalditoCupos): String = when (p) {
+    SalditoProblem.NO_KEY -> Res.s(R.string.saldito_sin_clave)
+    SalditoProblem.OFFLINE -> Res.s(R.string.saldito_sin_red)
+    SalditoProblem.SUBSCRIPTION -> Res.s(R.string.saldito_sin_suscripcion)
+    SalditoProblem.NOTHING_TO_DO -> Res.s(R.string.saldito_nada_que_hacer)
+    SalditoProblem.QUOTA -> Res.s(R.string.saldito_cupos_agotados, cupos.limit)
+    SalditoProblem.SERVER_QUOTA -> Res.s(R.string.saldito_cupos_servidor)
+    is SalditoProblem.REJECTED -> Res.s(R.string.saldito_propuesta_descartada, p.reason.name)
+    is SalditoProblem.FAILED -> Res.s(R.string.saldito_error, p.detail.ifBlank { "?" })
+}
+
 /** Nombre localizado del estado para la UI. */
-fun estadoName(s: com.bambua.app.domain.SalditoState): Int = when (s) {
-    com.bambua.app.domain.SalditoState.PODEROSO -> R.string.estado_poderoso
-    com.bambua.app.domain.SalditoState.SALUDABLE -> R.string.estado_saludable
+fun estadoName(s: SalditoState): Int = when (s) {
+    SalditoState.PODEROSO -> R.string.estado_poderoso
+    SalditoState.SALUDABLE -> R.string.estado_saludable
     SalditoState.NEUTRAL -> R.string.estado_neutral
-    com.bambua.app.domain.SalditoState.PREOCUPADO -> R.string.estado_preocupado
-    com.bambua.app.domain.SalditoState.CRISIS -> R.string.estado_crisis
+    SalditoState.PREOCUPADO -> R.string.estado_preocupado
+    SalditoState.CRISIS -> R.string.estado_crisis
     SalditoState.CELEBRA -> R.string.estado_celebra
 }

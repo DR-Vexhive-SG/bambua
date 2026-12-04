@@ -607,7 +607,7 @@
     <string name="locale_currency_hint">Tutti gli importi di Bambua vengono mostrati in questa valuta.</string>
     <string name="locale_currency_device">Dal paese del telefono</string>
     <string name="locale_currency_confirm_title">Cambiare valuta?</string>
-    <string name="locale_currency_confirm_text">Gli importi già registrati mantengono gli stessi numeri: cambiano solo il simbolo e il modo di scriverli. Bambua non converte tra valute, perché funziona senza internet e non ha i tassi di cambio.</string>
+    <string name="locale_currency_confirm_text">Gli importi già registrati mantengono gli stessi numeri: cambiano solo il simbolo e la scrittura. Bambua non converte tra valute: non usa tassi di cambio.</string>
     <string name="locale_currency_confirm_button">Cambia valuta</string>
     <string name="settings_hide_values_hint">Mostra %1$s al posto dei numeri</string>
     <plurals name="category_keywords">
@@ -673,7 +673,7 @@
     <string name="settings_bambua">Bambua %1$s</string>
     <string name="settings_mais_toques_para_modo">Ancora %1$s tocchi per la modalità sviluppatore</string>
     <string name="settings_mais_toque_para_modo">Ancora 1 tocco per la modalità sviluppatore</string>
-    <string name="settings_organizacao_financeira_com_registro">Gestione delle spese con registrazione vocale, previsione del mese e flusso del denaro. Funziona senza internet, senza pubblicità e senza tracciamento.</string>
+    <string name="settings_organizacao_financeira_com_registro">Finanze personali con inserimento vocale, previsione del mese e flusso del denaro. Niente pubblicità né tracciamento; solo Saldito usa internet.</string>
     <string name="settings_2026_hanry_franco_este">© 2026 Hanry Franco. Questo programma è software libero: puoi ridistribuirlo e modificarlo secondo i termini della GNU AGPL, versione 3 o successiva. È distribuito senza alcuna garanzia.</string>
     <string name="settings_como_quer_ser_chamado">Come vuoi essere chiamato?</string>
     <string name="settings_restaurar_backup">Ripristinare il backup?</string>
@@ -744,7 +744,7 @@
     <string name="backup_este_celular_nao_tem">Questo telefono non ha il selettore di file di Android.</string>
     <string name="backup_sem_permissao_aviso_nao">Senza autorizzazione, l\'avviso non compare. Puoi concederla nelle impostazioni di Android.</string>
     <string name="backup_copia_tudo_sem_voce">Una copia di tutto, senza doverci pensare</string>
-    <string name="backup_bambua_salva_seus_dados">Bambua salva i tuoi dati da solo, in una cartella del telefono, nel cloud o in entrambi. Resta senza accesso a internet: a caricare il file nel cloud è l\'app del cloud stesso.</string>
+    <string name="backup_bambua_salva_seus_dados">Bambua salva i tuoi dati da solo, in una cartella del telefono, nel cloud o in entrambi. Bambua non carica nulla da sé: è l’app del cloud a inviare il file.</string>
     <string name="backup_fazer_backup_automatico">Fai il backup automatico</string>
     <string name="backup_escolha_abaixo_onde_guardar">Scegli qui sotto dove salvare</string>
     <string name="backup_segundo_plano_mesmo_com">In background, anche con l\'app chiusa</string>
@@ -1415,8 +1415,8 @@
     <string name="tour_3_installments">10 rate da %1$s</string>
     <string name="tour_4_title">Pianifica e non dimenticare nulla</string>
     <string name="tour_4_text">Spese fisse con promemoria, limiti di spesa per categoria e obiettivi per mettere da parte i soldi.</string>
-    <string name="tour_5_text">Niente internet, niente registrazione e niente pubblicità. Tutto resta sul tuo telefono, con blocco e backup quando vuoi.</string>
-    <string name="tour_5_offline">Niente internet</string>
+    <string name="tour_5_text">Senza registrazione e senza pubblicità. I tuoi dati restano sul telefono, con blocco e backup quando vuoi. Solo Saldito, se lo usi, parla via internet con il suo motore.</string>
+    <string name="tour_5_offline">I tuoi dati, sul tuo telefono</string>
     <string name="tour_5_on_device">Solo sul tuo telefono</string>
     <string name="tour_5_lock">Blocco con impronta</string>
     <string name="tour_next">Avanti</string>
@@ -1426,7 +1426,7 @@
 
     <!-- Consenso dati (legge 1581) e tono colombiano, passaggio 0 dell'onboarding. -->
     <string name="onboarding_consent_titulo">I tuoi dati, le tue regole</string>
-    <string name="onboarding_consent_texto">Bambua conserva movimenti, conti, carte e saldi solo su questo telefono. Niente cloud automatico, registrazione, analisi o permesso internet. Puoi fare un backup quando vuoi, nella tua cartella o nel tuo cloud.</string>
+    <string name="onboarding_consent_texto">Bambua conserva movimenti, conti, carte e saldi solo su questo telefono. Saldito, l\'assistente, è l\'unica cosa che usa internet: parla con il suo motore e invia solo numeri aggregati — mai le tue descrizioni, note o conti. Senza registrazione, senza analisi, senza pubblicità. Puoi fare un backup quando vuoi, nella tua cartella o nel tuo cloud.</string>
     <string name="onboarding_consent_disclaimer">Bambua organizza, analizza e consiglia abitudini. Non concede credito e non sostituisce un contabile o un consulente finanziario.</string>
     <string name="onboarding_consent_acepto">Accetto che Bambua conservi questi dati su questo telefono</string>
     <string name="onboarding_consent_tono">Tono colombiano</string>
@@ -1435,7 +1435,7 @@
     <!-- Fork Bambua v0.1: Saldito (placeholder) e attribuzione in Informazioni. -->
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">In arrivo</string>
-    <string name="saldito_concepto">La bussola che mostra dove vanno i tuoi soldi e come migliorare le tue abitudini. Arriverà insieme al sistema Coach.</string>
+    <string name="saldito_concepto">Il tuo assistente: chiedi con le tue parole, propone le modifiche e decidi tu. Senza Saldito l’app funziona lo stesso.</string>
     <string name="settings_basado_en_cryo">Basato su Cryo, di Hanry Franco (H3yK0). Licenza GNU AGPL-3.0.</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
@@ -1482,4 +1482,72 @@
     <string name="habit_delta">vs. settimana precedente: %1$s</string>
     <string name="habit_balance_titulo">Bilancio della settimana</string>
     <string name="habit_export">Esporta CSV</string>
+    <string name="saldito_confirmar_titulo">Conferma proposta</string>
+    <string name="saldito_confirmar_aviso">Saldito propone queste modifiche. Nulla viene scritto finché non confermi.</string>
+    <string name="saldito_confirmar_aplicar">Applica modifiche</string>
+    <string name="saldito_confirmar_escribe">Scrivi «%1$s» per confermare</string>
+    <string name="saldito_confirmar_rechazadas">Scartate dal validatore</string>
+    <string name="saldito_confirmar_motivo">Motivo: %1$s</string>
+    <string name="saldito_dev_probar">Prova una proposta Saldito</string>
+    <string name="saldito_dev_probar_sub">Un\'aggiunta e una cancellazione, offline</string>
+    <string name="saldito_dev_aplicada">Proposta applicata: %1$d operazioni</string>
+    <string name="saldito_dev_nada">Non è stato applicato nulla</string>
+    <string name="saldito_dev_ejemplo_alta">Spesa di esempio</string>
+    <string name="saldito_dev_ejemplo_baja">Elimina il movimento di esempio</string>
+    <string name="saldito_pedido_hint">Scrivi cosa vuoi fare o chiedere</string>
+    <string name="saldito_enviar">Invia</string>
+    <string name="saldito_pensando">Saldito sta pensando…</string>
+    <string name="saldito_sin_clave">Saldito non è ancora connesso su questo telefono. Nel frattempo, registra le spese a mano.</string>
+    <string name="saldito_sin_red">Nessuna connessione. I tuoi dati restano qui e puoi registrare a mano.</string>
+    <string name="saldito_sin_suscripcion">Saldito richiede un abbonamento attivo. Puoi continuare a registrare a mano.</string>
+    <string name="saldito_nada_que_hacer">Saldito non ha trovato nulla da applicare. Prova con più dettagli.</string>
+    <string name="saldito_error">Saldito non ha potuto rispondere: %1$s</string>
+    <string name="saldito_estado_local">Modalità locale: tutto il resto funziona senza Saldito.</string>
+    <string name="saldito_motivo_importe">L’importo non viene da ciò che hai chiesto, quindi non viene applicato.</string>
+    <string name="saldito_asistente_sub">Il tuo assistente di soldi</string>
+    <string name="saldito_propuesta_lista">Saldito propone %1$d modifiche</string>
+    <string name="saldito_config_titulo">Configura l’assistente</string>
+    <string name="saldito_config_sub">Facoltativo: server dell’assistente</string>
+    <string name="saldito_config_url">Indirizzo del server</string>
+    <string name="saldito_config_url_hint">https://…</string>
+    <string name="saldito_config_privacidad">Facoltativo. L’account è anonimo e il server riceve solo il testo della richiesta: nessun dato, profilo o descrizione. La chiave del fornitore, se usi la riserva, resta solo su questo telefono.</string>
+    <string name="saldito_config_guardar">Salva</string>
+    <string name="saldito_config_borrar">Disconnetti</string>
+    <string name="saldito_config_borrar_aviso">L’indirizzo e la chiave vengono cancellati da questo telefono. Finanze e profilo restano dove sono.</string>
+    <string name="saldito_config_borrada">Disconnesso.</string>
+    <string name="saldito_config_guardada">Assistente configurato su questo telefono.</string>
+    <string name="saldito_config_estado_si">Connesso: questo telefono ha un server salvato.</string>
+    <string name="saldito_config_estado_no">Non connesso: l’assistente offre la modalità locale.</string>
+    <string name="saldito_config_opcional">Se non lo configuri, tutto il resto funziona uguale: solo l’assistente non è disponibile.</string>
+    <string name="saldito_config_ir">Configura</string>
+    <string name="saldito_config_revisando">Verifica del server…</string>
+    <string name="saldito_config_probe_ok">Il server ha risposto.</string>
+    <string name="saldito_config_probe_bad">Il server ha rifiutato la connessione. Controlla l’indirizzo.</string>
+    <string name="saldito_config_probe_unknown">Verifica non possibile ora (senza connessione o server senza risposta).</string>
+    <string name="saldito_cupos_hoy">Ti restano %1$d proposte su %2$d oggi</string>
+    <string name="saldito_cupos_agotados">Hai raggiunto le %1$d proposte di oggi. Puoi continuare a registrare a mano.</string>
+    <string name="saldito_cupos_servidor">Il server non accetta altre proposte oggi. Puoi continuare a registrare a mano.</string>
+    <string name="saldito_propuesta_descartada">Il validatore ha scartato la proposta: %1$s</string>
+    <string name="saldito_plan_titulo">Saldito Pro</string>
+    <string name="saldito_plan_sub">Più proposte al giorno</string>
+    <string name="saldito_plan_ver">Vedi i piani</string>
+    <string name="saldito_plan_actual_gratis">Piano gratuito: %1$d proposte al giorno</string>
+    <string name="saldito_plan_actual_pago">Piano Pro: %1$d proposte al giorno</string>
+    <string name="saldito_plan_precio">%1$s al mese</string>
+    <string name="saldito_plan_beneficio_cupos">10 proposte al giorno invece di 2</string>
+    <string name="saldito_plan_beneficio_datos">I tuoi dati e il profilo restano sul telefono; l’account è anonimo</string>
+    <string name="saldito_plan_beneficio_retencion">Conserviamo solo contatori d’uso per 30 giorni, per evitare abusi</string>
+    <string name="saldito_plan_comprar">Abbonati</string>
+    <string name="saldito_plan_restaurar">Ripristina acquisto</string>
+    <string name="saldito_plan_no_disponible">Gli acquisti si attivano quando l’app è pubblicata su Play. Fino ad allora usa il piano gratuito.</string>
+    <string name="saldito_plan_gracias">Fatto: piano Pro attivo su questo telefono.</string>
+    <string name="saldito_plan_error">Non è stato possibile completare l’acquisto.</string>
+    <string name="saldito_plan_cancelada">Acquisto annullato.</string>
+    <string name="voz_aviso">Il microfono usa il riconoscimento vocale di sistema. Può essere un servizio cloud del telefono: controlla la sua privacy prima di usarlo. Bambua non salva audio.</string>
+    <string name="voz_aceptar">Ho capito</string>
+
+    <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
+    <string name="saldito_plan_precio_anual">%1$s all’anno</string>
+    <string name="saldito_plan_comprar_anual">Abbonati per un anno</string>
+    <string name="saldito_plan_pendiente">Il pagamento è in sospeso su Play. Il piano si attiva quando viene confermato.</string>
 </resources>

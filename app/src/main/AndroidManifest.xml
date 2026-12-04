@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- D1 (operador, 2026-12-04): la única red del app es la API del motor Saldito. Nada más sale
+         del teléfono. PrdConformanceTest verifica que la red quede confinada a SalditoHttpGateway. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 

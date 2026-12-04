@@ -21,7 +21,7 @@ Type or say a phrase like "lunch 32.50 on debit" or "tv 1200 in 10 installments 
 
 <b>Real privacy</b>
 <ul>
-<li>Your data stays on your phone. The app has no internet permission</li>
+<li>Your data stays on your phone. Only Saldito, if you turn it on, uses the internet, and it never writes amounts for you</li>
 <li>No account, no ads, no tracking</li>
 <li>Lock with fingerprint, face or your device PIN</li>
 <li>Option to hide amounts on screen</li>

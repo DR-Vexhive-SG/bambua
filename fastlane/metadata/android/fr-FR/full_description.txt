@@ -21,7 +21,7 @@ Cryo est une appli de gestion de budget simple et complète. Elle suit revenus, 
 
 <b>Une vraie confidentialité</b>
 <ul>
-<li>Vos données restent sur votre téléphone. L'appli n'a pas l'autorisation d'accès à internet</li>
+<li>Vos données restent sur votre téléphone. Seul Saldito, si vous l'activez, utilise internet, et il n'écrit jamais les montants à votre place</li>
 <li>Sans inscription, sans pub et sans pistage</li>
 <li>Verrouillage par empreinte, visage ou code du téléphone</li>
 <li>Option pour masquer les montants à l'écran</li>

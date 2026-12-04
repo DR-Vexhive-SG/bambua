@@ -57,7 +57,8 @@ Quem só quer saber "quanto posso gastar até o fim do mês" desiste no meio.
 **Proposta.** Um app de finanças pessoais que:
 - registra um gasto em segundos, por frase ou voz ("almoço 32,50 no débito");
 - responde as perguntas do dia a dia na primeira tela: quanto tenho, quanto devo no cartão, como está o mês;
-- funciona **sem internet**, sem cadastro, sem anúncios, com os dados só no celular;
+- funciona **offline** (só o Saldito, quando a pessoa pede, fala com o motor dele); sem cadastro, sem anúncios,
+  com os dados só no celular;
 - é **software livre** (AGPL v3 ou posterior) e publicado no F-Droid com compilação reproduzível.
 
 **Objetivos da 1.4** (veja a [seção 12](#12-roadmap)): aparência organizada de app de banco (referência: Nubank), mantendo as
@@ -70,7 +71,7 @@ Toda decisão é conferida contra estes princípios, nesta ordem de prioridade.
 
 | ID | Princípio | Na prática |
 |---|---|---|
-| PRI-01 | **Privacidade em primeiro lugar** | Sem permissão de internet, sem analytics, sem cadastro. Nada sai do celular sem a pessoa escolher o arquivo. |
+| PRI-01 | **Privacidade em primeiro lugar** | Uma única conexão: o motor do Saldito, sob pedido. Sem analytics, sem cadastro. Fora isso, nada sai do celular sem a pessoa escolher o arquivo. |
 | PRI-02 | **Nunca perder dados** | Migração testada a cada mudança no banco; backups antigos sempre abrem; nada apaga sem confirmação e, quando dá, desfazer. |
 | PRI-03 | **Simples de usar** | A ação mais comum leva um toque; termos do dia a dia; uma ação principal por tela. |
 | PRI-04 | **O número em primeiro lugar** | O valor que importa é o maior elemento da tela. |
@@ -87,7 +88,7 @@ Toda decisão é conferida contra estes princípios, nesta ordem de prioridade.
 |---|---|---|
 | PER-01 | **Hanry**, o criador: usa todo dia, conta corrente + cartão, quer ver o mês e importar o extrato do banco. | Rapidez, previsão do mês, importação confiável. |
 | PER-02 | **Quem quer sair do vermelho**: tem dívidas, cartão no limite. | Ver quanto deve, parcelas, quando fica livre, quanto pode gastar por dia. |
-| PER-03 | **Quem preza privacidade**: chegou pelo F-Droid. | Nada de internet, código aberto, backup no próprio controle. |
+| PER-03 | **Quem preza privacidade**: chegou pelo F-Droid. | Uma conexão só, a do Saldito, e desligável; código aberto, backup no próprio controle. |
 | PER-04 | **Quem tem pouca familiaridade com tecnologia**: usa o celular para WhatsApp e banco. | Textos simples, botões grandes, poucos passos, voz. |
 | PER-05 | **Quem não fala português**: chegou pelo F-Droid em outro país (EUA, Espanha, Coreia, Itália, Alemanha, Índia, China, Japão, França...). | O app na sua língua, com a sua moeda e o jeito de escrever datas e valores do seu país; registrar por frase na sua língua. |
 
@@ -111,7 +112,7 @@ Toda decisão é conferida contra estes princípios, nesta ordem de prioridade.
 
 | ID | Fora do escopo | Por quê |
 |---|---|---|
-| ESC-01 | Internet, sincronização própria, conta online | PRI-01. A nuvem só entra pelo seletor de arquivos do Android (o app da nuvem envia). |
+| ESC-01 | Internet em geral, sincronização própria, conta online | PRI-01. A única conexão do app é a do motor do Saldito, e só quando a pessoa ativa (RNF-PRIV-01). A nuvem só entra pelo seletor de arquivos do Android (o app da nuvem envia). |
 | ESC-02 | Open Finance / conexão com bancos | Exige internet e instituição autorizada; decidido importar arquivos (CLAUDE.md, seção 13). Se um dia voltar, será outro app, nunca o principal. |
 | ESC-03 | Anúncios, analytics, crash reporting online | PRI-01. |
 | ESC-04 | Várias moedas ao mesmo tempo (conversão entre moedas) | Decidido (04/11/2026): **uma moeda para o app todo** (RF-MOE-01). Sem internet não há cotação; compras internacionais entram pelo valor na moeda da fatura. |
@@ -163,7 +164,9 @@ Toda rota de `ui/Nav.kt` (`Routes`) está aqui. Tela nova = linha nova nesta tab
 | TELA-CATEGORIAS | Categorias | `categories` | `ui/screens/SettingsScreens.kt` |
 | TELA-CATEGORIA-EDITAR | Nova/editar categoria | `category/edit/{id}?kind={kind}` | `ui/screens/SettingsScreens.kt` |
 | TELA-TOUR | Como usar o Cryo (passeio animado, aberto pelos Ajustes) | `tour` | `ui/screens/Tour.kt` |
-| TELA-SALDITO | Saldito (placeholder del fork Bambua: sin lógica ni red, v0.1) | `settings/saldito` | `ui/screens/SalditoScreen.kt` |
+| TELA-SALDITO | Saldito (asistente del fork Bambua: intención → motor → propuesta → confirmación) | `settings/saldito` | `ui/screens/SalditoScreen.kt` |
+| TELA-SALDITO-CONFIG | Saldito — conectar el servidor del asistente (dirección; la clave del proveedor del modelo solo existe en el servidor) | `settings/saldito/config` | `ui/screens/SalditoConfigScreen.kt` |
+| TELA-SALDITO-PLAN | Saldito — plan y cupos (gratis 2/día, Pro 10/día, 14.900 COP/mes) | `settings/saldito/plan` | `ui/screens/SalditoPlanScreen.kt` |
 | TELA-BOAS-VINDAS | Apresentação inicial (sem rota: antes do app); inclui o passeio (RF-TOUR-02) | — | `ui/screens/Onboarding.kt`, `ui/screens/Tour.kt` |
 | TELA-BLOQUEIO | Cryo bloqueado (sem rota: no lugar do app) | — | `ui/screens/Onboarding.kt` (`LockScreen`) |
 
@@ -429,7 +432,7 @@ Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para 
 
 | ID | Requisito | Critério de aceite | Status |
 |---|---|---|---|
-| RF-TOUR-01 | **Passeio animado** | 5 páginas, uma ideia por página, cada uma com título, texto curto e uma animação que mostra a função funcionando: (1) registrar por frase (a frase é digitada e vira um lançamento); (2) previsão do mês (a linha se desenha até o fim do mês); (3) cartões e parcelas (uma compra em 10x se espalha pelas faturas); (4) contas fixas, orçamentos e metas (o lembrete toca, a barra e a meta enchem); (5) privacidade (sem internet, só no celular, bloqueio). | ✅ 1.4 |
+| RF-TOUR-01 | **Passeio animado** | 5 páginas, uma ideia por página, cada uma com título, texto curto e uma animação que mostra a função funcionando: (1) registrar por frase (a frase é digitada e vira um lançamento); (2) previsão do mês (a linha se desenha até o fim do mês); (3) cartões e parcelas (uma compra em 10x se espalha pelas faturas); (4) contas fixas, orçamentos e metas (o lembrete toca, a barra e a meta enchem); (5) privacidade (dados no celular, bloqueio e cópia; só o Saldito usa internet, quando a pessoa o ativa). | ✅ 1.4 |
 | RF-TOUR-02 | No primeiro uso | Depois das boas-vindas (já na língua e na moeda escolhidas) e antes do cadastro da conta. "Pular" vai direto ao cadastro. Quem restaura um backup não passa pelo passeio. | ✅ 1.4 |
 | RF-TOUR-03 | De novo quando quiser | Ajustes › Sobre › "Como usar o Cryo" abre o passeio (TELA-TOUR); na última página, "Entendi" volta aos Ajustes. | ✅ 1.4 |
 | RF-TOUR-04 | Na língua e na moeda da pessoa | Frases, nomes e valores na língua e na moeda do app, em valores típicos de cada moeda (um almoço: R$ 32,50 · $12.50 · 12,50 € · ¥1,200 · ₩12,000 · ₹250). As frases de exemplo são entendidas pelo registro rápido daquela língua (conferido em teste). | ✅ 1.4 |
@@ -468,7 +471,7 @@ Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para 
 |---|---|---|---|
 | RF-MOE-01 | **Uma moeda para o app todo** | Todos os valores na moeda escolhida (decisão em ESC-04). | ✅ 1.4 |
 | RF-MOE-02 | Qual moeda | Padrão: a do país do celular (en-US → dólar, en-GB → libra, es-MX → peso mexicano, es-ES → euro, ko → won, hi → rúpia, zh → yuan, ja → iene...); se o país não tiver uma moeda da lista, a do país principal da língua. Ajustes › Moeda troca. | ✅ 1.4 |
-| RF-MOE-03 | Trocar não converte | Trocar a moeda muda só o símbolo e o formato: os números continuam os mesmos (sem internet não há cotação). Um aviso explica isso antes de trocar. | ✅ 1.4 |
+| RF-MOE-03 | Trocar não converte | Trocar a moeda muda só o símbolo e o formato: os números continuam os mesmos (o app não converte entre moedas, não usa cotação). Um aviso explica isso antes de trocar. | ✅ 1.4 |
 | RF-MOE-04 | Formato do país | Símbolo, posição do símbolo, separadores e casas decimais pela língua e pela moeda (R$ 1.234,56 · $1,234.56 · 1.234,56 € · ¥1,235 · ₩1,235 · ₹1,234.56). Iene, won e outras sem centavos aparecem sem casas. | ✅ 1.4 |
 | RF-MOE-05 | Digitar valor | O campo estilo caixa eletrônico respeita as casas da moeda (no iene, cada dígito é 1 iene). | ✅ 1.4 |
 | RF-MOE-06 | Valores resumidos | Nos gráficos, no jeito de cada língua: R$ 1,2 mil · $1.2K · 1,2 Tsd. € · ¥1.2万 · ₹1.2 लाख. | ✅ 1.4 |
@@ -495,7 +498,7 @@ Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para 
 
 | ID | Requisito | Como se confere | Status |
 |---|---|---|---|
-| RNF-PRIV-01 | **Sem permissão de INTERNET.** Permissões declaradas: só `POST_NOTIFICATIONS` e `USE_BIOMETRIC` (as demais vêm das bibliotecas de biometria e de agendamento). | `PrdConformanceTest` | ✅ |
+| RNF-PRIV-01 | **Rede só para o Saldito, via backend do operador** (D1/D10, 2026-12-04). Permissões declaradas: `INTERNET`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`. A conexão fica confinada a `SalditoHttpGateway`: sessão anônima + proposta no servidor (/v1/session e /v1/propose), que é quem fala com o provedor; a chave do LLM não está no telefone nem no repositório, e os prompts do motor também não (vivem no servidor). Fora do Saldito, o app continua offline. | `PrdConformanceTest` | ✅ |
 | RNF-PRIV-02 | Sem bibliotecas de analytics, anúncios ou crash reporting. | Revisão de dependências (PRC-07) | ✅ |
 | RNF-PRIV-03 | `android:allowBackup="false"`; transferência entre aparelhos sem permissões do backup e sem o modo de teste. | `PrdConformanceTest` + revisão | ✅ |
 | RNF-PRIV-04 | Nunca colocar extratos reais no repositório (nem em testes). | `PrdConformanceTest` (sem `.ofx/.csv/.xlsx/.pdf` versionados) | ✅ |
@@ -742,7 +745,7 @@ Uma mudança só está pronta quando **tudo** abaixo é verdade:
 
 1. Clone limpo do commit exato; copiar a pasta `keystore/` (fora do git); `./gradlew assembleRelease --no-daemon`.
 2. `apksigner verify --print-certs`: SHA-256 `6e13e284c2f00b72473589391776ed2f28dbad5506f515de3fac99a364a3a2e7`.
-3. `aapt2 dump badging`: versão certa, **sem `android.permission.INTERNET`**.
+3. `aapt2 dump badging`: versão certa, **com `INTERNET`** e só ele além de `POST_NOTIFICATIONS` e `USE_BIOMETRIC`.
 4. Reprodutibilidade: segunda compilação de outro clone limpo, **sem cache** (`--no-build-cache --rerun-tasks`), com o mesmo
    SHA-256 de arquivo.
 5. Apagar as cópias da chave usadas na compilação.
@@ -772,7 +775,7 @@ conferir sozinho:
 | Confere | Regra |
 |---|---|
 | Todo `.kt` começa com `// SPDX-License-Identifier: AGPL-3.0-or-later`; `LICENSE` é a AGPL v3 | RNF-LIC-01 |
-| Manifesto sem `INTERNET`; só `POST_NOTIFICATIONS` e `USE_BIOMETRIC` declaradas; `allowBackup="false"` | RNF-PRIV-01, RNF-PRIV-03 |
+| Manifesto com `INTERNET` confinado ao `SalditoHttpGateway` (backend do operador; nenhum outro destino); `POST_NOTIFICATIONS` e `USE_BIOMETRIC` declaradas; `allowBackup="false"` | RNF-PRIV-01, RNF-PRIV-03 |
 | Nenhum extrato (`.ofx`, `.csv`, `.xlsx`, `.xls`, `.pdf`) nem chave (`.jks`, `.keystore`) versionado; `keystore/` no `.gitignore` | RNF-PRIV-04, RNF-SEG-01 |
 | Nenhuma cor fixa (`Color(0x…)`) em telas e componentes | DS-COR-02 |
 | Toda rota de `Routes` está no catálogo de telas (5.2) | PRC-02 |

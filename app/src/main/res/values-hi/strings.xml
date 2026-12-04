@@ -607,7 +607,7 @@
     <string name="locale_currency_hint">Bambua की सारी रकम इसी मुद्रा में दिखती है।</string>
     <string name="locale_currency_device">फ़ोन के देश के अनुसार</string>
     <string name="locale_currency_confirm_title">मुद्रा बदलें?</string>
-    <string name="locale_currency_confirm_text">पहले दर्ज रकम के अंक वही रहेंगे: सिर्फ़ चिह्न और लिखने का तरीका बदलेगा। Bambua बिना इंटरनेट चलता है और उसके पास विनिमय दर नहीं है, इसलिए मुद्राएँ नहीं बदलता।</string>
+    <string name="locale_currency_confirm_text">पहले दर्ज रकमें वही संख्याएँ रखती हैं: सिर्फ़ चिह्न और लिखने का तरीका बदलता है। Bambua मुद्राओं के बीच परिवर्तन नहीं करता: विनिमय दर नहीं उपयोग करता।</string>
     <string name="locale_currency_confirm_button">मुद्रा बदलें</string>
     <string name="settings_hide_values_hint">अंकों की जगह %1$s दिखाता है</string>
     <plurals name="category_keywords">
@@ -673,7 +673,7 @@
     <string name="settings_bambua">Bambua %1$s</string>
     <string name="settings_mais_toques_para_modo">डेवलपर मोड के लिए %1$s बार और टैप करें</string>
     <string name="settings_mais_toque_para_modo">डेवलपर मोड के लिए 1 बार और टैप करें</string>
-    <string name="settings_organizacao_financeira_com_registro">बोलकर हिसाब रखें, महीने का अनुमान और पैसे का बहाव देखें। बिना इंटरनेट, बिना विज्ञापन, बिना ट्रैकिंग।</string>
+    <string name="settings_organizacao_financeira_com_registro">आवाज़ से प्रविष्टि, महीने का अनुमान और पैसे का प्रवाह — निजी वित्त। विज्ञापन या ट्रैकिंग नहीं; इंटरनेट सिर्फ़ सैल्डिटो इस्तेमाल करता है।</string>
     <string name="settings_2026_hanry_franco_este">© 2026 Hanry Franco. यह प्रोग्राम फ़्री सॉफ़्टवेयर है: आप इसे GNU AGPL, संस्करण 3 या नए की शर्तों के तहत फिर से बाँट और बदल सकते हैं। यह बिना किसी वारंटी के दिया जाता है।</string>
     <string name="settings_como_quer_ser_chamado">आपको क्या कहकर बुलाएँ?</string>
     <string name="settings_restaurar_backup">बैकअप से वापस लाएँ?</string>
@@ -744,7 +744,7 @@
     <string name="backup_este_celular_nao_tem">इस फ़ोन में Android का फ़ाइल चुनने वाला नहीं है।</string>
     <string name="backup_sem_permissao_aviso_nao">अनुमति के बिना सूचना नहीं दिखेगी। आप Android सेटिंग्स में अनुमति दे सकते हैं।</string>
     <string name="backup_copia_tudo_sem_voce">हर चीज़ की कॉपी, बिना याद रखे</string>
-    <string name="backup_bambua_salva_seus_dados">Bambua आपका डेटा अपने आप फ़ोन के फ़ोल्डर, क्लाउड या दोनों में सेव करता है। Bambua अब भी इंटरनेट से नहीं जुड़ता: फ़ाइल क्लाउड पर क्लाउड का अपना ऐप भेजता है।</string>
+    <string name="backup_bambua_salva_seus_dados">Bambua आपका डेटा खुद सहेजता है — फ़ोन के फ़ोल्डर, क्लाउड या दोनों में। Bambua खुद कुछ अपलोड नहीं करता: फ़ाइल क्लाउड का ऐप भेजता है।</string>
     <string name="backup_fazer_backup_automatico">ऑटो बैकअप करें</string>
     <string name="backup_escolha_abaixo_onde_guardar">नीचे चुनें कि कहाँ सेव करें</string>
     <string name="backup_segundo_plano_mesmo_com">बैकग्राउंड में, ऐप बंद होने पर भी</string>
@@ -1415,8 +1415,8 @@
     <string name="tour_3_installments">10 × %1$s</string>
     <string name="tour_4_title">योजना बनाएँ, कुछ न भूलें</string>
     <string name="tour_4_text">याद दिलाने वाले तय खर्च, हर श्रेणी का बजट और पैसे जोड़ने के लक्ष्य।</string>
-    <string name="tour_5_text">न इंटरनेट, न साइन-अप, न विज्ञापन। सब कुछ आपके फ़ोन में ही रहता है, लॉक और बैकअप के साथ, जब चाहें।</string>
-    <string name="tour_5_offline">बिना इंटरनेट</string>
+    <string name="tour_5_text">कोई पंजीकरण नहीं, कोई विज्ञापन नहीं। आपका डेटा फ़ोन में रहता है, लॉक और बैकअप जब चाहें। सिर्फ़ सैल्डिटो, अगर आप इस्तेमाल करें, इंटरनेट से अपने इंजन से बात करता है।</string>
+    <string name="tour_5_offline">आपका डेटा, आपके फ़ोन में</string>
     <string name="tour_5_on_device">सिर्फ़ आपके फ़ोन में</string>
     <string name="tour_5_lock">फ़िंगरप्रिंट लॉक</string>
     <string name="tour_next">आगे</string>
@@ -1426,7 +1426,7 @@
 
     <!-- डेटा सहमति (क़ानून 1581) और कोलंबियाई टोन, ऑनबोर्डिंग चरण 0. -->
     <string name="onboarding_consent_titulo">आपका डेटा, आपके नियम</string>
-    <string name="onboarding_consent_texto">Bambua आपकी आय-व्यय, खाते, कार्ड और शेष राशि केवल इसी फ़ोन पर रखता है। कोई स्वतः क्लाउड नहीं, पंजीकरण नहीं, विश्लेषण नहीं और इंटरनेट अनुमति नहीं। आप कभी भी अपने फ़ोल्डर या क्लाउड में बैकअप बना सकते हैं।</string>
+    <string name="onboarding_consent_texto">Bambua आपके लेन-देन, खाते, कार्ड और बैलेंस सिर्फ़ इस फ़ोन में रखता है। सहायक सैल्डिटो ही इंटरनेट इस्तेमाल करता है: अपने इंजन से बात करता है और सिर्फ़ जोड़ी हुई संख्याएँ भेजता है — आपके विवरण, नोट या खाते कभी नहीं। कोई पंजीकरण, विश्लेषण या विज्ञापन नहीं। बैकअप जब चाहें, अपने फ़ोल्डर या क्लाउड में।</string>
     <string name="onboarding_consent_disclaimer">Bambua रिकॉर्ड व्यवस्थित करता है, विश्लेषण करता है और आदतें सुझाता है। यह क्रेडिट नहीं देता और किसी लेखकर या वित्तीय सलाहकार का विकल्प नहीं है।</string>
     <string name="onboarding_consent_acepto">मैं स्वीकार करता/करती हूँ कि Bambua यह डेटा इसी फ़ोन पर रखे</string>
     <string name="onboarding_consent_tono">कोलंबियाई टोन</string>
@@ -1435,7 +1435,7 @@
     <!-- Bambua फोर्क v0.1: Saldito (प्लेसहोल्डर) और जानकारी में एट्रिब्यूशन. -->
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">जल्द आ रहा है</string>
-    <string name="saldito_concepto">वह कम्पास जो दिखाता है कि आपका पैसा कहाँ जाता है और आदतें कैसे सुधरें। यह Coach सिस्टम के साथ आएगा।</string>
+    <string name="saldito_concepto">आपका सहायक: आप अपने शब्दों में कहते हैं, वह बदलाव सुझाता है और फ़ैसला आप करते हैं। सैल्डिटो के बिना ऐप वैसे ही चलता है।</string>
     <string name="settings_basado_en_cryo">Hanry Franco (H3yK0) के Cryo पर आधारित। लाइसेंस: GNU AGPL-3.0।</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
@@ -1482,4 +1482,72 @@
     <string name="habit_delta">पिछले हफ़्ते से: %1$s</string>
     <string name="habit_balance_titulo">साप्ताहिक संतुलन</string>
     <string name="habit_export">CSV निर्यात करें</string>
+    <string name="saldito_confirmar_titulo">प्रस्ताव की पुष्टि करें</string>
+    <string name="saldito_confirmar_aviso">सैल्डिटो ये बदलाव सुझाता है। पुष्टि करने तक कुछ नहीं लिखा जाएगा।</string>
+    <string name="saldito_confirmar_aplicar">बदलाव लागू करें</string>
+    <string name="saldito_confirmar_escribe">पुष्टि के लिए «%1$s» लिखें</string>
+    <string name="saldito_confirmar_rechazadas">वैलिडेटर ने हटाया</string>
+    <string name="saldito_confirmar_motivo">कारण: %1$s</string>
+    <string name="saldito_dev_probar">सैल्डिटो प्रस्ताव आज़माएँ</string>
+    <string name="saldito_dev_probar_sub">एक जोड़ और एक मिटाना, बिना नेटवर्क</string>
+    <string name="saldito_dev_aplicada">प्रस्ताव लागू: %1$d क्रियाएँ</string>
+    <string name="saldito_dev_nada">कुछ भी लागू नहीं हुआ</string>
+    <string name="saldito_dev_ejemplo_alta">नमूना खर्च</string>
+    <string name="saldito_dev_ejemplo_baja">नमूना लेन-देन मिटाएँ</string>
+    <string name="saldito_pedido_hint">आप क्या करना या पूछना चाहते हैं, लिखें</string>
+    <string name="saldito_enviar">भेजें</string>
+    <string name="saldito_pensando">सैल्डिटो सोच रहा है…</string>
+    <string name="saldito_sin_clave">Saldito अभी इस फ़ोन से जुड़ा नहीं है। तब तक खर्च हाथ से दर्ज करें।</string>
+    <string name="saldito_sin_red">कनेक्शन नहीं है। आपका डेटा यहीं है और आप हाथ से दर्ज कर सकते हैं।</string>
+    <string name="saldito_sin_suscripcion">सैल्डिटो के लिए सक्रिय सदस्यता चाहिए। आप हाथ से दर्ज करते रह सकते हैं।</string>
+    <string name="saldito_nada_que_hacer">सैल्डिटो को लागू करने योग्य कुछ नहीं मिला। थोड़ा विस्तार से लिखें।</string>
+    <string name="saldito_error">सैल्डिटो जवाब नहीं दे सका: %1$s</string>
+    <string name="saldito_estado_local">लोकल मोड: बाकी सब सैल्डिटो के बिना चलता है।</string>
+    <string name="saldito_motivo_importe">रकम आपकी माँग से नहीं आई, इसलिए लागू नहीं होगी।</string>
+    <string name="saldito_asistente_sub">आपका पैसा सहायक</string>
+    <string name="saldito_propuesta_lista">सैल्डिटो %1$d बदलाव सुझाता है</string>
+    <string name="saldito_config_titulo">सहायक सेट करें</string>
+    <string name="saldito_config_sub">वैकल्पिक: सहायक का सर्वर</string>
+    <string name="saldito_config_url">सर्वर का पता</string>
+    <string name="saldito_config_url_hint">https://…</string>
+    <string name="saldito_config_privacidad">वैकल्पिक है। खाता अनाम है और सर्वर तक केवल अनुरोध का पाठ जाता है: आपका डेटा, प्रोफ़ाइल या विवरण नहीं। वैकल्पिक मोड की प्रदाता कुंजी केवल इस फ़ोन पर रहती है।</string>
+    <string name="saldito_config_guardar">सहेजें</string>
+    <string name="saldito_config_borrar">डिस्कनेक्ट करें</string>
+    <string name="saldito_config_borrar_aviso">पता और कुंजी इस फ़ोन से मिट जाते हैं। आपका वित्त और प्रोफ़ाइल वहीं रहते हैं।</string>
+    <string name="saldito_config_borrada">डिस्कनेक्ट हो गया।</string>
+    <string name="saldito_config_guardada">इस फ़ोन पर सहायक सेट हो गया।</string>
+    <string name="saldito_config_estado_si">कनेक्टेड: इस फ़ोन में सहेजा गया सर्वर है।</string>
+    <string name="saldito_config_estado_no">कनेक्ट नहीं: सहायक स्थानीय मोड देता है।</string>
+    <string name="saldito_config_opcional">अगर आप इसे सेट नहीं करते, बाकी सब वैसे ही चलता है: सिर्फ़ सहायक उपलब्ध नहीं रहेगा।</string>
+    <string name="saldito_config_ir">सेट करें</string>
+    <string name="saldito_config_revisando">सर्वर जाँचा जा रहा है…</string>
+    <string name="saldito_config_probe_ok">सर्वर ने उत्तर दिया।</string>
+    <string name="saldito_config_probe_bad">सर्वर ने कनेक्शन अस्वीकार किया। पता जाँचें।</string>
+    <string name="saldito_config_probe_unknown">अभी जाँच नहीं हो सकी (कनेक्शन नहीं या सर्वर उत्तर नहीं दे रहा)।</string>
+    <string name="saldito_cupos_hoy">आज %1$d/%2$d सुझाव बाकी हैं</string>
+    <string name="saldito_cupos_agotados">आज के %1$d सुझाव पूरे हो गए। आप हाथ से दर्ज करते रह सकते हैं।</string>
+    <string name="saldito_cupos_servidor">सर्वर आज और सुझाव नहीं ले रहा। आप हाथ से दर्ज करते रह सकते हैं।</string>
+    <string name="saldito_propuesta_descartada">वैलिडेटर ने सुझाव अस्वीकार कर दिया: %1$s</string>
+    <string name="saldito_plan_titulo">Saldito Pro</string>
+    <string name="saldito_plan_sub">रोज़ ज़्यादा सुझाव</string>
+    <string name="saldito_plan_ver">प्लान देखें</string>
+    <string name="saldito_plan_actual_gratis">मुफ़्त प्लान: रोज़ %1$d सुझाव</string>
+    <string name="saldito_plan_actual_pago">Pro प्लान: रोज़ %1$d सुझाव</string>
+    <string name="saldito_plan_precio">%1$s प्रति माह</string>
+    <string name="saldito_plan_beneficio_cupos">रोज़ 2 के बजाय 10 सुझाव</string>
+    <string name="saldito_plan_beneficio_datos">आपका डेटा और प्रोफ़ाइल फ़ोन में रहते हैं; खाता अनाम है</string>
+    <string name="saldito_plan_beneficio_retencion">दुरुपयोग रोकने के लिए हम सिर्फ़ 30 दिन तक उपयोग काउंटर रखते हैं</string>
+    <string name="saldito_plan_comprar">सदस्यता लें</string>
+    <string name="saldito_plan_restaurar">खरीद बहाल करें</string>
+    <string name="saldito_plan_no_disponible">Play पर प्रकाशित होने के बाद खरीद चालू होगी। तब तक मुफ़्त प्लान इस्तेमाल करें।</string>
+    <string name="saldito_plan_gracias">हो गया: इस फ़ोन पर Pro प्लान सक्रिय है।</string>
+    <string name="saldito_plan_error">खरीद पूरी नहीं हो सकी।</string>
+    <string name="saldito_plan_cancelada">खरीद रद्द हुई।</string>
+    <string name="voz_aviso">माइक्रोफ़ोन सिस्टम की वाक् पहचान वाले सेवा का उपयोग करता है। यह फ़ोन की क्लाउड सेवा हो सकती है: इस्तेमाल से पहले उसकी निजता देखें। Bambua ऑडियो नहीं रखता।</string>
+    <string name="voz_aceptar">समझ गया</string>
+
+    <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
+    <string name="saldito_plan_precio_anual">%1$s प्रति वर्ष</string>
+    <string name="saldito_plan_comprar_anual">एक वर्ष के लिए सदस्यता लें</string>
+    <string name="saldito_plan_pendiente">Play में भुगतान लंबित है। पुष्टि होने पर प्लान सक्रिय होगा।</string>
 </resources>

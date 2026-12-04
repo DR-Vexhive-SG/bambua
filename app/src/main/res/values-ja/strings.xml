@@ -594,7 +594,7 @@
     <string name="locale_currency_hint">Bambuaの金額はすべてこの通貨で表示されます。</string>
     <string name="locale_currency_device">スマホの国に合わせる</string>
     <string name="locale_currency_confirm_title">通貨を変更しますか？</string>
-    <string name="locale_currency_confirm_text">記録した金額の数字はそのままで、変わるのは記号と書き方だけです。Bambuaはインターネットを使わず為替レートを持たないため、通貨の換算はしません。</string>
+    <string name="locale_currency_confirm_text">登録済みの金額は同じ数字のまま、記号と書き方だけが変わります。Bambua は通貨換算をしません(為替レートを使わないため)。</string>
     <string name="locale_currency_confirm_button">通貨を変更</string>
     <string name="settings_hide_values_hint">数字の代わりに%1$sを表示します</string>
     <plurals name="category_keywords">
@@ -659,7 +659,7 @@
     <string name="settings_bambua">Bambua %1$s</string>
     <string name="settings_mais_toques_para_modo">開発者モードまであと%1$s回</string>
     <string name="settings_mais_toque_para_modo">開発者モードまであと1回</string>
-    <string name="settings_organizacao_financeira_com_registro">音声で記録できる家計簿。今月の見通しとお金の流れがわかります。インターネット不要、広告なし、追跡なし。</string>
+    <string name="settings_organizacao_financeira_com_registro">音声入力・月の予測・お金の流れを備えた家計管理。広告も追跡もなし。インターネットを使うのは Saldito だけです。</string>
     <string name="settings_2026_hanry_franco_este">© 2026 Hanry Franco。このプログラムは自由ソフトウェアです。GNU AGPL バージョン3以降の条件のもとで再配布や改変ができます。いかなる保証もありません。</string>
     <string name="settings_como_quer_ser_chamado">何と呼べばいいですか？</string>
     <string name="settings_restaurar_backup">バックアップから復元しますか？</string>
@@ -730,7 +730,7 @@
     <string name="backup_este_celular_nao_tem">このスマホにはAndroidのファイル選択画面がありません。</string>
     <string name="backup_sem_permissao_aviso_nao">許可がないとお知らせは表示されません。Androidの設定で許可できます。</string>
     <string name="backup_copia_tudo_sem_voce">覚えていなくても、すべてをコピー</string>
-    <string name="backup_bambua_salva_seus_dados">Bambuaがスマホのフォルダ、クラウド、または両方に自動でデータを保存します。Bambua自体はインターネットにつながりません。クラウドへのアップロードはクラウドのアプリが行います。</string>
+    <string name="backup_bambua_salva_seus_dados">Bambua はデータを自分で保存します(端末のフォルダ、クラウド、または両方)。Bambua 自身はアップロードしません。送るのはクラウドのアプリです。</string>
     <string name="backup_fazer_backup_automatico">自動でバックアップ</string>
     <string name="backup_escolha_abaixo_onde_guardar">下で保存先を選んでください</string>
     <string name="backup_segundo_plano_mesmo_com">アプリを閉じていてもバックグラウンドで</string>
@@ -1389,8 +1389,8 @@
     <string name="tour_3_installments">10回 × %1$s</string>
     <string name="tour_4_title">計画して、忘れずに</string>
     <string name="tour_4_text">固定費のリマインダー、カテゴリごとの予算、お金を貯めるための目標。</string>
-    <string name="tour_5_text">インターネット不要、登録不要、広告なし。すべてあなたのスマホの中だけに保存され、ロックやバックアップもいつでも使えます。</string>
-    <string name="tour_5_offline">インターネット不要</string>
+    <string name="tour_5_text">登録も広告もありません。データは端末に残り、ロックとバックアップはいつでも。Saldito を使うときだけ、インターネットでエンジンと通信します。</string>
+    <string name="tour_5_offline">データは端末の中に</string>
     <string name="tour_5_on_device">スマホの中だけ</string>
     <string name="tour_5_lock">指紋でロック</string>
     <string name="tour_next">次へ</string>
@@ -1400,7 +1400,7 @@
 
     <!-- データ同意（法律1581）とコロンビア風トーン、オンボーディングのステップ0。 -->
     <string name="onboarding_consent_titulo">データはあなたのルールで</string>
-    <string name="onboarding_consent_texto">Bambuaは収支・口座・カード・残高をこの端末だけに保存します。自動クラウドなし、登録なし、分析なし、インターネット権限なし。バックアップはいつでも自分のフォルダーやクラウドに作れます。</string>
+    <string name="onboarding_consent_texto">Bambua は取引・口座・カード・残高をこの端末にだけ保存します。アシスタントの Saldito だけがインターネットを使い、エンジンと通信して集計値のみを送ります。説明・メモ・口座は送りません。登録・解析・広告はありません。バックアップはいつでも自分のフォルダやクラウドへ。</string>
     <string name="onboarding_consent_disclaimer">Bambuaは記録の整理・分析・習慣の提案をします。融資は行わず、会計士やファイナンシャルアドバイザーの代わりにはなりません。</string>
     <string name="onboarding_consent_acepto">Bambuaがこの端末にデータを保存することに同意する</string>
     <string name="onboarding_consent_tono">コロンビア風トーン</string>
@@ -1409,7 +1409,7 @@
     <!-- Bambuaフォーク v0.1: Saldito（プレースホルダー）と「情報」の出典表記。 -->
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">近日公開</string>
-    <string name="saldito_concepto">お金の行き先と習慣の改善を示すコンパス。Coachシステムとともに登場予定です。</string>
+    <string name="saldito_concepto">あなたのアシスタント: 自分の言葉で頼むと変更を提案し、決めるのはあなた。Saldito がなくてもアプリは同じように動きます。</string>
     <string name="settings_basado_en_cryo">Hanry Franco（H3yK0）のCryoをベースにしています。ライセンスはGNU AGPL-3.0。</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
@@ -1456,4 +1456,72 @@
     <string name="habit_delta">先週比：%1$s</string>
     <string name="habit_balance_titulo">今週の収支</string>
     <string name="habit_export">CSVを書き出す</string>
+    <string name="saldito_confirmar_titulo">提案を確認</string>
+    <string name="saldito_confirmar_aviso">Saldito がこの変更を提案しています。確認するまで何も保存されません。</string>
+    <string name="saldito_confirmar_aplicar">変更を適用</string>
+    <string name="saldito_confirmar_escribe">確認のため「%1$s」と入力</string>
+    <string name="saldito_confirmar_rechazadas">検証で却下されました</string>
+    <string name="saldito_confirmar_motivo">理由: %1$s</string>
+    <string name="saldito_dev_probar">Saldito の提案を試す</string>
+    <string name="saldito_dev_probar_sub">追加と削除のサンプル(オフライン)</string>
+    <string name="saldito_dev_aplicada">提案を適用しました: %1$d 件</string>
+    <string name="saldito_dev_nada">何も適用されませんでした</string>
+    <string name="saldito_dev_ejemplo_alta">サンプルの支出</string>
+    <string name="saldito_dev_ejemplo_baja">サンプルの取引を削除</string>
+    <string name="saldito_pedido_hint">やりたいことや質問を書いてください</string>
+    <string name="saldito_enviar">送信</string>
+    <string name="saldito_pensando">Saldito が考えています…</string>
+    <string name="saldito_sin_clave">Saldito はこの端末にまだ接続されていません。それまでは手入力で記録してください。</string>
+    <string name="saldito_sin_red">接続がありません。データはここにあり、手入力で記録できます。</string>
+    <string name="saldito_sin_suscripcion">Saldito には有効な購読が必要です。手入力での記録は続けられます。</string>
+    <string name="saldito_nada_que_hacer">適用できるものが見つかりませんでした。もう少し詳しく試してください。</string>
+    <string name="saldito_error">Saldito が応答できませんでした: %1$s</string>
+    <string name="saldito_estado_local">ローカルモード: ほかの機能は Saldito なしで動きます。</string>
+    <string name="saldito_motivo_importe">金額があなたの依頼に含まれていないため、適用しません。</string>
+    <string name="saldito_asistente_sub">お金のアシスタント</string>
+    <string name="saldito_propuesta_lista">Saldito の提案: %1$d 件</string>
+    <string name="saldito_config_titulo">アシスタントを設定</string>
+    <string name="saldito_config_sub">任意: アシスタントのサーバー</string>
+    <string name="saldito_config_url">サーバーのアドレス</string>
+    <string name="saldito_config_url_hint">https://…</string>
+    <string name="saldito_config_privacidad">任意です。アカウントは匿名で、サーバーには相談の文だけが届きます。データ、プロフィール、説明は保存しません。代替モードのプロバイダーキーはこの端末だけに残ります。</string>
+    <string name="saldito_config_guardar">保存</string>
+    <string name="saldito_config_borrar">接続を解除</string>
+    <string name="saldito_config_borrar_aviso">アドレスとキーをこの端末から消します。家計とプロフィールはそのまま残ります。</string>
+    <string name="saldito_config_borrada">接続を解除しました。</string>
+    <string name="saldito_config_guardada">この端末でアシスタントを設定しました。</string>
+    <string name="saldito_config_estado_si">接続済み: この端末には保存されたサーバーがあります。</string>
+    <string name="saldito_config_estado_no">未接続: アシスタントはローカルモードを提供します。</string>
+    <string name="saldito_config_opcional">設定しなくてもほかの機能は同じように動きます。アシスタントだけが使えなくなります。</string>
+    <string name="saldito_config_ir">設定する</string>
+    <string name="saldito_config_revisando">サーバーを確認中…</string>
+    <string name="saldito_config_probe_ok">サーバーが応答しました。</string>
+    <string name="saldito_config_probe_bad">サーバーが接続を拒否しました。アドレスを確認してください。</string>
+    <string name="saldito_config_probe_unknown">今は確認できません（接続なし、またはサーバーが応答しません）。</string>
+    <string name="saldito_cupos_hoy">今日はあと %1$d/%2$d 件の提案ができます</string>
+    <string name="saldito_cupos_agotados">今日の %1$d 件に達しました。手入力での記録は続けられます。</string>
+    <string name="saldito_cupos_servidor">サーバーは本日これ以上の提案を受け付けていません。手入力での記録は続けられます。</string>
+    <string name="saldito_propuesta_descartada">検証で提案が破棄されました: %1$s</string>
+    <string name="saldito_plan_titulo">Saldito Pro</string>
+    <string name="saldito_plan_sub">1日の提案数を増やす</string>
+    <string name="saldito_plan_ver">プランを見る</string>
+    <string name="saldito_plan_actual_gratis">無料プラン: 1日 %1$d 件</string>
+    <string name="saldito_plan_actual_pago">Pro プラン: 1日 %1$d 件</string>
+    <string name="saldito_plan_precio">月額 %1$s</string>
+    <string name="saldito_plan_beneficio_cupos">1日 2 件ではなく 10 件</string>
+    <string name="saldito_plan_beneficio_datos">データとプロフィールは端末に残ります。アカウントは匿名です</string>
+    <string name="saldito_plan_beneficio_retencion">不正防止のため、利用カウンターだけを30日間保存します</string>
+    <string name="saldito_plan_comprar">登録する</string>
+    <string name="saldito_plan_restaurar">購入を復元</string>
+    <string name="saldito_plan_no_disponible">購入は Play で公開後に有効になります。それまでは無料プランをご利用ください。</string>
+    <string name="saldito_plan_gracias">完了: この端末で Pro プランが有効です。</string>
+    <string name="saldito_plan_error">購入を完了できませんでした。</string>
+    <string name="saldito_plan_cancelada">購入をキャンセルしました。</string>
+    <string name="voz_aviso">マイクは端末の音声認識を使います。端末のクラウドサービスである場合があります。使用前にそのプライバシーをご確認ください。Bambua は音声を保存しません。</string>
+    <string name="voz_aceptar">了解</string>
+
+    <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
+    <string name="saldito_plan_precio_anual">%1$s / 年</string>
+    <string name="saldito_plan_comprar_anual">1年分を購読</string>
+    <string name="saldito_plan_pendiente">Play で支払いが保留中です。確認されるとプランが有効になります。</string>
 </resources>

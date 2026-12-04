@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Hanry Franco
+// Modificaciones © 2026 operador Bambua: plan, cupos diarios y contadores de uso (D2/D4).
+package com.bambua.app.data
+
+import android.content.Context
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.util.Locale
+
+/** Plan efectivo del teléfono. La compra se hace en Play Billing; acá solo se refleja. */
+enum class SalditoPlan { FREE, PAID }
+
+/** Cupos del día: 2 en el plan gratuito, 10 en Pro (decisión del operador, 2026-12-04). */
+data class SalditoCupos(val plan: SalditoPlan, val day: LocalDate, val used: Int) {
+    val limit: Int get() = if (plan == SalditoPlan.PAID) SalditoSubscription.PAID_PER_DAY else SalditoSubscription.FREE_PER_DAY
+    val left: Int get() = (limit - used).coerceAtLeast(0)
+    val exhausted: Boolean get() = left == 0
+}
+
+/**
+ * Cuota local y contadores de uso. Es deliberadamente **local y fuera del backup**: son números de
+ * consumo, no datos financieros, y no deben viajar en las copias del usuario. La cuenta es anónima por
+ * dispositivo (D2) y el servidor guarda solo contadores por 30 días (D6/retención).
+ */
+object SalditoSubscription {
+    const val FREE_PER_DAY = 2
+    const val PAID_PER_DAY = 10
+
+    /** Precio mensual en centavos de COP: 14.900 COP (operador, 2026-12-04). */
+    const val PRICE_COP_CENTS = 1_490_000L
+
+    /** Precio anual en centavos de COP: 149.000 COP (operador, 2026-12-04, D9). */
+    const val ANNUAL_PRICE_COP_CENTS = 14_900_000L
+
+    private const val FILE = "bambua_saldito_plan"
+    private const val KEY_PLAN = "plan"
+    private const val KEY_DAY = "day"
+    private const val KEY_USED = "used"
+
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun plan(ctx: Context): SalditoPlan =
+        if (prefs(ctx).getString(KEY_PLAN, null) == SalditoPlan.PAID.name) SalditoPlan.PAID else SalditoPlan.FREE
+
+    fun setPlan(ctx: Context, plan: SalditoPlan) {
+        prefs(ctx).edit().putString(KEY_PLAN, plan.name).apply()
+    }
+
+    /** Estado del día; si cambió la fecha, el contador arranca de cero. */
+    fun cupos(ctx: Context, today: LocalDate = LocalDate.now()): SalditoCupos {
+        val p = prefs(ctx)
+        val day = p.getString(KEY_DAY, null)
+        val used = if (day == today.toString()) p.getInt(KEY_USED, 0) else 0
+        if (day != today.toString()) {
+            p.edit().putString(KEY_DAY, today.toString()).putInt(KEY_USED, 0).apply()
+        }
+        return SalditoCupos(plan(ctx), today, used)
+    }
+
+    /** Gasta un cupo. `null` si ya no quedaban: la pantalla lo explica, no se llama al motor. */
+    fun consumir(ctx: Context, today: LocalDate = LocalDate.now()): SalditoCupos? {
+        val actual = cupos(ctx, today)
+        if (actual.exhausted) return null
+        val nuevo = actual.used + 1
+        prefs(ctx).edit().putString(KEY_DAY, today.toString()).putInt(KEY_USED, nuevo).apply()
+        return actual.copy(used = nuevo)
+    }
+
+    /** Borra plan y contadores (borrado de datos del usuario / cambio de teléfono). */
+    fun clear(ctx: Context) = prefs(ctx).edit().clear().apply()
+
+    /** "14.900 COP": precio fijo en pesos colombianos, con el formato de Colombia para todos. */
+    fun priceLabel(): String = NumberFormat.getIntegerInstance(Locale("es", "CO")).format(PRICE_COP_CENTS / 100) + " COP"
+
+    /** "149.000 COP": precio de la suscripción anual (dos meses gratis frente al pago mensual). */
+    fun annualPriceLabel(): String =
+        NumberFormat.getIntegerInstance(Locale("es", "CO")).format(ANNUAL_PRICE_COP_CENTS / 100) + " COP"
+}

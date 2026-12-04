@@ -1,0 +1,355 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Hanry Franco
+// Modificaciones © 2026 operador Bambua: cliente de Saldito. El teléfono habla únicamente con el
+// backend del operador (D10, `saldito-backend/`: `/v1/session` + `/v1/propose`), que es el único que
+// conoce al proveedor del modelo. Aquí no viven prompts ni claves (ARQUITECTURA-SALDITO §3).
+package com.bambua.app.data
+
+import com.bambua.app.data.db.TxType
+import com.bambua.app.domain.GoalDirection
+import com.bambua.app.domain.OpAddTransaction
+import com.bambua.app.domain.OpAdjustGoal
+import com.bambua.app.domain.OpDeleteDebt
+import com.bambua.app.domain.OpDeleteTransaction
+import com.bambua.app.domain.OpEditCard
+import com.bambua.app.domain.OpEditDebt
+import com.bambua.app.domain.OpEditTransaction
+import com.bambua.app.domain.OpGoalContribution
+import com.bambua.app.domain.OpSetBudget
+import com.bambua.app.domain.OpTransfer
+import com.bambua.app.domain.Precondition
+import com.bambua.app.domain.PreconditionEntity
+import com.bambua.app.domain.PreconditionKind
+import com.bambua.app.domain.Proposal
+import com.bambua.app.domain.SalditoCatalog
+import com.bambua.app.domain.SalditoChannel
+import com.bambua.app.domain.SalditoChatReply
+import com.bambua.app.domain.SalditoChatRequest
+import com.bambua.app.domain.SalditoContext
+import com.bambua.app.domain.SalditoContextReceipt
+import com.bambua.app.domain.SalditoFacts
+import com.bambua.app.domain.SalditoGateway
+import com.bambua.app.domain.SalditoOp
+import com.bambua.app.domain.SalditoProbe
+import com.bambua.app.domain.SalditoProfile
+import com.bambua.app.domain.SalditoProposeRequest
+import com.bambua.app.domain.SalditoReplyMode
+import com.bambua.app.domain.SalditoTone
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.LocalDate
+
+/** Error del motor tal como llegó del proveedor o del backend. 402 = falta suscripción; 429 = cupo. */
+class SalditoException(val status: Int?, message: String) : Exception(message)
+
+/**
+ * Camino normal: el teléfono habla con el backend del operador (`saldito-backend/`), nunca con el
+ * proveedor del LLM.
+ *
+ * - `POST /v1/session` abre una sesión anónima del dispositivo y devuelve un token de vida corta
+ *   (la clave de descifrado rota en el servidor: D10).
+ * - `POST /v1/propose` manda la intención, los hechos agregados y el catálogo, y recibe la
+ *   `Proposal`. El servidor aplica el cupo (2/10) y la clave del proveedor vive solo allá.
+ *
+ * La sesión se pide por cada propuesta: el token es de un solo uso y de 60 s, así que no se guarda.
+ */
+class SalditoBackendGateway(
+    private val serverUrl: String,
+    private val deviceId: String,
+) : SalditoGateway {
+
+    override suspend fun putContext(context: SalditoContext): SalditoContextReceipt =
+        SalditoProtocol.localReceipt(context)
+
+    override suspend fun propose(request: SalditoProposeRequest): Proposal {
+        val token = session()
+        val body = JSONObject()
+            .put("intent", request.intent)
+            .put("locale", request.locale)
+            .put("tone", request.tone.name.lowercase())
+            .put("channel", request.channel.name.lowercase())
+        request.facts?.let { body.put("facts", SalditoProtocol.factsJson(it)) }
+        request.profile?.let { body.put("profile", SalditoProtocol.profileJson(it)) }
+        request.catalog?.let { body.put("catalog", SalditoProtocol.catalogJson(it)) }
+
+        val reply = post("/v1/propose", body, token)
+        // El backend envuelve la propuesta: {"proposal": {...}, "cupos": {...}}.
+        val raw = reply.optJSONObject("proposal")?.toString() ?: reply.toString()
+        return SalditoProtocol.parseProposal(raw).copy(
+            intentText = request.intent,
+            factsCents = request.facts?.let { listOf(it.weeklyBalanceCents, it.weeklyIncomeCents) }.orEmpty(),
+        )
+    }
+
+    override suspend fun chat(request: SalditoChatRequest): SalditoChatReply {
+        val token = session()
+        val body = JSONObject()
+            .put("message", request.message)
+            .put("locale", request.locale)
+            .put("tone", request.tone.name.lowercase())
+            .put(
+                "history",
+                JSONArray().apply {
+                    request.history.forEach { put(JSONObject().put("fromUser", it.fromUser).put("text", it.text)) }
+                },
+            )
+        val reply = post("/v1/chat", body, token)
+        return SalditoChatReply(
+            mode = SalditoReplyMode.ANSWER,
+            text = reply.optString("text").trim(),
+            requestId = reply.optString("requestId").ifBlank { null },
+        )
+    }
+
+    /** `GET /v1/health` (sin token): 2xx = el servidor responde; 401/403 = la dirección es de otro. */
+    override suspend fun probe(): SalditoProbe = withContext(Dispatchers.IO) {
+        val url = SalditoProtocol.https(base()) { it + "/v1/health" }
+            ?: return@withContext SalditoProbe.UNREACHABLE
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("X-Device-Id", deviceId)
+        }
+        try {
+            when (conn.responseCode) {
+                in 200..299 -> SalditoProbe.OK
+                401, 403 -> SalditoProbe.REJECTED
+                else -> SalditoProbe.UNREACHABLE
+            }
+        } catch (e: IOException) {
+            SalditoProbe.UNREACHABLE
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** La dirección puede venir con o sin `/v1`: el contrato fija las rutas y acá se normaliza. */
+    private fun base(): String = serverUrl.trim().trimEnd('/').removeSuffix("/v1")
+
+    private suspend fun session(): String {
+        val reply = post("/v1/session", JSONObject().put("deviceId", deviceId), null)
+        return reply.optString("token").takeIf { it.isNotBlank() }
+            ?: throw SalditoException(null, "el servidor no devolvió la sesión")
+    }
+
+    /* ------------------------------- HTTP -------------------------------- */
+
+    private suspend fun post(path: String, body: JSONObject, token: String?): JSONObject =
+        withContext(Dispatchers.IO) {
+            val url = SalditoProtocol.https(base()) { it + path }
+                ?: throw SalditoException(null, "Saldito solo habla por HTTPS")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15_000
+                readTimeout = 60_000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                setRequestProperty("Accept", "application/json")
+                setRequestProperty("X-Device-Id", deviceId)
+                if (token != null) setRequestProperty("Authorization", "Bearer $token")
+            }
+            try {
+                conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+                val code = conn.responseCode
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) {
+                    // El backend responde {"error":{"code":"...","message":"..."}}: se muestra el
+                    // mensaje para el usuario, no un JSON crudo; el código manda para la pantalla.
+                    throw SalditoException(code, SalditoProtocol.errorMessage(code, text))
+                }
+                JSONObject(text)
+            } finally {
+                conn.disconnect()
+            }
+        }
+}
+
+/** Sobre HTTP y parseo del contrato v1. El prompt vive en el servidor: aquí solo viaja la petición. */
+internal object SalditoProtocol {
+    // 10.0.2.2 es el loopback del host visto desde el emulador de Android: sirve para el docker local.
+    private val LOOPBACK = setOf("127.0.0.1", "localhost", "::1", "10.0.2.2")
+
+    fun https(base: String, path: (String) -> String): URL? {
+        val url = runCatching { URL(path(base)) }.getOrNull() ?: return null
+        if (url.protocol != "https" && url.host !in LOOPBACK) return null
+        return url
+    }
+
+    fun errorMessage(code: Int, text: String): String = runCatching {
+        val err = JSONObject(text).optJSONObject("error")
+        listOfNotNull(
+            err?.optString("message")?.ifBlank { null },
+            err?.optString("code")?.ifBlank { null }?.takeIf { m -> !text.contains(m) },
+        ).joinToString(": ")
+    }.getOrNull()?.ifBlank { null } ?: text.take(400).ifBlank { "HTTP $code" }
+
+    fun localReceipt(context: SalditoContext): SalditoContextReceipt {
+        val version = "${context.facts.asOf}-${context.facts.hashCode().toUInt().toString(16)}"
+        return SalditoContextReceipt(contextVersion = version, profileVersion = context.profile?.profileVersion)
+    }
+
+    fun factsJson(f: SalditoFacts): JSONObject = JSONObject()
+        .put("asOf", f.asOf.toString())
+        .put("currency", f.currency)
+        .put("state", f.state.name.lowercase())
+        .put("runwayMonths", f.runwayMonths)
+        .put("weeklyBalanceCents", f.weeklyBalanceCents)
+        .put("weeklyIncomeCents", f.weeklyIncomeCents)
+        .put("streakDays", f.streakDays)
+
+    fun profileJson(p: SalditoProfile): JSONObject = JSONObject()
+        .put("version", p.profileVersion)
+        .put("tone", p.tone.name.lowercase())
+        .apply {
+            p.moneyScript?.let { put("moneyScript", it) }
+            p.timeBias?.let { put("timeBias", it) }
+            p.debtAvoidance?.let { put("debtAvoidance", it) }
+            p.cushionRule?.let { put("cushionRule", it) }
+            p.abandonmentSignal?.let { put("abandonmentSignal", it) }
+            p.riskGap?.let { put("riskGap", it) }
+        }
+
+    fun catalogJson(c: SalditoCatalog): JSONObject = JSONObject()
+        .put("accounts", entries(c.accounts.map { "acc_${it.ref}" to it.label }))
+        .put("cards", entries(c.cards.map { "card_${it.ref}" to it.label }))
+        .put("categories", entries(c.categories.map { "cat_${it.ref}" to it.label }))
+        .put("goals", entries(c.goals.map { "goal_${it.ref}" to it.label }))
+        .put("budgets", entries(c.budgets.map { "budget_${it.ref}" to it.label }))
+
+    private fun entries(pairs: List<Pair<String, String>>): JSONArray =
+        JSONArray().apply { pairs.forEach { put(JSONObject().put("ref", it.first).put("label", it.second)) } }
+
+    /** Acepta el objeto directo o envuelto en `{"proposal": {...}}`, con o sin cercas de código. */
+    fun parseProposal(rawIn: String): Proposal {
+        val raw = rawIn.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+        val root = runCatching { JSONObject(raw) }.getOrElse { throw SalditoException(null, "JSON inválido: ${raw.take(120)}") }
+        val obj = root.optJSONObject("proposal") ?: root
+        val opsJson = obj.optJSONArray("ops") ?: JSONArray()
+        val ops = ArrayList<SalditoOp>(opsJson.length())
+        for (i in 0 until opsJson.length()) {
+            val o = opsJson.optJSONObject(i) ?: continue
+            runCatching { parseOp(o) }.getOrNull()?.let { ops += it }
+        }
+        return Proposal(
+            proposalId = obj.optString("proposalId").ifBlank { "prop-${System.currentTimeMillis()}" },
+            ops = ops,
+            summary = obj.optString("summary").ifBlank { null },
+            requiresConfirmation = obj.optBoolean("requiresConfirmation", true),
+        )
+    }
+
+    private fun parseOp(o: JSONObject): SalditoOp {
+        val id = o.getString("id")
+        val kind = o.getString("op")
+        val description = o.optString("description").ifBlank { kind }
+        val rationale = o.optString("rationale").ifBlank { null }
+        val confirm = o.optString("confirmText").ifBlank { null }
+        val pre = o.optJSONObject("precondition")?.let { parsePrecondition(it) }
+        val p = o.optJSONObject("payload") ?: JSONObject()
+
+        return when (kind) {
+            "add_transaction" -> OpAddTransaction(
+                id = id, description = description, rationale = rationale, precondition = pre,
+                txType = TxType.valueOf(p.getString("txType")),
+                amountCents = p.getLong("amountCents"),
+                date = isoDate(p.getString("date")) ?: throw SalditoException(null, "fecha inválida"),
+                txDescription = p.optString("description").ifBlank { null },
+                categoryId = refId(p.optString("categoryRef")),
+                accountId = refId(p.optString("accountRef")),
+                cardId = refId(p.optString("cardRef")),
+                installments = p.optInt("installments", 1).coerceAtLeast(1),
+                debtId = refId(p.optString("debtRef")),
+                note = p.optString("note").ifBlank { null },
+            )
+            "transfer" -> OpTransfer(
+                id = id, description = description, rationale = rationale, precondition = pre,
+                amountCents = p.getLong("amountCents"),
+                date = isoDate(p.getString("date")) ?: throw SalditoException(null, "fecha inválida"),
+                fromAccountId = refId(p.optString("fromAccountRef")) ?: throw SalditoException(null, "fromAccountRef"),
+                toAccountId = refId(p.optString("toAccountRef")) ?: throw SalditoException(null, "toAccountRef"),
+                note = p.optString("note").ifBlank { null },
+            )
+            "goal_contribution" -> OpGoalContribution(
+                id = id, description = description, rationale = rationale, precondition = pre,
+                goalId = refId(p.optString("goalRef")) ?: throw SalditoException(null, "goalRef"),
+                accountId = refId(p.optString("accountRef")),
+                amountCents = p.getLong("amountCents"),
+                direction = if (p.getString("direction").equals("out", true)) GoalDirection.OUT else GoalDirection.IN,
+                date = isoDate(p.getString("date")) ?: throw SalditoException(null, "fecha inválida"),
+            )
+            "set_budget" -> OpSetBudget(
+                id = id, description = description, rationale = rationale, precondition = pre,
+                categoryId = refId(p.optString("categoryRef")) ?: throw SalditoException(null, "categoryRef"),
+                limitCents = p.getLong("limitCents"),
+            )
+            "adjust_goal" -> OpAdjustGoal(
+                id = id, description = description, rationale = rationale, precondition = pre,
+                goalId = refId(p.optString("goalRef")) ?: throw SalditoException(null, "goalRef"),
+                targetCents = if (p.has("targetCents")) p.getLong("targetCents") else null,
+                deadline = isoDate(p.optString("deadline")),
+            )
+            "edit_transaction" -> OpEditTransaction(
+                id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
+                txId = refId(p.optString("txRef")) ?: throw SalditoException(null, "txRef"),
+                amountCents = if (p.has("amountCents")) p.getLong("amountCents") else null,
+                date = isoDate(p.optString("date")),
+                txDescription = p.optString("description").ifBlank { null },
+                categoryId = refId(p.optString("categoryRef")),
+                accountId = refId(p.optString("accountRef")),
+                cardId = refId(p.optString("cardRef")),
+                note = p.optString("note").ifBlank { null },
+            )
+            "delete_transaction" -> OpDeleteTransaction(
+                id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
+                txId = refId(p.optString("txRef")) ?: throw SalditoException(null, "txRef"),
+            )
+            "edit_debt" -> OpEditDebt(
+                id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
+                debtId = refId(p.optString("debtRef")) ?: throw SalditoException(null, "debtRef"),
+                name = p.optString("name").ifBlank { null },
+                creditor = p.optString("creditor").ifBlank { null },
+                installmentCents = if (p.has("installmentCents")) p.getLong("installmentCents") else null,
+                dueDay = if (p.has("dueDay")) p.getInt("dueDay") else null,
+                deadline = isoDate(p.optString("deadline")),
+                accountId = refId(p.optString("accountRef")),
+            )
+            "delete_debt" -> OpDeleteDebt(
+                id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
+                debtId = refId(p.optString("debtRef")) ?: throw SalditoException(null, "debtRef"),
+            )
+            "edit_card" -> OpEditCard(
+                id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
+                cardId = refId(p.optString("cardRef")) ?: throw SalditoException(null, "cardRef"),
+                name = p.optString("name").ifBlank { null },
+                limitCents = if (p.has("limitCents")) p.getLong("limitCents") else null,
+                closingDay = if (p.has("closingDay")) p.getInt("closingDay") else null,
+                dueDay = if (p.has("dueDay")) p.getInt("dueDay") else null,
+                payAccountId = refId(p.optString("payAccountRef")),
+            )
+            else -> throw SalditoException(null, "op desconocida: $kind")
+        }
+    }
+
+    private fun parsePrecondition(o: JSONObject): Precondition? = runCatching {
+        Precondition(
+            kind = PreconditionKind.valueOf(o.getString("kind").uppercase()),
+            entity = o.optString("entity").takeIf { it.isNotBlank() }?.let { PreconditionEntity.valueOf(it.uppercase()) },
+            ref = refId(o.optString("ref")),
+            cents = if (o.has("cents")) o.getLong("cents") else null,
+            days = if (o.has("days")) o.getInt("days") else null,
+        )
+    }.getOrNull()
+
+    private fun refId(ref: String?): Long? = ref?.substringAfterLast('_')?.toLongOrNull()
+
+    private fun isoDate(value: String?): LocalDate? =
+        value?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+}

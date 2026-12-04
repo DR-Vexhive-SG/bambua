@@ -21,7 +21,7 @@ Schreib oder sag „Mittagessen 12,50 mit Karte“ oder „Fernseher 900 in 6 Ra
 
 <b>Echter Datenschutz</b>
 <ul>
-<li>Deine Daten bleiben auf deinem Handy. Die App hat keine Internetberechtigung</li>
+<li>Deine Daten bleiben auf deinem Handy. Nur Saldito, wenn du es einschaltest, nutzt das Internet; Beträge schreibt es nie für dich</li>
 <li>Ohne Anmeldung, ohne Werbung und ohne Tracking</li>
 <li>Sperre mit Fingerabdruck, Gesicht oder PIN des Handys</li>
 <li>Option, Beträge auf dem Bildschirm auszublenden</li>

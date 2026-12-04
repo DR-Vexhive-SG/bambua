@@ -238,6 +238,9 @@ class FinanceRepository(private val db: BambuaDatabase, scope: CoroutineScope, p
         return firstTx!!
     }
 
+    /** Actualiza un movimiento existente (sin pasar por la celebración de meta: el gasto ya estaba). */
+    suspend fun updateTx(tx: Tx): Long = dao.putTx(tx)
+
     suspend fun deleteTx(tx: Tx, wholeGroup: Boolean = false) {
         if (wholeGroup && tx.installmentGroup != null) dao.deleteTxGroup(tx.installmentGroup) else dao.deleteTx(tx.id)
     }

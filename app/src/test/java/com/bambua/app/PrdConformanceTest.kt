@@ -37,11 +37,23 @@ class PrdConformanceTest {
         assertEquals("Arquivos sem o cabeçalho SPDX da AGPL na primeira linha", emptyList<String>(), wrong.map { it.relativeTo(root).path })
     }
 
-    @Test fun semInternetEPermissoesSoAsCombinadas() { // RNF-PRIV-01, RNF-PRIV-03
+    @Test fun redeSoParaOSalditoEPermissoesMinimas() { // RNF-PRIV-01 (D1: operador, 2026-12-04), RNF-PRIV-03
         val manifest = File(app, "src/main/AndroidManifest.xml").readText()
         val declared = Regex("""<uses-permission[^>]*android:name="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("android.permission.POST_NOTIFICATIONS", "android.permission.USE_BIOMETRIC"), declared)
-        assertTrue("O app não pode ter permissão de internet", !manifest.contains("android.permission.INTERNET"))
+        assertEquals(
+            setOf(
+                "android.permission.INTERNET",
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.USE_BIOMETRIC",
+            ),
+            declared,
+        )
+        // A rede existe, mas fica confinada a UM arquivo: o cliente do motor Saldito (D1, D5).
+        val net = Regex("""java\.net\.|HttpURLConnection|okhttp|HttpClient""")
+        val offenders = kotlinFiles(main)
+            .filter { it.name != "SalditoHttpGateway.kt" && net.containsMatchIn(it.readText()) }
+            .map { it.relativeTo(root).path }
+        assertEquals("Só o SalditoHttpGateway pode abrir conexão", emptyList<String>(), offenders)
         assertTrue("allowBackup precisa ser false", manifest.contains("""android:allowBackup="false""""))
     }
 

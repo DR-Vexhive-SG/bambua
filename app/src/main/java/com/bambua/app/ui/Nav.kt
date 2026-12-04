@@ -75,6 +75,8 @@ import com.bambua.app.ui.screens.InvestmentEditorScreen
 import com.bambua.app.ui.screens.PlanScreen
 import com.bambua.app.ui.screens.SettingsScreen
 import com.bambua.app.ui.screens.TourScreen
+import com.bambua.app.ui.screens.SalditoConfigScreen
+import com.bambua.app.ui.screens.SalditoPlanScreen
 import com.bambua.app.ui.screens.SalditoScreen
 import com.bambua.app.ui.screens.TransactionsScreen
 import com.bambua.app.ui.screens.WalletScreen
@@ -110,6 +112,8 @@ object Routes {
     const val CATEGORY_EDIT = "category/edit/{id}?kind={kind}"
     const val TOUR = "tour"
     const val SALDITO = "settings/saldito"
+    const val SALDITO_CONFIG = "settings/saldito/config"
+    const val SALDITO_PLAN = "settings/saldito/plan"
 
     fun txs(category: Long = 0) = "txs?category=$category"
     fun plan(tab: Int = 0) = "plan?tab=$tab"
@@ -337,6 +341,8 @@ fun BambuaRoot(openOnStart: String?) {
                 composable(Routes.CATEGORIES) { CategoriesScreen() }
                 composable(Routes.TOUR) { TourScreen() }
                 composable(Routes.SALDITO) { SalditoScreen() }
+                composable(Routes.SALDITO_CONFIG) { SalditoConfigScreen() }
+                composable(Routes.SALDITO_PLAN) { SalditoPlanScreen() }
                 composable(
                     Routes.CATEGORY_EDIT,
                     arguments = listOf(

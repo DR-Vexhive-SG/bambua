@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -59,6 +60,7 @@ import com.bambua.app.domain.Ledger
 import com.bambua.app.domain.ParseContext
 import com.bambua.app.domain.AppLocale
 import com.bambua.app.domain.PhraseParser
+import com.bambua.app.data.VoiceConsent
 import com.bambua.app.ui.components.LocalContainer
 import com.bambua.app.ui.components.LocalSettings
 
@@ -75,10 +77,13 @@ fun Ledger.parseContext(settings: AppSettings) = ParseContext(
 @Composable
 fun QuickEntryBar(l: Ledger, modifier: Modifier = Modifier) {
     val c = LocalContainer.current
+    val ctx = LocalContext.current
     val settings = LocalSettings.current
     val focus = LocalFocusManager.current
     var text by rememberSaveable { mutableStateOf("") }
     var draft by remember { mutableStateOf<TxDraft?>(null) }
+    // Aviso de voz: el reconocedor del sistema puede ser un servicio en la nube (D3).
+    var pedirAvisoVoz by remember { mutableStateOf(false) }
 
     fun submit(t: String) {
         if (t.isBlank()) return
@@ -96,7 +101,7 @@ fun QuickEntryBar(l: Ledger, modifier: Modifier = Modifier) {
         }
     }
 
-    fun listen() {
+    fun lanzarReconocedor() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             // A voz na língua do app (com o país do celular): "mercado 120 no débito", "groceries 120 on debit"...
@@ -108,6 +113,15 @@ fun QuickEntryBar(l: Ledger, modifier: Modifier = Modifier) {
         } catch (_: ActivityNotFoundException) {
             c.message(Res.s(R.string.quick_este_aparelho_nao_tem))
         }
+    }
+
+    fun listen() {
+        if (!VoiceConsent.has(ctx)) {
+            // Primera vez: se explica qué pasa con el audio antes de abrir el micrófono.
+            pedirAvisoVoz = true
+            return
+        }
+        lanzarReconocedor()
     }
 
     Surface(
@@ -134,6 +148,29 @@ fun QuickEntryBar(l: Ledger, modifier: Modifier = Modifier) {
                 FilledIconButton(onClick = { listen() }) { Icon(Icons.Rounded.Mic, Res.s(R.string.quick_registrar_falando)) }
             } else {
                 FilledIconButton(onClick = { submit(text) }) { Icon(Icons.AutoMirrored.Rounded.Send, Res.s(R.string.debt_registrar)) }
+            }
+        }
+    }
+
+    if (pedirAvisoVoz) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        ) {
+            Column(Modifier.padding(14.dp)) {
+                Text(Res.s(R.string.voz_aviso), style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    OutlinedButton(onClick = { pedirAvisoVoz = false }) {
+                        Text(Res.s(R.string.wallet_cancelar))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = {
+                        VoiceConsent.accept(ctx)
+                        pedirAvisoVoz = false
+                        lanzarReconocedor()
+                    }) { Text(Res.s(R.string.voz_aceptar)) }
+                }
             }
         }
     }

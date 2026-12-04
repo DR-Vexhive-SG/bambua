@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.AlertDialog
@@ -93,6 +94,10 @@ import com.bambua.app.data.db.Category
 import com.bambua.app.data.db.CategoryKind
 import com.bambua.app.notify.Reminders
 import com.bambua.app.domain.Money
+import com.bambua.app.domain.Proposal
+import com.bambua.app.domain.ProposalValidator
+import com.bambua.app.domain.SalditoSamples
+import com.bambua.app.ui.components.QuickConfirmSheet
 import com.bambua.app.ui.theme.palette
 import com.bambua.app.ui.LocalNav
 import com.bambua.app.ui.Routes
@@ -132,6 +137,8 @@ fun SettingsScreen() {
     var showCurrency by rememberSaveable { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<Backup.Restored?>(null) }
     var confirmErase by rememberSaveable { mutableStateOf(false) }
+    // Modo desarrollador: propuesta de ejemplo del protocolo Saldito (sin red, sin motor).
+    var devProposal by remember { mutableStateOf<Proposal?>(null) }
     val autoBackup by c.autoBackup.flow.collectAsState(initial = null)
     // O bloqueio vale para o app inteiro (no modo de teste, vem dos ajustes de verdade).
     val lock by c.lockSettings.flow.collectAsState(initial = null)
@@ -309,12 +316,22 @@ fun SettingsScreen() {
                         if (c.sandbox) Res.s(R.string.settings_usando_dados_teste_arquivos) else Res.s(R.string.settings_dados_teste_arquivos_exemplo),
                     ) { nav.go(Routes.DEV) }
                 }
+                item {
+                    SettingLink(
+                        Icons.Rounded.Explore, Res.s(R.string.saldito_dev_probar),
+                        Res.s(R.string.saldito_dev_probar_sub),
+                    ) { devProposal = SalditoSamples.proposal(l.s, l.today) }
+                }
             }
 
             item { Header(Res.s(R.string.settings_sobre)) }
             item {
                 // RF-AJU-11, RF-TOUR-03: o passeio animado, para ver de novo quando quiser.
-                SettingLink(Icons.Rounded.Explore, Res.s(R.string.saldito_titulo), Res.s(R.string.saldito_proximamente)) { nav.go(Routes.SALDITO) }
+                SettingLink(Icons.Rounded.Explore, Res.s(R.string.saldito_titulo), Res.s(R.string.saldito_asistente_sub)) { nav.go(Routes.SALDITO) }
+                // La configuración del motor, accesible sin modo desarrollador (D6).
+                SettingLink(Icons.Rounded.Settings, Res.s(R.string.saldito_config_titulo), Res.s(R.string.saldito_config_sub)) { nav.go(Routes.SALDITO_CONFIG) }
+                // Plan y cupos (Play Billing): gratis 2/día, Pro 10/día.
+                SettingLink(Icons.Rounded.Payments, Res.s(R.string.saldito_plan_titulo), Res.s(R.string.saldito_plan_sub)) { nav.go(Routes.SALDITO_PLAN) }
                 SettingLink(Icons.Rounded.Explore, Res.s(R.string.tour_how_to_use), Res.s(R.string.tour_how_to_use_sub)) { nav.go(Routes.TOUR) }
                 SettingLink(Icons.Rounded.Code, Res.s(R.string.settings_codigo_fonte), Res.s(R.string.settings_github_com_h3yk0_bambua)) {
                     openLink(ctx, SOURCE_URL)
@@ -367,6 +384,25 @@ fun SettingsScreen() {
                 }
             }
         }
+    }
+
+    // Flujo completo del protocolo sin motor: validar → hoja → confirmar → escribir.
+    devProposal?.let { proposal ->
+        val result = remember(proposal, l) { ProposalValidator(l).validate(proposal) }
+        QuickConfirmSheet(
+            proposal, result,
+            onDismiss = { devProposal = null },
+            onApplied = { out ->
+                devProposal = null
+                c.message(
+                    if (out.appliedCount > 0) {
+                        Res.s(R.string.saldito_dev_aplicada, out.appliedCount)
+                    } else {
+                        Res.s(R.string.saldito_dev_nada)
+                    },
+                )
+            },
+        )
     }
 
     if (showLanguage) LanguageSheet(onDismiss = { showLanguage = false })
