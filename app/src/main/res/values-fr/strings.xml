@@ -1506,6 +1506,7 @@
     <string name="saldito_pensando">Saldito réfléchit…</string>
     <string name="saldito_sin_clave">Saldito n’est pas encore connecté sur ce téléphone. En attendant, notez vos dépenses à la main.</string>
     <string name="saldito_sin_red">Pas de connexion. Tes données restent ici et tu peux noter à la main.</string>
+    <string name="saldito_tardo">Saldito a mis trop de temps à répondre. Aucune proposition n’a été utilisée : réessaie dans un moment.</string>
     <string name="saldito_sin_suscripcion">Saldito a besoin d’un abonnement actif. Tu peux continuer à noter à la main.</string>
     <string name="saldito_nada_que_hacer">Saldito n’a rien trouvé à appliquer. Essaie avec plus de détails.</string>
     <string name="saldito_error">Saldito n’a pas pu répondre : %1$s</string>

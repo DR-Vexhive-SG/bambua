@@ -1631,6 +1631,7 @@
     <string name="saldito_pensando">O Saldito está pensando…</string>
     <string name="saldito_sin_clave">O Saldito ainda não está conectado neste celular. Enquanto isso, registre seus gastos à mão.</string>
     <string name="saldito_sin_red">Sem conexão. Seus dados continuam aqui e você pode registrar à mão.</string>
+    <string name="saldito_tardo">O Saldito demorou demais para responder. Nenhum cupo foi gasto: tente de novo daqui a pouco.</string>
     <string name="saldito_sin_suscripcion">O Saldito precisa de uma assinatura ativa. Você pode continuar registrando à mão.</string>
     <string name="saldito_nada_que_hacer">O Saldito não encontrou nada para aplicar. Tente com mais detalhe.</string>
     <string name="saldito_error">O Saldito não conseguiu responder: %1$s</string>

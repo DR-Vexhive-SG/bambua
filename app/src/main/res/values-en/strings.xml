@@ -1506,6 +1506,7 @@
     <string name="saldito_pensando">Saldito is thinking…</string>
     <string name="saldito_sin_clave">Saldito isn’t connected on this phone yet. In the meantime, log your expenses by hand.</string>
     <string name="saldito_sin_red">No connection. Your data is still here and you can log by hand.</string>
+    <string name="saldito_tardo">Saldito took too long to answer. No proposal was used: try again in a moment.</string>
     <string name="saldito_sin_suscripcion">Saldito needs an active subscription. You can keep logging by hand.</string>
     <string name="saldito_nada_que_hacer">Saldito found nothing to apply there. Try with more detail.</string>
     <string name="saldito_error">Saldito could not answer: %1$s</string>

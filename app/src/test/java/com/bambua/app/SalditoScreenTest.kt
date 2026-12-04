@@ -136,6 +136,18 @@ class SalditoScreenTest {
         compose.onNodeWithText(useUnmergedTree = true, text = Res.s(R.string.saldito_sin_red)).assertExists()
     }
 
+    @Test fun cuandoElMotorTardaDemasiadoNoSeDiceSinConexionNiSeGastaElCupo() {
+        // MEDIDO en el emulador (2026-12-04): con 60 s de espera en la app y en el backend, cuando el
+        // motor tardaba la app se rendía antes y le decía "no hay conexión" a quien sí la tenía.
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Wrap(gateway { throw com.bambua.app.data.SalditoTimeoutException() })
+
+        peticionEnviada("gasté 23.000 en transporte")
+        compose.onNodeWithText(useUnmergedTree = true, text = Res.s(R.string.saldito_tardo)).assertExists()
+        compose.onAllNodesWithText(useUnmergedTree = true, text = Res.s(R.string.saldito_sin_red)).assertCountEquals(0)
+        assertEquals("el cupo local solo se gasta cuando llega la propuesta", 2, SalditoSubscription.cupos(ctx).left)
+    }
+
     @Test fun motorSinSuscripcionSeExplicaComoEstado() {
         Wrap(gateway { throw SalditoException(402, "subscription required") })
         peticionEnviada("gasté 23.000 en transporte")

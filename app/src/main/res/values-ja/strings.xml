@@ -1480,6 +1480,7 @@
     <string name="saldito_pensando">Saldito が考えています…</string>
     <string name="saldito_sin_clave">Saldito はこの端末にまだ接続されていません。それまでは手入力で記録してください。</string>
     <string name="saldito_sin_red">接続がありません。データはここにあり、手入力で記録できます。</string>
+    <string name="saldito_tardo">Saldito の応答に時間がかかりすぎました。提案回数は消費されていません。しばらくしてからもう一度お試しください。</string>
     <string name="saldito_sin_suscripcion">Saldito には有効な購読が必要です。手入力での記録は続けられます。</string>
     <string name="saldito_nada_que_hacer">適用できるものが見つかりませんでした。もう少し詳しく試してください。</string>
     <string name="saldito_error">Saldito が応答できませんでした: %1$s</string>

@@ -1506,6 +1506,7 @@
     <string name="saldito_pensando">सैल्डिटो सोच रहा है…</string>
     <string name="saldito_sin_clave">Saldito अभी इस फ़ोन से जुड़ा नहीं है। तब तक खर्च हाथ से दर्ज करें।</string>
     <string name="saldito_sin_red">कनेक्शन नहीं है। आपका डेटा यहीं है और आप हाथ से दर्ज कर सकते हैं।</string>
+    <string name="saldito_tardo">Saldito का जवाब आने में बहुत देर हुई। कोई प्रस्ताव खर्च नहीं हुआ: थोड़ी देर में फिर से कोशिश करें।</string>
     <string name="saldito_sin_suscripcion">सैल्डिटो के लिए सक्रिय सदस्यता चाहिए। आप हाथ से दर्ज करते रह सकते हैं।</string>
     <string name="saldito_nada_que_hacer">सैल्डिटो को लागू करने योग्य कुछ नहीं मिला। थोड़ा विस्तार से लिखें।</string>
     <string name="saldito_error">सैल्डिटो जवाब नहीं दे सका: %1$s</string>

@@ -43,11 +43,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.time.LocalDate
 
 /** Error del motor tal como llegó del proveedor o del backend. 402 = falta suscripción; 429 = cupo. */
 class SalditoException(val status: Int?, message: String) : Exception(message)
+
+/** El servidor no contestó a tiempo. No es lo mismo que estar sin red: había conexión. */
+class SalditoTimeoutException : IOException("el servidor no contestó a tiempo")
 
 /**
  * Camino normal: el teléfono habla con el backend del operador (`saldito-backend/`), nunca con el
@@ -79,7 +83,10 @@ class SalditoBackendGateway(
         request.profile?.let { body.put("profile", SalditoProtocol.profileJson(it)) }
         request.catalog?.let { body.put("catalog", SalditoProtocol.catalogJson(it)) }
 
-        val reply = post("/v1/propose", body, token)
+        // El backend deja al motor hasta 60 s (router.js) y recién entonces responde con un error y
+        // devuelve el cupo. La app espera un poco más para recibir esa respuesta en vez de rendirse antes
+        // (MEDIDO 2026-12-04: con 60 s en ambos lados, la app decía "no hay conexión" cuando el motor tardaba).
+        val reply = post("/v1/propose", body, token, readTimeoutMs = 75_000)
         // El backend envuelve la propuesta: {"proposal": {...}, "cupos": {...}}.
         val raw = reply.optJSONObject("proposal")?.toString() ?: reply.toString()
         // Las referencias del catálogo son posiciones: se traducen a ids reales aquí, en el teléfono.
@@ -161,14 +168,19 @@ class SalditoBackendGateway(
 
     /* ------------------------------- HTTP -------------------------------- */
 
-    private suspend fun post(path: String, body: JSONObject, token: String?): JSONObject =
+    private suspend fun post(
+        path: String,
+        body: JSONObject,
+        token: String?,
+        readTimeoutMs: Int = 60_000,
+    ): JSONObject =
         withContext(Dispatchers.IO) {
             val url = SalditoProtocol.https(base()) { it + path }
                 ?: throw SalditoException(null, "Saldito solo habla por HTTPS")
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15_000
-                readTimeout = 60_000
+                readTimeout = readTimeoutMs
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 setRequestProperty("Accept", "application/json")
@@ -186,6 +198,8 @@ class SalditoBackendGateway(
                     throw SalditoException(code, SalditoProtocol.errorMessage(code, text))
                 }
                 JSONObject(text)
+            } catch (e: SocketTimeoutException) {
+                throw SalditoTimeoutException()
             } finally {
                 conn.disconnect()
             }

@@ -44,6 +44,7 @@ import com.bambua.app.data.SalditoLocal
 import com.bambua.app.data.SalditoPlanSync
 import com.bambua.app.data.findActivity
 import com.bambua.app.data.SalditoSubscription
+import com.bambua.app.data.SalditoTimeoutException
 import com.bambua.app.domain.Ledger
 import com.bambua.app.domain.Proposal
 import com.bambua.app.domain.ProposalValidator
@@ -167,6 +168,9 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                     429 -> SalditoProblem.SERVER_QUOTA
                     else -> SalditoProblem.FAILED(e.message.orEmpty())
                 }
+            } catch (e: SalditoTimeoutException) {
+                // Había conexión, pero no llegó la respuesta a tiempo: no es lo mismo que estar sin red.
+                problem = SalditoProblem.TIMEOUT
             } catch (e: IOException) {
                 problem = SalditoProblem.OFFLINE
             } catch (e: Exception) {
@@ -316,6 +320,9 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
 private sealed interface SalditoProblem {
     data object NO_KEY : SalditoProblem
     data object OFFLINE : SalditoProblem
+
+    /** El servidor no contestó a tiempo (el cupo no se gastó). */
+    data object TIMEOUT : SalditoProblem
     data object SUBSCRIPTION : SalditoProblem
     data object NOTHING_TO_DO : SalditoProblem
     data object QUOTA : SalditoProblem
@@ -332,6 +339,7 @@ private sealed interface SalditoProblem {
 private fun mensaje(p: SalditoProblem, cupos: com.bambua.app.data.SalditoCupos): String = when (p) {
     SalditoProblem.NO_KEY -> Res.s(R.string.saldito_sin_clave)
     SalditoProblem.OFFLINE -> Res.s(R.string.saldito_sin_red)
+    SalditoProblem.TIMEOUT -> Res.s(R.string.saldito_tardo)
     SalditoProblem.SUBSCRIPTION -> Res.s(R.string.saldito_sin_suscripcion)
     SalditoProblem.NOTHING_TO_DO -> Res.s(R.string.saldito_nada_que_hacer)
     SalditoProblem.QUOTA -> Res.s(R.string.saldito_cupos_agotados, cupos.limit)
