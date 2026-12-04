@@ -1400,7 +1400,7 @@
 
     <!-- データ同意（法律1581）とコロンビア風トーン、オンボーディングのステップ0。 -->
     <string name="onboarding_consent_titulo">データはあなたのルールで</string>
-    <string name="onboarding_consent_texto">Bambua は取引・口座・カード・残高をこの端末にだけ保存します。アシスタントの Saldito だけがインターネットを使い、エンジンと通信して集計値のみを送ります。説明・メモ・口座は送りません。登録・解析・広告はありません。バックアップはいつでも自分のフォルダやクラウドへ。</string>
+    <string name="onboarding_consent_texto">Bambua は取引・口座・カード・残高をこの端末にだけ保存します。アシスタントの Saldito だけがインターネットを使い、それは有効にした場合だけです。Saldito に入力した文章と、家計の概略（カテゴリと目標の名前を含み、口座の名前は含みません）を Bambua のサーバーに送ります。サーバーはこれらを保存しません。登録・解析・広告はありません。バックアップはいつでも自分のフォルダやクラウドへ。</string>
     <string name="onboarding_consent_disclaimer">Bambuaは記録の整理・分析・習慣の提案をします。融資は行わず、会計士やファイナンシャルアドバイザーの代わりにはなりません。</string>
     <string name="onboarding_consent_acepto">Bambuaがこの端末にデータを保存することに同意する</string>
     <string name="onboarding_consent_tono">コロンビア風トーン</string>
@@ -1462,6 +1462,13 @@
     <string name="saldito_confirmar_escribe">確認のため「%1$s」と入力</string>
     <string name="saldito_confirmar_rechazadas">検証で却下されました</string>
     <string name="saldito_confirmar_motivo">理由: %1$s</string>
+    <string name="saldito_confirmar_cuenta">口座: %1$s</string>
+    <string name="saldito_confirmar_tarjeta">カード: %1$s</string>
+    <string name="saldito_confirmar_categoria">カテゴリ: %1$s</string>
+    <string name="saldito_confirmar_meta">目標: %1$s</string>
+    <string name="saldito_confirmar_deuda">借入: %1$s</string>
+    <string name="saldito_confirmar_movimiento">取引: %1$s</string>
+    <string name="saldito_confirmar_transferencia">%1$s から %2$s へ</string>
     <string name="saldito_dev_probar">Saldito の提案を試す</string>
     <string name="saldito_dev_probar_sub">追加と削除のサンプル(オフライン)</string>
     <string name="saldito_dev_aplicada">提案を適用しました: %1$d 件</string>
@@ -1478,17 +1485,22 @@
     <string name="saldito_error">Saldito が応答できませんでした: %1$s</string>
     <string name="saldito_estado_local">ローカルモード: ほかの機能は Saldito なしで動きます。</string>
     <string name="saldito_motivo_importe">金額があなたの依頼に含まれていないため、適用しません。</string>
+    <string name="saldito_cuenta_numero">口座 %1$d</string>
+    <string name="saldito_tarjeta_numero">カード %1$d</string>
     <string name="saldito_asistente_sub">お金のアシスタント</string>
-    <string name="saldito_propuesta_lista">Saldito の提案: %1$d 件</string>
+    <plurals name="saldito_propuesta_lista">
+        <item quantity="other">Saldito の提案: %d 件</item>
+    </plurals>
     <string name="saldito_config_titulo">アシスタントを設定</string>
     <string name="saldito_config_sub">任意: アシスタントのサーバー</string>
     <string name="saldito_config_url">サーバーのアドレス</string>
     <string name="saldito_config_url_hint">https://…</string>
-    <string name="saldito_config_privacidad">任意です。アカウントは匿名で、サーバーには相談の文だけが届きます。データ、プロフィール、説明は保存しません。代替モードのプロバイダーキーはこの端末だけに残ります。</string>
+    <string name="saldito_config_privacidad">任意です。アカウントは匿名です。Saldito を使うと、入力した文章、家計の概略（状態、持ち月、週間残高と週間収入、連続日数）、カテゴリと目標の名前、口座の種類がサーバーに送られます。口座やカードの名前、取引、メモは送りません。サーバーはこれらを保存せず、利用回数のカウンターだけを 30 日間保持します。</string>
     <string name="saldito_config_guardar">保存</string>
     <string name="saldito_config_borrar">接続を解除</string>
-    <string name="saldito_config_borrar_aviso">アドレスとキーをこの端末から消します。家計とプロフィールはそのまま残ります。</string>
-    <string name="saldito_config_borrada">接続を解除しました。</string>
+    <string name="saldito_config_borrar_aviso">この端末からアドレスを消去し、サーバー上の匿名アカウントも削除します。家計とプロフィールはそのまま残ります。利用回数のカウンターは 30 日後に自動的に消えます。</string>
+    <string name="saldito_config_borrada_servidor">接続を解除しました。サーバー上の匿名アカウントも削除しました。</string>
+    <string name="saldito_config_borrada_sin_servidor">この端末で接続を解除しました。サーバーが応答しなかったため、匿名アカウントは 30 日間使用しないと自動的に削除されます。</string>
     <string name="saldito_config_guardada">この端末でアシスタントを設定しました。</string>
     <string name="saldito_config_estado_si">接続済み: この端末には保存されたサーバーがあります。</string>
     <string name="saldito_config_estado_no">未接続: アシスタントはローカルモードを提供します。</string>
@@ -1513,7 +1525,7 @@
     <string name="saldito_plan_beneficio_retencion">不正防止のため、利用カウンターだけを30日間保存します</string>
     <string name="saldito_plan_comprar">登録する</string>
     <string name="saldito_plan_restaurar">購入を復元</string>
-    <string name="saldito_plan_no_disponible">購入は Play で公開後に有効になります。それまでは無料プランをご利用ください。</string>
+    <string name="saldito_plan_no_disponible">現在 Google Play で購入を処理できません（接続なし、Google Play アカウントなし、またはアプリが未公開）。無料プランのご利用は続けられます。</string>
     <string name="saldito_plan_gracias">完了: この端末で Pro プランが有効です。</string>
     <string name="saldito_plan_error">購入を完了できませんでした。</string>
     <string name="saldito_plan_cancelada">購入をキャンセルしました。</string>
@@ -1523,5 +1535,9 @@
     <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
     <string name="saldito_plan_precio_anual">%1$s / 年</string>
     <string name="saldito_plan_comprar_anual">1年分を購読</string>
-    <string name="saldito_plan_pendiente">Play で支払いが保留中です。確認されるとプランが有効になります。</string>
+    <string name="saldito_plan_pendiente">支払いは Google Play で保留中です。確認が取れ次第、サーバーが購入を検証し、次に Saldito を開いたときにプランが有効になります。</string>
+    <string name="saldito_plan_verificando">Google Play でプランを確認しています…</string>
+    <string name="saldito_plan_pendiente_servidor">購入は Google Play に記録されました。サーバーが検証し次第、プランが有効になります。数分後にまた開いてください。</string>
+    <string name="saldito_plan_rechazada">サーバーがこの購入を受け付けませんでした: %1$s</string>
+    <string name="saldito_plan_sin_compra">この Google アカウントには有効な Saldito Pro の購入がありません。</string>
 </resources>

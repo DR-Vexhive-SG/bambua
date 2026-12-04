@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Hanry Franco
 // Modificaciones © 2026 operador Bambua: hoja de confirmación del protocolo Saldito (D7, sin red).
+// Desde el 2026-12-04 muestra a qué cuenta, categoría, meta o movimiento va cada operación: el motor
+// trabaja con referencias anónimas, así que el usuario ve los nombres reales antes de aceptar.
 package com.bambua.app.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
@@ -21,19 +23,30 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bambua.app.R
 import com.bambua.app.data.ProposalApplier
+import com.bambua.app.data.SalditoLocal
 import com.bambua.app.data.db.TxType
 import com.bambua.app.domain.GoalDirection
 import com.bambua.app.domain.Money
 import com.bambua.app.domain.OpAddTransaction
+import com.bambua.app.domain.OpAdjustGoal
+import com.bambua.app.domain.OpDeleteDebt
+import com.bambua.app.domain.OpDeleteTransaction
+import com.bambua.app.domain.OpEditCard
+import com.bambua.app.domain.OpEditDebt
+import com.bambua.app.domain.OpEditTransaction
 import com.bambua.app.domain.OpGoalContribution
+import com.bambua.app.domain.OpSetBudget
 import com.bambua.app.domain.OpTransfer
 import com.bambua.app.domain.Proposal
 import com.bambua.app.domain.RejectReason
@@ -55,11 +68,13 @@ fun motivoDeRechazo(r: Rejection): String =
  * se escribe hasta que el usuario la acepta aquí. Es la **única** puerta al [ProposalApplier].
  *
  * Reglas que la UI hace cumplir (probadas en `QuickConfirmSheetTest`):
- * - cada op aceptada se ve con su texto, su tipo y su importe en la moneda del usuario;
+ * - cada op aceptada se ve con su texto, su tipo, su importe en la moneda del usuario y **a qué
+ *   cuenta, categoría, meta, tarjeta, deuda o movimiento** va (los nombres reales del teléfono);
  * - las ops descartadas por el validador se muestran aparte, con su motivo;
  * - en las destructivas hay que **escribir** el `confirmText` exacto; hasta entonces el botón está
  *   deshabilitado;
- * - cancelar, cerrar con el gesto o tocar fuera no escribe nada: aplica solo el botón de confirmar.
+ * - cancelar, cerrar con el gesto o tocar fuera no escribe nada: aplica solo el botón de confirmar;
+ * - un toque aplica una sola vez: mientras escribe, el botón no vuelve a disparar.
  */
 @Composable
 fun QuickConfirmSheet(
@@ -67,12 +82,13 @@ fun QuickConfirmSheet(
     result: ValidationResult,
     onDismiss: () -> Unit,
     onApplied: (ProposalApplier.Outcome) -> Unit,
+    names: SalditoLocal.Names = SalditoLocal.Names(),
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        QuickConfirmContent(proposal, result, onCancel = onDismiss, onApplied = onApplied)
+        QuickConfirmContent(proposal, result, onCancel = onDismiss, onApplied = onApplied, names = names)
     }
 }
 
@@ -82,12 +98,14 @@ fun QuickConfirmContent(
     result: ValidationResult,
     onCancel: () -> Unit,
     onApplied: (ProposalApplier.Outcome) -> Unit,
+    names: SalditoLocal.Names = SalditoLocal.Names(),
 ) {
     val c = LocalContainer.current
     val typed = remember(result) { mutableStateMapOf<String, String>() }
+    var aplicando by remember { mutableStateOf(false) }
     val destructivas = result.accepted.filter { it.destructive }
     val faltaTexto = destructivas.any { typed[it.id]?.trim() != it.confirmText?.trim() }
-    val puedeAplicar = result.accepted.isNotEmpty() && !faltaTexto
+    val puedeAplicar = result.accepted.isNotEmpty() && !faltaTexto && !aplicando
 
     Column(
         Modifier
@@ -105,7 +123,7 @@ fun QuickConfirmContent(
         )
 
         result.accepted.forEach { op ->
-            OpRow(op)
+            OpRow(op, names)
         }
 
         if (result.rejected.isNotEmpty()) {
@@ -150,8 +168,12 @@ fun QuickConfirmContent(
             Spacer(Modifier.padding(horizontal = 4.dp))
             Button(
                 onClick = {
-                    // Único punto de escritura de toda la hoja.
-                    c.launch { onApplied(ProposalApplier(c.repo).apply(proposal)) }
+                    // Único punto de escritura de toda la hoja. El estado se comprueba aquí, no solo en
+                    // `enabled`: dos toques seguidos antes de recomponer aplicarían la propuesta dos veces.
+                    if (!aplicando) {
+                        aplicando = true
+                        c.launch { onApplied(ProposalApplier(c.repo).apply(proposal)) }
+                    }
                 },
                 enabled = puedeAplicar,
             ) {
@@ -161,9 +183,39 @@ fun QuickConfirmContent(
     }
 }
 
-/** Una op aceptada: qué se va a hacer, de qué tipo y por cuánto dinero. */
+/**
+ * A qué entidad real va cada op, con el nombre que el usuario le puso en la app. El motor nunca vio
+ * estos nombres de cuentas y tarjetas: trabajó con referencias anónimas del catálogo.
+ */
+private fun detalles(op: SalditoOp, n: SalditoLocal.Names): List<String> = buildList {
+    when (op) {
+        is OpAddTransaction -> {
+            n.cards[op.cardId]?.let { add(Res.s(R.string.saldito_confirmar_tarjeta, it)) }
+            n.accounts[op.accountId]?.let { add(Res.s(R.string.saldito_confirmar_cuenta, it)) }
+            n.categories[op.categoryId]?.let { add(Res.s(R.string.saldito_confirmar_categoria, it)) }
+        }
+        is OpTransfer -> {
+            val desde = n.accounts[op.fromAccountId]
+            val hacia = n.accounts[op.toAccountId]
+            if (desde != null && hacia != null) add(Res.s(R.string.saldito_confirmar_transferencia, desde, hacia))
+        }
+        is OpGoalContribution -> {
+            n.goals[op.goalId]?.let { add(Res.s(R.string.saldito_confirmar_meta, it)) }
+            n.accounts[op.accountId]?.let { add(Res.s(R.string.saldito_confirmar_cuenta, it)) }
+        }
+        is OpSetBudget -> n.categories[op.categoryId]?.let { add(Res.s(R.string.saldito_confirmar_categoria, it)) }
+        is OpAdjustGoal -> n.goals[op.goalId]?.let { add(Res.s(R.string.saldito_confirmar_meta, it)) }
+        is OpEditTransaction -> n.transactions[op.txId]?.let { add(Res.s(R.string.saldito_confirmar_movimiento, it)) }
+        is OpDeleteTransaction -> n.transactions[op.txId]?.let { add(Res.s(R.string.saldito_confirmar_movimiento, it)) }
+        is OpEditDebt -> n.debts[op.debtId]?.let { add(Res.s(R.string.saldito_confirmar_deuda, it)) }
+        is OpDeleteDebt -> n.debts[op.debtId]?.let { add(Res.s(R.string.saldito_confirmar_deuda, it)) }
+        is OpEditCard -> n.cards[op.cardId]?.let { add(Res.s(R.string.saldito_confirmar_tarjeta, it)) }
+    }
+}
+
+/** Una op aceptada: qué se va a hacer, de qué tipo, por cuánto dinero y a dónde va. */
 @Composable
-private fun OpRow(op: SalditoOp) {
+private fun OpRow(op: SalditoOp, names: SalditoLocal.Names) {
     val tipo = opTypeLabel(op)
     val importe = op.amountCents?.let { Money.format(it) }
     val detalle = listOfNotNull(tipo, importe).joinToString(" · ")
@@ -174,6 +226,14 @@ private fun OpRow(op: SalditoOp) {
                 detalle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        detalles(op, names).forEach { linea ->
+            Text(
+                linea,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }

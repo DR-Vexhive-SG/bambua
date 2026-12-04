@@ -19,6 +19,7 @@ import com.android.billingclient.api.QueryPurchasesParams
 import com.bambua.app.domain.SalditoBilling
 import com.bambua.app.domain.SalditoBillingResult
 import com.bambua.app.domain.SalditoPaidPlan
+import com.bambua.app.domain.SalditoPurchase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -130,6 +131,24 @@ class PlayBilling(
             val active = purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
             active.forEach { acknowledge(client, it) }
             if (active.isEmpty()) SalditoBillingResult.CANCELLED else SalditoBillingResult.PURCHASED
+        } finally {
+            client.endConnection()
+        }
+    }
+
+    /**
+     * Lo que Play sigue dando por comprado de este paquete, con su recibo. El recibo es lo que el
+     * servidor valida: el teléfono nunca decide el plan con esta lista.
+     */
+    override suspend fun activePurchases(): List<SalditoPurchase>? = lock.withLock {
+        val client = newClient()
+        try {
+            if (!connect(client)) return@withLock null
+            val purchases = queryPurchases(client) ?: return@withLock null
+            val proProducts = SalditoPaidPlan.entries.map { it.productId }.toSet()
+            purchases
+                .filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && it.products.any(proProducts::contains) }
+                .map { p -> SalditoPurchase(p.purchaseToken, p.products.first(proProducts::contains)) }
         } finally {
             client.endConnection()
         }

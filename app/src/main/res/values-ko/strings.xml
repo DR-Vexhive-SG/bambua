@@ -1400,7 +1400,7 @@
 
     <!-- 데이터 동의(법률 1581)와 콜롬비아 톤, 온보딩 0단계. -->
     <string name="onboarding_consent_titulo">내 데이터, 내 규칙</string>
-    <string name="onboarding_consent_texto">Bambua는 거래, 계좌, 카드, 잔액을 이 휴대폰에만 저장합니다. 도우미 Saldito만 인터넷을 사용해 엔진과 통신하며 집계된 숫자만 보냅니다. 설명, 메모, 계좌는 보내지 않습니다. 가입, 분석, 광고가 없습니다. 백업은 언제든 내 폴더나 클라우드로 할 수 있습니다.</string>
+    <string name="onboarding_consent_texto">Bambua는 거래, 계좌, 카드, 잔액을 이 휴대폰에만 저장합니다. 도우미 Saldito만 인터넷을 사용하며, 이는 사용자가 켠 경우에만 해당합니다. Saldito에 입력한 문장과 재정 요약(카테고리와 목표 이름은 포함, 계좌 이름은 제외)을 Bambua 서버로 보내며, 서버는 이를 저장하지 않습니다. 가입, 분석, 광고가 없습니다. 백업은 언제든 내 폴더나 클라우드로 할 수 있습니다.</string>
     <string name="onboarding_consent_disclaimer">Bambua는 기록을 정리·분석하고 습관을 제안합니다. 대출을 제공하지 않으며 회계사나 재무 상담사를 대신하지 않습니다.</string>
     <string name="onboarding_consent_acepto">Bambua가 이 전화기에 데이터를 저장하는 것에 동의합니다</string>
     <string name="onboarding_consent_tono">콜롬비아 톤</string>
@@ -1462,6 +1462,13 @@
     <string name="saldito_confirmar_escribe">확인하려면 \"%1$s\"을 입력하세요</string>
     <string name="saldito_confirmar_rechazadas">검증기에서 제외됨</string>
     <string name="saldito_confirmar_motivo">이유: %1$s</string>
+    <string name="saldito_confirmar_cuenta">계좌: %1$s</string>
+    <string name="saldito_confirmar_tarjeta">카드: %1$s</string>
+    <string name="saldito_confirmar_categoria">카테고리: %1$s</string>
+    <string name="saldito_confirmar_meta">목표: %1$s</string>
+    <string name="saldito_confirmar_deuda">부채: %1$s</string>
+    <string name="saldito_confirmar_movimiento">거래: %1$s</string>
+    <string name="saldito_confirmar_transferencia">%1$s에서 %2$s(으)로</string>
     <string name="saldito_dev_probar">Saldito 제안 시험</string>
     <string name="saldito_dev_probar_sub">추가와 삭제 예시(오프라인)</string>
     <string name="saldito_dev_aplicada">제안 적용됨: %1$d건</string>
@@ -1478,17 +1485,22 @@
     <string name="saldito_error">Saldito가 응답하지 못했습니다: %1$s</string>
     <string name="saldito_estado_local">로컬 모드: 나머지는 Saldito 없이도 작동합니다.</string>
     <string name="saldito_motivo_importe">금액이 요청에 없어서 적용하지 않습니다.</string>
+    <string name="saldito_cuenta_numero">계좌 %1$d</string>
+    <string name="saldito_tarjeta_numero">카드 %1$d</string>
     <string name="saldito_asistente_sub">돈 도우미</string>
-    <string name="saldito_propuesta_lista">Saldito 제안: %1$d건</string>
+    <plurals name="saldito_propuesta_lista">
+        <item quantity="other">Saldito 제안: %d건</item>
+    </plurals>
     <string name="saldito_config_titulo">어시스턴트 설정</string>
     <string name="saldito_config_sub">선택 사항: 어시스턴트 서버</string>
     <string name="saldito_config_url">서버 주소</string>
     <string name="saldito_config_url_hint">https://…</string>
-    <string name="saldito_config_privacidad">선택 사항입니다. 계정은 익명이며 서버에는 요청 문장만 전달됩니다. 데이터, 프로필, 설명은 저장하지 않습니다. 대체 모드의 공급자 키는 이 휴대폰에만 남습니다.</string>
+    <string name="saldito_config_privacidad">선택 사항입니다. 계정은 익명입니다. Saldito를 사용하면 입력한 문장, 재정 요약(상태, 버틸 개월 수, 주간 잔액과 수입, 연속 일수), 카테고리와 목표 이름, 계좌 종류가 서버로 전달됩니다. 계좌나 카드 이름, 거래, 메모는 보내지 않습니다. 서버는 이를 저장하지 않고 이용 횟수 집계만 30일간 보관합니다.</string>
     <string name="saldito_config_guardar">저장</string>
     <string name="saldito_config_borrar">연결 해제</string>
-    <string name="saldito_config_borrar_aviso">주소와 키를 이 휴대폰에서 지웁니다. 재정과 프로필은 그대로 남습니다.</string>
-    <string name="saldito_config_borrada">연결을 해제했습니다.</string>
+    <string name="saldito_config_borrar_aviso">이 휴대폰에서 주소를 지우고 서버의 익명 계정도 삭제합니다. 재정과 프로필은 그대로 남습니다. 이용 횟수 집계는 30일 후 자동으로 사라집니다.</string>
+    <string name="saldito_config_borrada_servidor">연결을 해제했습니다. 서버의 익명 계정도 삭제했습니다.</string>
+    <string name="saldito_config_borrada_sin_servidor">이 휴대폰에서 연결을 해제했습니다. 서버가 응답하지 않아 익명 계정은 30일 동안 사용하지 않으면 자동으로 삭제됩니다.</string>
     <string name="saldito_config_guardada">이 휴대폰에서 어시스턴트를 설정했습니다.</string>
     <string name="saldito_config_estado_si">연결됨: 이 휴대폰에 저장된 서버가 있습니다.</string>
     <string name="saldito_config_estado_no">연결 안 됨: 어시스턴트가 로컬 모드를 제공합니다.</string>
@@ -1513,7 +1525,7 @@
     <string name="saldito_plan_beneficio_retencion">남용 방지를 위해 사용 카운터만 30일간 보관합니다</string>
     <string name="saldito_plan_comprar">구독하기</string>
     <string name="saldito_plan_restaurar">구매 복원</string>
-    <string name="saldito_plan_no_disponible">구매는 Play에 게시된 후 활성화됩니다. 그때까지는 무료 요금제를 사용하세요.</string>
+    <string name="saldito_plan_no_disponible">지금은 Google Play에서 구매를 처리할 수 없습니다(연결 없음, Google Play 계정 없음 또는 앱 미출시). 무료 요금제를 계속 사용할 수 있습니다.</string>
     <string name="saldito_plan_gracias">완료: 이 휴대폰에서 Pro 요금제가 활성화되었습니다.</string>
     <string name="saldito_plan_error">구매를 완료하지 못했습니다.</string>
     <string name="saldito_plan_cancelada">구매가 취소되었습니다.</string>
@@ -1523,5 +1535,9 @@
     <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
     <string name="saldito_plan_precio_anual">연 %1$s</string>
     <string name="saldito_plan_comprar_anual">1년 구독</string>
-    <string name="saldito_plan_pendiente">Play에서 결제가 대기 중입니다. 확인되면 요금제가 활성화됩니다.</string>
+    <string name="saldito_plan_pendiente">결제가 Google Play에서 보류 중입니다. 확인되면 서버가 구매를 검증하고 다음에 Saldito를 열 때 요금제가 활성화됩니다.</string>
+    <string name="saldito_plan_verificando">Google Play에서 요금제를 확인하고 있습니다…</string>
+    <string name="saldito_plan_pendiente_servidor">구매가 Google Play에 등록되었습니다. 서버가 확인하면 요금제가 바로 활성화됩니다. 몇 분 후에 다시 접속해 주세요.</string>
+    <string name="saldito_plan_rechazada">서버가 이 구매를 수락하지 않았습니다: %1$s</string>
+    <string name="saldito_plan_sin_compra">이 Google 계정에 활성화된 Saldito Pro 구매가 없습니다.</string>
 </resources>

@@ -391,6 +391,7 @@ fun SettingsScreen() {
         val result = remember(proposal, l) { ProposalValidator(l).validate(proposal) }
         QuickConfirmSheet(
             proposal, result,
+            names = com.bambua.app.data.SalditoLocal.names(l.s),
             onDismiss = { devProposal = null },
             onApplied = { out ->
                 devProposal = null

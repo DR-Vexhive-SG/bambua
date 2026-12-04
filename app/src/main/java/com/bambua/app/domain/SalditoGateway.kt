@@ -57,14 +57,30 @@ data class SalditoProfile(
 
 data class SalditoCatalogEntry(val ref: Long, val label: String)
 
-/** Entidades que el motor puede referenciar; salen del Snapshot local. */
+/**
+ * Entidades que el motor puede referenciar; salen del Snapshot local.
+ *
+ * Minimización (ARQUITECTURA-SALDITO §6, D2 y D5): las referencias son **posiciones** (`acc_1`,
+ * `cat_2`…), nunca ids internos de la base; las cuentas y las tarjetas viajan **sin su nombre** (solo
+ * el tipo de cuenta, o su orden); las categorías, las metas y los presupuestos conservan el nombre
+ * porque el motor lo necesita para entender la frase (decidido en D5 b).
+ *
+ * [ids] es la traducción posición → id real y **no se serializa**: vive solo en el teléfono.
+ */
 data class SalditoCatalog(
     val accounts: List<SalditoCatalogEntry> = emptyList(),
     val cards: List<SalditoCatalogEntry> = emptyList(),
     val categories: List<SalditoCatalogEntry> = emptyList(),
     val goals: List<SalditoCatalogEntry> = emptyList(),
     val budgets: List<SalditoCatalogEntry> = emptyList(),
-)
+    val ids: Map<String, Long> = emptyMap(),
+) {
+    /** Id real detrás de una referencia del catálogo (`acc_1`), o `null` si no está en este catálogo. */
+    fun idOf(ref: String): Long? = ids[ref]
+}
+
+/** Lo que el servidor confirma sobre el plan de esta cuenta anónima. */
+data class SalditoEntitlement(val paid: Boolean, val until: Long)
 
 data class SalditoChatRequest(
     val contextVersion: String,
@@ -112,6 +128,16 @@ interface SalditoGateway {
      * `UNCHECKED` por defecto para que un doble de test no tenga que implementarlo.
      */
     suspend fun probe(): SalditoProbe = SalditoProbe.UNCHECKED
+
+    /**
+     * Valida en el servidor un recibo de Play para la cuenta anónima de este teléfono. Devuelve
+     * `null` si este gateway no habla con el servidor: el plan solo cambia con el visto bueno del
+     * servidor (D10), nunca porque el teléfono lo diga.
+     */
+    suspend fun verifyPurchase(purchase: SalditoPurchase): SalditoEntitlement? = null
+
+    /** Borra del servidor la cuenta anónima de este teléfono (derecho de supresión). */
+    suspend fun deleteAccount(): Boolean = false
 }
 
 /** Resultado de comprobar la dirección del servidor. */

@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
+import com.bambua.app.data.SalditoLocal
 import com.bambua.app.data.db.Account
 import com.bambua.app.data.db.Category
 import com.bambua.app.data.db.CategoryKind
@@ -24,6 +25,7 @@ import com.bambua.app.data.db.Tx
 import com.bambua.app.data.db.TxType
 import com.bambua.app.domain.Ledger
 import com.bambua.app.domain.OpAddTransaction
+import com.bambua.app.domain.OpDeleteTransaction
 import com.bambua.app.domain.Proposal
 import com.bambua.app.domain.ProposalValidator
 import com.bambua.app.domain.RejectReason
@@ -208,5 +210,55 @@ class QuickConfirmSheetTest {
         assertTrue(p.ops.any { !it.destructive })
         assertTrue(p.ops.any { it.destructive && !it.confirmText.isNullOrBlank() })
         assertTrue("el ejemplo debe pasar el validador", validate(p).isFullyAccepted)
+    }
+
+    /* ---------------------- a dónde va cada cambio ---------------------- */
+
+    @Test fun cadaCambioDiceASuCuentaCategoriaYMovimientoConLosNombresDelTelefono() {
+        val p = sampleProposal()
+        val r = validate(p)
+        val alta = p.ops.filterIsInstance<OpAddTransaction>().single()
+        val baja = p.ops.filterIsInstance<OpDeleteTransaction>().single()
+        // El motor solo vio acc_1 / cat_1: los nombres reales los pone el teléfono al mostrar la hoja.
+        val nombres = SalditoLocal.Names(
+            accounts = mapOf(alta.accountId!! to "Banco de Lorena"),
+            categories = mapOf(alta.categoryId!! to "Transporte"),
+            transactions = mapOf(baja.txId to "Taxi · 2026-12-03"),
+        )
+
+        Wrap { QuickConfirmContent(p, r, onCancel = {}, onApplied = {}, names = nombres) }
+
+        compose.onNodeWithText(Res.s(R.string.saldito_confirmar_cuenta, "Banco de Lorena")).assertExists()
+        compose.onNodeWithText(Res.s(R.string.saldito_confirmar_categoria, "Transporte")).assertExists()
+        compose.onNodeWithText(Res.s(R.string.saldito_confirmar_movimiento, "Taxi · 2026-12-03")).assertExists()
+    }
+
+    @Test fun losNombresRealesVienenDelTelefono() {
+        val nombres = SalditoLocal.names(snap())
+        assertEquals("Efectivo", nombres.accounts[acc])
+        assertEquals("Transporte", nombres.categories[cat])
+        assertTrue("el movimiento se nombra por su descripción y su fecha", nombres.transactions[tx]!!.startsWith("Taxi · "))
+    }
+
+    @Test fun dosToquesSeguidosEnAplicarEscribenUnaSolaVez() {
+        val p = sampleProposal()
+        val r = validate(p)
+        var aplicaciones = 0
+        val antes = snap().txs.size
+        val alta = Res.s(R.string.saldito_dev_ejemplo_alta)
+
+        Wrap { QuickConfirmContent(p, r, onCancel = {}, onApplied = { aplicaciones++ }) }
+        compose.onNode(hasSetTextAction()).performTextInput(p.ops.first { it.destructive }.confirmText!!)
+        val aplicar = compose.onNodeWithText(botonAplicar)
+        // Sin esperar a que la pantalla se redibuje entre uno y otro: es el caso que hay que cubrir.
+        aplicar.performClick()
+        aplicar.performClick()
+
+        compose.waitForIdle()
+        esperar { snap().txs.any { it.description == alta } }
+        compose.waitForIdle()
+        assertEquals("la propuesta se aplica una sola vez", 1, aplicaciones)
+        assertEquals("un alta y un borrado: el total no cambia", antes, snap().txs.size)
+        assertEquals(1, snap().txs.count { it.description == alta })
     }
 }

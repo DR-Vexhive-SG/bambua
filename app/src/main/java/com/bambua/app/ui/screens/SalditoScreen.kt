@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,13 +39,17 @@ import androidx.compose.ui.unit.dp
 import com.bambua.app.R
 import com.bambua.app.data.SalditoConfig
 import com.bambua.app.data.SalditoException
+import com.bambua.app.data.PlayBilling
 import com.bambua.app.data.SalditoLocal
+import com.bambua.app.data.SalditoPlanSync
+import com.bambua.app.data.findActivity
 import com.bambua.app.data.SalditoSubscription
 import com.bambua.app.domain.Ledger
 import com.bambua.app.domain.Proposal
 import com.bambua.app.domain.ProposalValidator
 import com.bambua.app.domain.RejectReason
 import com.bambua.app.domain.Res
+import com.bambua.app.domain.SalditoBilling
 import com.bambua.app.domain.SalditoGateway
 import com.bambua.app.domain.SalditoMetricsCalculator
 import com.bambua.app.domain.SalditoState
@@ -71,7 +76,7 @@ import java.io.IOException
  * manual sigue intacto (Saldito nunca es requisito para anotar un gasto).
  */
 @Composable
-fun SalditoScreen(gateway: SalditoGateway? = null) {
+fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = null) {
     val nav = LocalNav.current
     val ctx = LocalContext.current
     val c = LocalContainer.current
@@ -84,6 +89,17 @@ fun SalditoScreen(gateway: SalditoGateway? = null) {
     var proposal by remember { mutableStateOf<Proposal?>(null) }
     var result by remember { mutableStateOf<ValidationResult?>(null) }
     var cupos by remember { mutableStateOf(SalditoSubscription.cupos(ctx)) }
+
+    // Al entrar, el teléfono se pone de acuerdo con Play: si la suscripción ya venció, el plan (y sus
+    // cupos) vuelven al gratuito. Solo se consulta a Play cuando hay algo que consultar (este teléfono
+    // ya vio una compra, o el Pro vence pronto): quien nunca compró no abre conexión con Google Play.
+    // Sin Activity delante no hay Play que consultar y no se cambia nada.
+    LaunchedEffect(billing, gateway) {
+        if (!SalditoPlanSync.needsRefresh(ctx)) return@LaunchedEffect
+        val puerta: SalditoBilling = billing ?: ctx.findActivity()?.let { PlayBilling(it) } ?: return@LaunchedEffect
+        SalditoPlanSync.refresh(ctx, puerta, gateway ?: SalditoLocal.gateway(ctx))
+        cupos = SalditoSubscription.cupos(ctx)
+    }
 
     val state = remember(l, settings.celebrateUntil) {
         when {
@@ -125,7 +141,7 @@ fun SalditoScreen(gateway: SalditoGateway? = null) {
                     SalditoLocal.request(
                         intent = texto,
                         facts = facts,
-                        catalog = SalditoLocal.catalog(snap),
+                        catalog = SalditoLocal.catalog(snap, settings.defaultAccountId),
                         tone = if (settings.colombianTone) SalditoTone.COLOMBIAN else SalditoTone.NEUTRAL,
                     ),
                 )
@@ -213,7 +229,7 @@ fun SalditoScreen(gateway: SalditoGateway? = null) {
 
             proposal?.let { p ->
                 Text(
-                    Res.s(R.string.saldito_propuesta_lista, p.ops.size),
+                    Res.p(R.plurals.saldito_propuesta_lista, p.ops.size, p.ops.size),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 12.dp),
                 )
@@ -280,6 +296,7 @@ fun SalditoScreen(gateway: SalditoGateway? = null) {
             QuickConfirmSheet(
                 proposal = p,
                 result = r,
+                names = SalditoLocal.names(l.s),
                 onDismiss = { proposal = null; result = null },
                 onApplied = { out ->
                     proposal = null

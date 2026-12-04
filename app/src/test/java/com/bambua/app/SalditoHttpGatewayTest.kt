@@ -7,8 +7,9 @@ package com.bambua.app
 import androidx.test.core.app.ApplicationProvider
 import com.bambua.app.data.SalditoBackendGateway
 import com.bambua.app.data.SalditoConfig
-import com.bambua.app.data.SalditoException
 import com.bambua.app.data.SalditoLocal
+import com.bambua.app.data.SalditoProtocol
+import com.bambua.app.data.SalditoException
 import com.bambua.app.domain.OpAddTransaction
 import com.bambua.app.domain.OpAdjustGoal
 import com.bambua.app.domain.OpDeleteDebt
@@ -19,9 +20,12 @@ import com.bambua.app.domain.OpEditTransaction
 import com.bambua.app.domain.OpGoalContribution
 import com.bambua.app.domain.OpSetBudget
 import com.bambua.app.domain.OpTransfer
+import com.bambua.app.domain.SalditoCatalog
+import com.bambua.app.domain.SalditoCatalogEntry
 import com.bambua.app.domain.SalditoChannel
 import com.bambua.app.domain.SalditoProbe
 import com.bambua.app.domain.SalditoProposeRequest
+import com.bambua.app.domain.SalditoPurchase
 import com.bambua.app.domain.SalditoTone
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -194,6 +198,102 @@ class SalditoBackendGatewayTest {
         val e = runCatching { runBlocking { gateway("http://example.com").propose(request()) } }.exceptionOrNull()
         assertTrue(e is SalditoException)
         assertTrue(e!!.message!!.contains("HTTPS"))
+    }
+
+    /* ---------------------- plan Pro: manda lo que diga el servidor ---------------------- */
+
+    @Test fun elReciboDePlaySeValidaEnElServidorConSesion() = runBlocking {
+        http.routes["/v1/purchase/verify"] = 200 to
+            """{"plan":"PAID","until":1800000000000,"productId":"saldito_pro_mensual"}"""
+        val r = gateway().verifyPurchase(SalditoPurchase("recibo-abc", "saldito_pro_mensual"))
+
+        assertTrue(r.paid)
+        assertEquals(1800000000000L, r.until)
+        assertEquals("Bearer tok-1", http.authFor("/v1/purchase/verify"))
+        val cuerpo = JSONObject(http.bodies.last())
+        assertEquals("recibo-abc", cuerpo.getString("purchaseToken"))
+        assertEquals("saldito_pro_mensual", cuerpo.getString("productId"))
+        assertEquals(listOf("/v1/session", "/v1/purchase/verify"), http.calls.toList())
+    }
+
+    @Test fun unaSuscripcionQuePlayYaNoDaPorActivaLlegaComo400() {
+        http.routes["/v1/purchase/verify"] = 400 to """{"error":{"code":"PURCHASE_INACTIVE","message":"la suscripción no está activa"}}"""
+        val e = runCatching {
+            runBlocking { gateway().verifyPurchase(SalditoPurchase("recibo-abc", "saldito_pro_mensual")) }
+        }.exceptionOrNull()
+        assertTrue(e is SalditoException)
+        assertEquals(400, (e as SalditoException).status)
+        assertTrue(e!!.message!!.contains("no está activa"))
+    }
+
+    @Test fun elLimiteDeCambiosDeTelefonoLlegaComo409() {
+        http.routes["/v1/purchase/verify"] = 409 to """{"error":{"code":"RELINK_LIMIT","message":"ya cambió de teléfono"}}"""
+        val e = runCatching {
+            runBlocking { gateway().verifyPurchase(SalditoPurchase("recibo-abc", "saldito_pro_anual")) }
+        }.exceptionOrNull()
+        assertEquals(409, (e as SalditoException).status)
+    }
+
+    @Test fun borrarLaCuentaSePideAlServidorConSesion() = runBlocking {
+        http.routes["/v1/account/delete"] = 200 to """{"deleted":true}"""
+        assertTrue(gateway().deleteAccount())
+        assertEquals("Bearer tok-1", http.authFor("/v1/account/delete"))
+        assertEquals(listOf("/v1/session", "/v1/account/delete"), http.calls.toList())
+    }
+
+    @Test fun siElServidorFallaAlBorrarSaltaUnErrorQueLaPantallaAtrapa() {
+        // La pantalla desconecta igual, pero avisa de que el servidor no respondió: nunca dice que borró.
+        http.routes["/v1/account/delete"] = 500 to ""
+        val e = runCatching { runBlocking { gateway().deleteAccount() } }.exceptionOrNull()
+        assertEquals(500, (e as SalditoException).status)
+    }
+
+    /* ------------------- referencias: posiciones del catálogo, nunca ids ------------------- */
+
+    @Test fun conCatalogoLasReferenciasSonPosicionesQueTraduceElTelefono() {
+        // Dos cuentas con ids internos 40 y 7: el motor ve acc_1 y acc_2, y no tiene forma de adivinarlos.
+        val catalog = SalditoCatalog(
+            accounts = listOf(SalditoCatalogEntry(1, "cuenta principal (efectivo)"), SalditoCatalogEntry(2, "cuenta 2 (ahorros)")),
+            categories = listOf(SalditoCatalogEntry(1, "Transporte")),
+            goals = listOf(SalditoCatalogEntry(1, "Viaje")),
+            ids = mapOf("acc_1" to 40L, "acc_2" to 7L, "cat_1" to 12L, "goal_1" to 3L),
+        )
+        val ops = JSONArray()
+            .put(op("op-trf-0001", "transfer", JSONObject().put("amountCents", 50000).put("date", "2026-12-04").put("fromAccountRef", "acc_1").put("toAccountRef", "acc_2")))
+            .put(op("op-add-0002", "add_transaction", JSONObject().put("txType", "EXPENSE").put("amountCents", 23000).put("date", "2026-12-04").put("accountRef", "acc_2").put("categoryRef", "cat_1")))
+            .put(op("op-goal-0003", "goal_contribution", JSONObject().put("goalRef", "goal_1").put("amountCents", 100000).put("direction", "in").put("date", "2026-12-04")))
+            .put(op("op-dtx-0004", "delete_transaction", JSONObject().put("txRef", "tx_9")))
+        val p = SalditoProtocol.parseProposal(JSONObject().put("proposal", proposalJson().put("ops", ops)).toString(), catalog)
+
+        val trf = p.ops.filterIsInstance<OpTransfer>().single()
+        assertEquals(40L, trf.fromAccountId)
+        assertEquals(7L, trf.toAccountId)
+        val alta = p.ops.filterIsInstance<OpAddTransaction>().single()
+        assertEquals(7L, alta.accountId)
+        assertEquals(12L, alta.categoryId)
+        assertEquals(3L, p.ops.filterIsInstance<OpGoalContribution>().single().goalId)
+        assertEquals("movimientos y deudas no van en el catálogo: la referencia sigue siendo el id", 9L, p.ops.filterIsInstance<OpDeleteTransaction>().single().txId)
+    }
+
+    @Test fun unaReferenciaQueNoEstaEnElCatalogoNuncaCaeEnUnIdInterno() {
+        val catalog = SalditoCatalog(accounts = listOf(SalditoCatalogEntry(1, "cuenta principal")), ids = mapOf("acc_1" to 40L))
+        fun transfer(id: String, desde: String) =
+            op(id, "transfer", JSONObject().put("amountCents", 50000).put("date", "2026-12-04").put("fromAccountRef", desde).put("toAccountRef", "acc_1"))
+        // El motor inventa una segunda cuenta, o escribe el prefijo equivocado, o un número suelto.
+        // En este teléfono existe una cuenta con id interno 3 y otra con id 2: ninguna puede recibir la op.
+        val ops = JSONArray()
+            .put(transfer("op-trf-0001", "acc_2"))
+            .put(transfer("op-trf-0002", "account_3"))
+            .put(transfer("op-trf-0003", "3"))
+            .put(transfer("op-trf-0004", "acc_01"))
+            .put(transfer("op-trf-0005", "accounts_1"))
+
+        val conCatalogo = SalditoProtocol.parseProposal(JSONObject().put("proposal", proposalJson().put("ops", ops)).toString(), catalog)
+        assertTrue("ninguna op apunta a una cuenta que no está en el catálogo: ${conCatalogo.ops}", conCatalogo.ops.isEmpty())
+
+        // Sin catálogo (tests, propuesta de ejemplo) el número sigue siendo el id: nada cambió ahí.
+        val sinCatalogo = SalditoProtocol.parseProposal(JSONObject().put("proposal", proposalJson().put("ops", ops)).toString())
+        assertEquals(listOf(2L, 3L, 3L, 1L, 1L), sinCatalogo.ops.filterIsInstance<OpTransfer>().map { it.fromAccountId })
     }
 }
 

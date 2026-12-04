@@ -45,7 +45,7 @@ class SalditoSubscriptionTest {
     }
 
     @Test fun proTieneDiezCupos() {
-        SalditoSubscription.setPlan(ctx, SalditoPlan.PAID)
+        SalditoSubscription.activate(ctx, dentroDeUnMes())
         repeat(9) { assertNotNull(SalditoSubscription.consumir(ctx, today)) }
         val decimo = SalditoSubscription.consumir(ctx, today)
         assertEquals(0, decimo!!.left)
@@ -59,12 +59,35 @@ class SalditoSubscriptionTest {
     }
 
     @Test fun borrarQuitaPlanYContadores() {
-        SalditoSubscription.setPlan(ctx, SalditoPlan.PAID)
+        SalditoSubscription.activate(ctx, dentroDeUnMes())
         SalditoSubscription.consumir(ctx, today)
         SalditoSubscription.clear(ctx)
         assertEquals(SalditoPlan.FREE, SalditoSubscription.plan(ctx))
         assertEquals(2, SalditoSubscription.cupos(ctx, today).left)
     }
+
+    @Test fun elPlanProVenceSoloALaFechaQueConfirmoElServidor() {
+        val hasta = dentroDeUnMes()
+        SalditoSubscription.activate(ctx, hasta)
+        assertEquals(SalditoPlan.PAID, SalditoSubscription.plan(ctx, hasta - 1))
+        assertEquals("pasado el vencimiento vuelve al plan gratuito", SalditoPlan.FREE, SalditoSubscription.plan(ctx, hasta))
+        assertEquals(SalditoPlan.FREE, SalditoSubscription.plan(ctx, hasta + 1))
+        assertEquals("mientras no vence, el límite es el de Pro", 10, SalditoSubscription.cupos(ctx, today).limit)
+    }
+
+    @Test fun cuandoPlayYaNoTieneLaCompraElTelefonoVuelveAGratuito() {
+        SalditoSubscription.activate(ctx, dentroDeUnMes())
+        SalditoSubscription.expire(ctx)
+        assertEquals(SalditoPlan.FREE, SalditoSubscription.plan(ctx, dentroDeUnMes() - 1))
+    }
+
+    @Test fun elTelefonoNoSeVuelveProSolo() {
+        // Antes existía setPlan(PAID): la app se ponía Pro porque Play cobraba y nunca volvía. Ya no:
+        // la única forma de activarlo es con el vencimiento que devuelve el servidor.
+        assertEquals(SalditoPlan.FREE, SalditoSubscription.plan(ctx))
+    }
+
+    private fun dentroDeUnMes() = System.currentTimeMillis() + 30L * 86_400_000
 
     @Test fun elPrecioEsElDecididoEnCop() {
         assertEquals("14.900 COP", SalditoSubscription.priceLabel())

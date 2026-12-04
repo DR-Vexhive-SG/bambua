@@ -18,6 +18,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
 import com.bambua.app.data.SalditoConfig
@@ -33,6 +38,7 @@ import com.bambua.app.ui.theme.BambuaTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +61,10 @@ class SalditoConfigScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val ctx get() = app
 
+    /** Mensajes que la pantalla le mandó a la app (el snackbar), para leerlos desde el test. */
+    private val mensajes = java.util.Collections.synchronizedList(mutableListOf<String>())
+    private var colector: Job? = null
+
     private fun Wrap(content: @Composable () -> Unit) {
         compose.setContent {
             BambuaTheme(mode = ThemeMode.LIGHT, dynamicColor = false) {
@@ -76,7 +86,14 @@ class SalditoConfigScreenTest {
         c = AppContainer(app)
         c.dev.enabled = false
         SalditoConfig.clear(ctx)
+        colector = c.messages.onEach { mensajes += it.text }.launchIn(CoroutineScope(Dispatchers.Unconfined))
     }
+
+    @After fun tearDown() {
+        colector?.cancel()
+    }
+
+    private fun esperarMensaje(texto: String) = compose.waitUntil(5_000) { mensajes.any { it == texto } }
 
     private fun campo(indice: Int) = compose.onAllNodes(hasSetTextAction())[indice]
 
@@ -122,7 +139,8 @@ class SalditoConfigScreenTest {
 
     @Test fun desconectarQuitaElServidorDeEsteTelefono() {
         SalditoConfig.setServerUrl(ctx, "https://ejemplo.test")
-        Wrap { SalditoConfigScreen(probe = { SalditoProbe.UNREACHABLE }) }
+        // Sin lambda inyectada la pantalla le hablaría al servidor de verdad: aquí se simula.
+        Wrap { SalditoConfigScreen(probe = { SalditoProbe.UNREACHABLE }, deleteAccount = { true }) }
 
         compose.onNodeWithText(Res.s(R.string.saldito_config_borrar)).performScrollTo().performClick()
         compose.waitForIdle()
@@ -130,6 +148,30 @@ class SalditoConfigScreenTest {
         compose.onNodeWithText(Res.s(R.string.saldito_config_estado_no)).assertExists()
         assertFalse("la dirección ya no está", SalditoConfig.isConfigured(ctx))
         assertEquals("", SalditoConfig.serverUrl(ctx))
+    }
+
+    @Test fun desconectarTambienBorraLaCuentaAnonimaDelServidor() {
+        SalditoConfig.setServerUrl(ctx, "https://ejemplo.test")
+        var borradoEnElServidor = 0
+        Wrap { SalditoConfigScreen(probe = { SalditoProbe.UNREACHABLE }, deleteAccount = { borradoEnElServidor++; true }) }
+
+        compose.onNodeWithText(Res.s(R.string.saldito_config_borrar_aviso)).assertExists()
+        compose.onNodeWithText(Res.s(R.string.saldito_config_borrar)).performScrollTo().performClick()
+        esperarMensaje(Res.s(R.string.saldito_config_borrada_servidor))
+
+        assertEquals("se le pidió al servidor borrar la cuenta una vez", 1, borradoEnElServidor)
+        assertFalse(SalditoConfig.isConfigured(ctx))
+    }
+
+    @Test fun siElServidorNoRespondeSeDesconectaIgualYNoDiceQueBorroNada() {
+        SalditoConfig.setServerUrl(ctx, "https://ejemplo.test")
+        Wrap { SalditoConfigScreen(probe = { SalditoProbe.UNREACHABLE }, deleteAccount = { false }) }
+
+        compose.onNodeWithText(Res.s(R.string.saldito_config_borrar)).performScrollTo().performClick()
+        esperarMensaje(Res.s(R.string.saldito_config_borrada_sin_servidor))
+
+        assertFalse("el teléfono queda desconectado aunque el servidor no conteste", SalditoConfig.isConfigured(ctx))
+        assertTrue("no se dice que se borró algo que no se borró", mensajes.none { it == Res.s(R.string.saldito_config_borrada_servidor) })
     }
 
     @Test fun inclusoEnModoDesarrolladorNoHayCampoDeClave() {

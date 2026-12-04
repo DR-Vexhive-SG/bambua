@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Hanry Franco
-// Modificaciones © 2026 operador Bambua: plan, cupos diarios y contadores de uso (D2/D4).
+// Modificaciones © 2026 operador Bambua: plan, cupos diarios y contadores de uso (D2/D4). Desde el
+// 2026-12-04 el plan Pro tiene vencimiento y solo lo activa el servidor (ver SalditoPlanSync).
 package com.bambua.app.data
 
 import android.content.Context
@@ -8,7 +9,7 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
 
-/** Plan efectivo del teléfono. La compra se hace en Play Billing; acá solo se refleja. */
+/** Plan efectivo del teléfono. La compra se hace en Play Billing; acá solo se refleja lo que el servidor confirmó. */
 enum class SalditoPlan { FREE, PAID }
 
 /** Cupos del día: 2 en el plan gratuito, 10 en Pro (decisión del operador, 2026-12-04). */
@@ -21,7 +22,7 @@ data class SalditoCupos(val plan: SalditoPlan, val day: LocalDate, val used: Int
 /**
  * Cuota local y contadores de uso. Es deliberadamente **local y fuera del backup**: son números de
  * consumo, no datos financieros, y no deben viajar en las copias del usuario. La cuenta es anónima por
- * dispositivo (D2) y el servidor guarda solo contadores por 30 días (D6/retención).
+ * dispositivo (D2) y el servidor guarda solo contadores por 30 días (D11).
  */
 object SalditoSubscription {
     const val FREE_PER_DAY = 2
@@ -35,16 +36,45 @@ object SalditoSubscription {
 
     private const val FILE = "bambua_saldito_plan"
     private const val KEY_PLAN = "plan"
+    private const val KEY_UNTIL = "until"
     private const val KEY_DAY = "day"
     private const val KEY_USED = "used"
+    private const val KEY_PURCHASE_SEEN = "purchase_seen"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun plan(ctx: Context): SalditoPlan =
-        if (prefs(ctx).getString(KEY_PLAN, null) == SalditoPlan.PAID.name) SalditoPlan.PAID else SalditoPlan.FREE
+    /**
+     * Plan efectivo: Pro solo mientras no haya vencido lo que confirmó el servidor. Pasada esa fecha
+     * vuelve a FREE solo, igual que del lado del servidor.
+     */
+    fun plan(ctx: Context, now: Long = System.currentTimeMillis()): SalditoPlan =
+        if (prefs(ctx).getString(KEY_PLAN, null) == SalditoPlan.PAID.name && prefs(ctx).getLong(KEY_UNTIL, 0) > now) {
+            SalditoPlan.PAID
+        } else {
+            SalditoPlan.FREE
+        }
 
-    fun setPlan(ctx: Context, plan: SalditoPlan) {
-        prefs(ctx).edit().putString(KEY_PLAN, plan.name).apply()
+    /** Hasta cuándo confirmó el servidor el plan Pro (0 si nunca lo confirmó en este teléfono). */
+    fun paidUntil(ctx: Context): Long = prefs(ctx).getLong(KEY_UNTIL, 0)
+
+    /**
+     * Este teléfono ya vio una compra del plan Pro en Play. Mientras sea así hay que volver a mirar Play
+     * al entrar (por si venció, se canceló o se renovó); quien nunca compró no abre conexión con Play.
+     */
+    fun markPurchaseSeen(ctx: Context) = prefs(ctx).edit().putBoolean(KEY_PURCHASE_SEEN, true).apply()
+
+    fun clearPurchaseSeen(ctx: Context) = prefs(ctx).edit().putBoolean(KEY_PURCHASE_SEEN, false).apply()
+
+    fun hasPurchaseSeen(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_PURCHASE_SEEN, false)
+
+    /** El servidor validó el recibo de Play: plan Pro hasta [until] (el vencimiento que informó Play). */
+    fun activate(ctx: Context, until: Long) {
+        prefs(ctx).edit().putString(KEY_PLAN, SalditoPlan.PAID.name).putLong(KEY_UNTIL, until).apply()
+    }
+
+    /** Play ya no da la suscripción por activa: el teléfono vuelve al plan gratuito. */
+    fun expire(ctx: Context) {
+        prefs(ctx).edit().putString(KEY_PLAN, SalditoPlan.FREE.name).putLong(KEY_UNTIL, 0).apply()
     }
 
     /** Estado del día; si cambió la fecha, el contador arranca de cero. */

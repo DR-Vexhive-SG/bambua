@@ -171,7 +171,7 @@ class SalditoScreenTest {
 
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText(
-                Res.s(R.string.saldito_propuesta_lista, 1), useUnmergedTree = true,
+                Res.p(R.plurals.saldito_propuesta_lista, 1), useUnmergedTree = true,
             ).fetchSemanticsNodes().isNotEmpty()
         }
         assertTrue("el motor recibe la intención tal cual", recibida?.intent == "gasté 23.000 en transporte")
@@ -212,7 +212,7 @@ class SalditoScreenTest {
         compose.onNodeWithText(Res.s(R.string.saldito_enviar)).performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText(
-                Res.s(R.string.saldito_propuesta_lista, 1), useUnmergedTree = true,
+                Res.p(R.plurals.saldito_propuesta_lista, 1), useUnmergedTree = true,
             ).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -264,7 +264,7 @@ class SalditoScreenTest {
     @Test fun cupoDelServidorNoPrometeElLimiteDelPlanLocal() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         // Teléfono en Pro: el plan local dice 10, pero el que cortó fue el servidor (429).
-        SalditoSubscription.setPlan(ctx, SalditoPlan.PAID)
+        SalditoSubscription.activate(ctx, System.currentTimeMillis() + 30L * 86_400_000)
         Wrap(gateway { throw SalditoException(429, "quota") })
         peticionEnviada("gasté 23.000 en transporte")
         compose.onNodeWithText(
@@ -279,7 +279,7 @@ class SalditoScreenTest {
 
     @Test fun elPlanProGastaCupoYDejaNueve() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
-        SalditoSubscription.setPlan(ctx, SalditoPlan.PAID)
+        SalditoSubscription.activate(ctx, System.currentTimeMillis() + 30L * 86_400_000)
         Wrap(
             gateway { req ->
                 Proposal(
@@ -296,7 +296,7 @@ class SalditoScreenTest {
         )
         peticionEnviada("gasté 23.000 en transporte")
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText(Res.s(R.string.saldito_propuesta_lista, 1), useUnmergedTree = true)
+            compose.onAllNodesWithText(Res.p(R.plurals.saldito_propuesta_lista, 1), useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(SalditoSubscription.PAID_PER_DAY - 1, SalditoSubscription.cupos(ctx).left)

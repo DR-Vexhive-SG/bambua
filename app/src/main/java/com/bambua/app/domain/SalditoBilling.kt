@@ -10,12 +10,26 @@ enum class SalditoPaidPlan(val productId: String) {
 }
 
 /**
+ * Una suscripción del plan Pro que Play sigue dando por comprada: su recibo (`purchaseToken`) y el
+ * producto. El teléfono **no** decide el plan con esto: manda el recibo al servidor y ese responde
+ * hasta cuándo vale (`SalditoEntitlement`).
+ */
+data class SalditoPurchase(val purchaseToken: String, val productId: String)
+
+/**
  * Compra del plan Pro. La implementación real usa Google Play Billing; acá queda la puerta para que
  * la pantalla no dependa de la librería ni del servicio de Play. Un solo punto a conectar.
  */
 interface SalditoBilling {
     suspend fun buy(plan: SalditoPaidPlan = SalditoPaidPlan.MONTHLY): SalditoBillingResult
     suspend fun restore(): SalditoBillingResult
+
+    /**
+     * Suscripciones del plan Pro que Play sigue dando por compradas en esta cuenta de Google, con su
+     * recibo. Lista vacía si ya no hay ninguna (el plan venció o se canceló); `null` si Play no está
+     * disponible ahora (sin tienda, sin red): en ese caso no se sabe y no se cambia nada.
+     */
+    suspend fun activePurchases(): List<SalditoPurchase>? = null
 }
 
 enum class SalditoBillingResult {

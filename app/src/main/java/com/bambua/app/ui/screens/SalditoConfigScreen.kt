@@ -52,6 +52,7 @@ import com.bambua.app.ui.components.LocalContainer
 fun SalditoConfigScreen(
     onSaved: (() -> Unit)? = null,
     probe: (suspend () -> SalditoProbe)? = null,
+    deleteAccount: (suspend () -> Boolean)? = null,
 ) {
     val ctx = LocalContext.current
     val c = LocalContainer.current
@@ -61,6 +62,7 @@ fun SalditoConfigScreen(
     var configurado by remember { mutableStateOf(SalditoConfig.isConfigured(ctx)) }
     var revisando by remember { mutableStateOf(false) }
     var verificacion by remember { mutableStateOf<SalditoProbe?>(null) }
+    var borrando by remember { mutableStateOf(false) }
 
     fun guardar() {
         SalditoConfig.setServerUrl(ctx, url)
@@ -76,10 +78,27 @@ fun SalditoConfigScreen(
     }
 
     fun borrar() {
-        SalditoConfig.clear(ctx)
-        url = SalditoConfig.serverUrl(ctx)
-        configurado = SalditoConfig.isConfigured(ctx)
-        c.message(Res.s(R.string.saldito_config_borrada))
+        // Derecho de supresión: antes de olvidar la dirección se le pide al servidor que borre la cuenta
+        // anónima de este teléfono. Si no contesta se desconecta igual, y esa cuenta se purga sola a los
+        // 30 días sin uso. Solo se dice "borrada" si el servidor lo confirmó.
+        val gateway = SalditoLocal.gateway(ctx)
+        borrando = true
+        c.launch {
+            val enElServidor = gateway?.let { gw -> runCatching { deleteAccount?.invoke() ?: gw.deleteAccount() }.getOrDefault(false) } ?: false
+            SalditoConfig.clear(ctx)
+            url = SalditoConfig.serverUrl(ctx)
+            configurado = SalditoConfig.isConfigured(ctx)
+            borrando = false
+            c.message(
+                Res.s(
+                    if (enElServidor) {
+                        R.string.saldito_config_borrada_servidor
+                    } else {
+                        R.string.saldito_config_borrada_sin_servidor
+                    },
+                ),
+            )
+        }
     }
 
     Scaffold(
@@ -150,7 +169,7 @@ fun SalditoConfigScreen(
             ) { Text(Res.s(R.string.saldito_config_guardar)) }
 
             if (configurado) {
-                TextButton(onClick = { borrar() }, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = { borrar() }, enabled = !borrando, modifier = Modifier.fillMaxWidth()) {
                     Text(Res.s(R.string.saldito_config_borrar), color = MaterialTheme.colorScheme.error)
                 }
                 Text(

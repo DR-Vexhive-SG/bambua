@@ -1426,7 +1426,7 @@
 
     <!-- Datenschutzeinwilligung (Gesetz 1581) und kolumbianischer Ton, Onboarding-Schritt 0. -->
     <string name="onboarding_consent_titulo">Deine Daten, deine Regeln</string>
-    <string name="onboarding_consent_texto">Bambua speichert deine Buchungen, Konten, Karten und Salden nur auf diesem Telefon. Saldito, der Assistent, ist das Einzige, das das Internet nutzt: er spricht mit seinem Motor und sendet nur zusammengefasste Zahlen — nie deine Beschreibungen, Notizen oder Konten. Keine Anmeldung, keine Analyse, keine Werbung. Du kannst jederzeit sichern, in deinem eigenen Ordner oder in deiner Cloud.</string>
+    <string name="onboarding_consent_texto">Bambua speichert deine Buchungen, Konten, Karten und Salden nur auf diesem Telefon. Saldito, der Assistent, ist das Einzige, das das Internet nutzt, und nur wenn du ihn einschaltest: Er sendet, was du ihm schreibst, und eine zusammengefasste Übersicht deiner Finanzen (mit den Namen deiner Kategorien und Ziele, nie denen deiner Konten) an den Server von Bambua, der davon nichts speichert. Keine Anmeldung, keine Analyse, keine Werbung. Du kannst jederzeit sichern, in deinem eigenen Ordner oder in deiner Cloud.</string>
     <string name="onboarding_consent_disclaimer">Bambua organisiert, analysiert und empfiehlt Gewohnheiten. Es vergibt keinen Kredit und ersetzt keinen Steuerberater oder Finanzberater.</string>
     <string name="onboarding_consent_acepto">Ich akzeptiere, dass Bambua diese Daten auf diesem Telefon speichert</string>
     <string name="onboarding_consent_tono">Kolumbianischer Ton</string>
@@ -1488,6 +1488,13 @@
     <string name="saldito_confirmar_escribe">Gib „%1$s“ ein, um zu bestätigen</string>
     <string name="saldito_confirmar_rechazadas">Vom Prüfer verworfen</string>
     <string name="saldito_confirmar_motivo">Grund: %1$s</string>
+    <string name="saldito_confirmar_cuenta">Konto: %1$s</string>
+    <string name="saldito_confirmar_tarjeta">Karte: %1$s</string>
+    <string name="saldito_confirmar_categoria">Kategorie: %1$s</string>
+    <string name="saldito_confirmar_meta">Ziel: %1$s</string>
+    <string name="saldito_confirmar_deuda">Schulden: %1$s</string>
+    <string name="saldito_confirmar_movimiento">Buchung: %1$s</string>
+    <string name="saldito_confirmar_transferencia">Von %1$s nach %2$s</string>
     <string name="saldito_dev_probar">Saldito-Vorschlag testen</string>
     <string name="saldito_dev_probar_sub">Eine Buchung und eine Löschung, offline</string>
     <string name="saldito_dev_aplicada">Vorschlag angewendet: %1$d Vorgänge</string>
@@ -1504,17 +1511,23 @@
     <string name="saldito_error">Saldito konnte nicht antworten: %1$s</string>
     <string name="saldito_estado_local">Lokaler Modus: alles andere funktioniert ohne Saldito.</string>
     <string name="saldito_motivo_importe">Der Betrag stammt nicht aus deiner Anfrage, deshalb wird er nicht angewendet.</string>
+    <string name="saldito_cuenta_numero">Konto %1$d</string>
+    <string name="saldito_tarjeta_numero">Karte %1$d</string>
     <string name="saldito_asistente_sub">Dein Geld-Assistent</string>
-    <string name="saldito_propuesta_lista">Saldito schlägt %1$d Änderungen vor</string>
+    <plurals name="saldito_propuesta_lista">
+        <item quantity="one">Saldito schlägt 1 Änderung vor</item>
+        <item quantity="other">Saldito schlägt %d Änderungen vor</item>
+    </plurals>
     <string name="saldito_config_titulo">Assistent einrichten</string>
     <string name="saldito_config_sub">Optional: Server des Assistenten</string>
     <string name="saldito_config_url">Serveradresse</string>
     <string name="saldito_config_url_hint">https://…</string>
-    <string name="saldito_config_privacidad">Optional. Das Konto ist anonym, und der Server erhält nur den Text der Anfrage: keine Daten, kein Profil, keine Beschreibungen. Der Anbieterschlüssel bleibt bei Nutzung des Ersatzmodus nur auf diesem Telefon.</string>
+    <string name="saldito_config_privacidad">Optional. Das Konto ist anonym. Wenn du Saldito nutzt, erhält der Server, was du schreibst, eine zusammengefasste Übersicht deiner Finanzen (Zustand, Monate Laufzeit, Wochenbilanz und Wocheneinkommen, Serie von Tagen), die Namen deiner Kategorien und Ziele und die Art deiner Konten — nie die Namen deiner Konten oder Karten, weder Buchungen noch Notizen. Gespeichert wird davon nichts: nur Nutzungszähler, für 30 Tage.</string>
     <string name="saldito_config_guardar">Speichern</string>
     <string name="saldito_config_borrar">Trennen</string>
-    <string name="saldito_config_borrar_aviso">Adresse und Schlüssel werden von diesem Telefon gelöscht. Finanzen und Profil bleiben, wo sie sind.</string>
-    <string name="saldito_config_borrada">Getrennt.</string>
+    <string name="saldito_config_borrar_aviso">Die Adresse wird von diesem Telefon gelöscht, ebenso dein anonymes Konto auf dem Server. Deine Finanzen und dein Profil bleiben, wo sie sind. Nutzungszähler verfallen nach 30 Tagen von selbst.</string>
+    <string name="saldito_config_borrada_servidor">Getrennt. Dein anonymes Konto wurde auch auf dem Server gelöscht.</string>
+    <string name="saldito_config_borrada_sin_servidor">Auf diesem Telefon getrennt. Der Server hat nicht geantwortet: Dein anonymes Konto wird nach 30 Tagen ohne Nutzung von selbst gelöscht.</string>
     <string name="saldito_config_guardada">Assistent auf diesem Telefon eingerichtet.</string>
     <string name="saldito_config_estado_si">Verbunden: Dieses Telefon hat einen gespeicherten Server.</string>
     <string name="saldito_config_estado_no">Nicht verbunden: Der Assistent bietet den lokalen Modus.</string>
@@ -1539,7 +1552,7 @@
     <string name="saldito_plan_beneficio_retencion">Wir speichern nur Nutzungszähler für 30 Tage, um Missbrauch zu vermeiden</string>
     <string name="saldito_plan_comprar">Abonnieren</string>
     <string name="saldito_plan_restaurar">Kauf wiederherstellen</string>
-    <string name="saldito_plan_no_disponible">Käufe werden aktiviert, sobald die App bei Play veröffentlicht ist. Bis dahin gilt der Gratisplan.</string>
+    <string name="saldito_plan_no_disponible">Google Play konnte den Kauf gerade nicht verarbeiten (keine Verbindung, kein Google Play Konto oder die App ist noch nicht veröffentlicht). Du kannst beim kostenlosen Plan bleiben.</string>
     <string name="saldito_plan_gracias">Fertig: Pro-Plan auf diesem Telefon aktiv.</string>
     <string name="saldito_plan_error">Der Kauf konnte nicht abgeschlossen werden.</string>
     <string name="saldito_plan_cancelada">Kauf abgebrochen.</string>
@@ -1549,5 +1562,9 @@
     <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
     <string name="saldito_plan_precio_anual">%1$s pro Jahr</string>
     <string name="saldito_plan_comprar_anual">Ein Jahr abonnieren</string>
-    <string name="saldito_plan_pendiente">Die Zahlung ist bei Play ausstehend. Der Plan wird aktiv, sobald sie bestätigt ist.</string>
+    <string name="saldito_plan_pendiente">Die Zahlung ist bei Google Play noch ausstehend. Sobald sie bestätigt ist, prüft der Server den Kauf und schaltet den Plan frei, wenn du Saldito das nächste Mal öffnest.</string>
+    <string name="saldito_plan_verificando">Dein Plan wird mit Google Play abgeglichen…</string>
+    <string name="saldito_plan_pendiente_servidor">Dein Kauf ist bei Google Play registriert. Der Plan wird aktiv, sobald der Server ihn bestätigt; komm in ein paar Minuten wieder.</string>
+    <string name="saldito_plan_rechazada">Der Server hat diesen Kauf nicht akzeptiert: %1$s</string>
+    <string name="saldito_plan_sin_compra">Auf diesem Google-Konto gibt es keinen aktiven Kauf von Saldito Pro.</string>
 </resources>

@@ -1400,7 +1400,7 @@
 
     <!-- 数据同意（第 1581 号法律）与哥伦比亚语调，引导第 0 步。 -->
     <string name="onboarding_consent_titulo">数据由你做主</string>
-    <string name="onboarding_consent_texto">Bambua 只把交易、账户、卡片和余额保存在这部手机上。助手 Saldito 是唯一使用互联网的部分：它与引擎通信，只发送汇总数字，绝不发送你的描述、备注或账户。没有注册、没有分析、没有广告。你可以随时备份到自己的文件夹或云端。</string>
+    <string name="onboarding_consent_texto">Bambua 只把交易、账户、卡片和余额保存在这部手机上。助手 Saldito 是唯一使用互联网的部分，且仅在您启用时使用：它把您输入的内容和财务摘要（包含分类和目标的名称，绝不包含账户名称）发送到 Bambua 的服务器，服务器不会保存这些内容。没有注册、没有分析、没有广告。您可以随时备份到自己的文件夹或云端。</string>
     <string name="onboarding_consent_disclaimer">Bambua 负责整理、分析并建议习惯。不发放信贷，也不替代会计或理财顾问。</string>
     <string name="onboarding_consent_acepto">我同意 Bambua 在这部手机上保存这些数据</string>
     <string name="onboarding_consent_tono">哥伦比亚语调</string>
@@ -1462,6 +1462,13 @@
     <string name="saldito_confirmar_escribe">输入“%1$s”以确认</string>
     <string name="saldito_confirmar_rechazadas">被校验器丢弃</string>
     <string name="saldito_confirmar_motivo">原因：%1$s</string>
+    <string name="saldito_confirmar_cuenta">账户：%1$s</string>
+    <string name="saldito_confirmar_tarjeta">卡片：%1$s</string>
+    <string name="saldito_confirmar_categoria">分类：%1$s</string>
+    <string name="saldito_confirmar_meta">目标：%1$s</string>
+    <string name="saldito_confirmar_deuda">债务：%1$s</string>
+    <string name="saldito_confirmar_movimiento">交易：%1$s</string>
+    <string name="saldito_confirmar_transferencia">从 %1$s 到 %2$s</string>
     <string name="saldito_dev_probar">试用 Saldito 建议</string>
     <string name="saldito_dev_probar_sub">一条新增和一条删除（离线）</string>
     <string name="saldito_dev_aplicada">已应用建议：%1$d 项操作</string>
@@ -1478,17 +1485,22 @@
     <string name="saldito_error">Saldito 无法回答：%1$s</string>
     <string name="saldito_estado_local">本地模式：其他功能无需 Saldito 也能使用。</string>
     <string name="saldito_motivo_importe">该金额不来自你的要求，因此不会应用。</string>
+    <string name="saldito_cuenta_numero">账户 %1$d</string>
+    <string name="saldito_tarjeta_numero">卡片 %1$d</string>
     <string name="saldito_asistente_sub">你的理财助手</string>
-    <string name="saldito_propuesta_lista">Saldito 建议 %1$d 项更改</string>
+    <plurals name="saldito_propuesta_lista">
+        <item quantity="other">Saldito 建议 %d 项更改</item>
+    </plurals>
     <string name="saldito_config_titulo">配置助手</string>
     <string name="saldito_config_sub">可选：助手的服务器</string>
     <string name="saldito_config_url">服务器地址</string>
     <string name="saldito_config_url_hint">https://…</string>
-    <string name="saldito_config_privacidad">可选。账户是匿名的，服务器只接收请求文本：不会保存您的数据、个人资料或描述。使用备用模式时，提供商密钥只留在本机。</string>
+    <string name="saldito_config_privacidad">可选。账户是匿名的。使用 Saldito 时，服务器会收到您输入的内容、财务摘要（状态、可维持月数、每周余额与收入、连续天数）、分类和目标的名称以及账户类型——绝不包含账户或卡片名称，也不包含交易或备注。服务器不保存这些内容：只保留使用次数计数器，为期 30 天。</string>
     <string name="saldito_config_guardar">保存</string>
     <string name="saldito_config_borrar">断开连接</string>
-    <string name="saldito_config_borrar_aviso">地址和密钥会从本机删除。您的财务和个人资料保持不变。</string>
-    <string name="saldito_config_borrada">已断开连接。</string>
+    <string name="saldito_config_borrar_aviso">地址会从本机删除，服务器上的匿名账号也会一并删除。您的财务和个人资料保持不变。使用次数计数器会在 30 天后自动失效。</string>
+    <string name="saldito_config_borrada_servidor">已断开连接。服务器上的匿名账号也已删除。</string>
+    <string name="saldito_config_borrada_sin_servidor">已在本机断开连接。服务器未响应：您的匿名账号将在 30 天未使用后自动删除。</string>
     <string name="saldito_config_guardada">已在本机配置助手。</string>
     <string name="saldito_config_estado_si">已连接：本机已有保存的服务器。</string>
     <string name="saldito_config_estado_no">未连接：助手提供本地模式。</string>
@@ -1513,7 +1525,7 @@
     <string name="saldito_plan_beneficio_retencion">为防止滥用，我们只保留 30 天的使用计数</string>
     <string name="saldito_plan_comprar">订阅</string>
     <string name="saldito_plan_restaurar">恢复购买</string>
-    <string name="saldito_plan_no_disponible">应用在 Play 上发布后即可购买。在此之前请使用免费方案。</string>
+    <string name="saldito_plan_no_disponible">Google Play 目前无法处理购买（无网络连接、无 Google Play 账号或应用尚未发布）。您可以继续使用免费方案。</string>
     <string name="saldito_plan_gracias">完成：此手机上的 Pro 方案已生效。</string>
     <string name="saldito_plan_error">无法完成购买。</string>
     <string name="saldito_plan_cancelada">购买已取消。</string>
@@ -1523,5 +1535,9 @@
     <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
     <string name="saldito_plan_precio_anual">每年 %1$s</string>
     <string name="saldito_plan_comprar_anual">订阅一年</string>
-    <string name="saldito_plan_pendiente">Play 中的付款待处理。确认后将激活方案。</string>
+    <string name="saldito_plan_pendiente">付款在 Google Play 上待处理。确认后，服务器会验证购买，并在您下次打开 Saldito 时启用方案。</string>
+    <string name="saldito_plan_verificando">正在通过 Google Play 核对您的方案…</string>
+    <string name="saldito_plan_pendiente_servidor">您的购买已记录在 Google Play。服务器验证后方案即会生效，请几分钟后回来。</string>
+    <string name="saldito_plan_rechazada">服务器未接受此次购买：%1$s</string>
+    <string name="saldito_plan_sin_compra">此 Google 账号没有有效的 Saldito Pro 购买。</string>
 </resources>

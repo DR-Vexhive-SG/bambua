@@ -23,6 +23,8 @@ import com.bambua.app.domain.PreconditionKind
 import com.bambua.app.domain.Proposal
 import com.bambua.app.domain.SalditoCatalog
 import com.bambua.app.domain.SalditoChannel
+import com.bambua.app.domain.SalditoEntitlement
+import com.bambua.app.domain.SalditoPurchase
 import com.bambua.app.domain.SalditoChatReply
 import com.bambua.app.domain.SalditoChatRequest
 import com.bambua.app.domain.SalditoContext
@@ -80,7 +82,8 @@ class SalditoBackendGateway(
         val reply = post("/v1/propose", body, token)
         // El backend envuelve la propuesta: {"proposal": {...}, "cupos": {...}}.
         val raw = reply.optJSONObject("proposal")?.toString() ?: reply.toString()
-        return SalditoProtocol.parseProposal(raw).copy(
+        // Las referencias del catálogo son posiciones: se traducen a ids reales aquí, en el teléfono.
+        return SalditoProtocol.parseProposal(raw, request.catalog).copy(
             intentText = request.intent,
             factsCents = request.facts?.let { listOf(it.weeklyBalanceCents, it.weeklyIncomeCents) }.orEmpty(),
         )
@@ -104,6 +107,23 @@ class SalditoBackendGateway(
             text = reply.optString("text").trim(),
             requestId = reply.optString("requestId").ifBlank { null },
         )
+    }
+
+    /**
+     * `POST /v1/purchase/verify`: el servidor valida el recibo con Google Play y guarda el plan hasta
+     * el vencimiento que informa Play. El teléfono solo lleva el recibo; nunca decide el plan.
+     */
+    override suspend fun verifyPurchase(purchase: SalditoPurchase): SalditoEntitlement {
+        val token = session()
+        val body = JSONObject().put("purchaseToken", purchase.purchaseToken).put("productId", purchase.productId)
+        val reply = post("/v1/purchase/verify", body, token)
+        return SalditoEntitlement(paid = reply.optString("plan") == "PAID", until = reply.optLong("until"))
+    }
+
+    /** `POST /v1/account/delete`: derecho de supresión de la cuenta anónima del servidor. */
+    override suspend fun deleteAccount(): Boolean {
+        val token = session()
+        return post("/v1/account/delete", JSONObject(), token).optBoolean("deleted")
     }
 
     /** `GET /v1/health` (sin token): 2xx = el servidor responde; 401/403 = la dirección es de otro. */
@@ -227,8 +247,14 @@ internal object SalditoProtocol {
     private fun entries(pairs: List<Pair<String, String>>): JSONArray =
         JSONArray().apply { pairs.forEach { put(JSONObject().put("ref", it.first).put("label", it.second)) } }
 
-    /** Acepta el objeto directo o envuelto en `{"proposal": {...}}`, con o sin cercas de código. */
-    fun parseProposal(rawIn: String): Proposal {
+    /**
+     * Acepta el objeto directo o envuelto en `{"proposal": {...}}`, con o sin cercas de código.
+     *
+     * Con [catalog], las referencias (`acc_1`, `cat_2`…) son posiciones de ese catálogo y se traducen
+     * a los ids reales del teléfono; solo `tx_7` y `debt_9` (que no viajan en él), y todo el caso sin
+     * catálogo, conservan el significado anterior: el número es el id.
+     */
+    fun parseProposal(rawIn: String, catalog: SalditoCatalog? = null): Proposal {
         val raw = rawIn.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
         val root = runCatching { JSONObject(raw) }.getOrElse { throw SalditoException(null, "JSON inválido: ${raw.take(120)}") }
         val obj = root.optJSONObject("proposal") ?: root
@@ -236,7 +262,7 @@ internal object SalditoProtocol {
         val ops = ArrayList<SalditoOp>(opsJson.length())
         for (i in 0 until opsJson.length()) {
             val o = opsJson.optJSONObject(i) ?: continue
-            runCatching { parseOp(o) }.getOrNull()?.let { ops += it }
+            runCatching { parseOp(o, resolver(catalog)) }.getOrNull()?.let { ops += it }
         }
         return Proposal(
             proposalId = obj.optString("proposalId").ifBlank { "prop-${System.currentTimeMillis()}" },
@@ -246,13 +272,33 @@ internal object SalditoProtocol {
         )
     }
 
-    private fun parseOp(o: JSONObject): SalditoOp {
+    /** Referencias que no viajan en el catálogo y siguen siendo el id interno del teléfono. */
+    private val ID_PREFIXES = setOf("tx", "debt")
+
+    /**
+     * Con [catalog], las referencias (`acc_1`, `cat_2`…) son posiciones de ese catálogo y se traducen a
+     * los ids reales del teléfono. Solo `tx_` y `debt_`, que no viajan en el catálogo, siguen siendo el
+     * id interno. Cualquier otra cosa que no esté en el catálogo (`acc_9` habiendo dos cuentas,
+     * `account_3`, `3`) se resuelve a `null` y la op se descarta o queda sin ese campo: nunca se cae al
+     * número, porque un id interno puede existir por casualidad y la op apuntaría a otra cuenta.
+     *
+     * Sin catálogo (tests y propuesta de ejemplo), el número de la referencia es el id.
+     */
+    private fun resolver(catalog: SalditoCatalog?): (String) -> Long? = { ref ->
+        when {
+            catalog == null -> number(ref)
+            ref.substringBefore('_') in ID_PREFIXES -> number(ref)
+            else -> catalog.idOf(ref)
+        }
+    }
+
+    private fun parseOp(o: JSONObject, idOf: (String) -> Long?): SalditoOp {
         val id = o.getString("id")
         val kind = o.getString("op")
         val description = o.optString("description").ifBlank { kind }
         val rationale = o.optString("rationale").ifBlank { null }
         val confirm = o.optString("confirmText").ifBlank { null }
-        val pre = o.optJSONObject("precondition")?.let { parsePrecondition(it) }
+        val pre = o.optJSONObject("precondition")?.let { parsePrecondition(it, idOf) }
         val p = o.optJSONObject("payload") ?: JSONObject()
 
         return when (kind) {
@@ -262,93 +308,93 @@ internal object SalditoProtocol {
                 amountCents = p.getLong("amountCents"),
                 date = isoDate(p.getString("date")) ?: throw SalditoException(null, "fecha inválida"),
                 txDescription = p.optString("description").ifBlank { null },
-                categoryId = refId(p.optString("categoryRef")),
-                accountId = refId(p.optString("accountRef")),
-                cardId = refId(p.optString("cardRef")),
+                categoryId = idOf(p.optString("categoryRef")),
+                accountId = idOf(p.optString("accountRef")),
+                cardId = idOf(p.optString("cardRef")),
                 installments = p.optInt("installments", 1).coerceAtLeast(1),
-                debtId = refId(p.optString("debtRef")),
+                debtId = idOf(p.optString("debtRef")),
                 note = p.optString("note").ifBlank { null },
             )
             "transfer" -> OpTransfer(
                 id = id, description = description, rationale = rationale, precondition = pre,
                 amountCents = p.getLong("amountCents"),
                 date = isoDate(p.getString("date")) ?: throw SalditoException(null, "fecha inválida"),
-                fromAccountId = refId(p.optString("fromAccountRef")) ?: throw SalditoException(null, "fromAccountRef"),
-                toAccountId = refId(p.optString("toAccountRef")) ?: throw SalditoException(null, "toAccountRef"),
+                fromAccountId = idOf(p.optString("fromAccountRef")) ?: throw SalditoException(null, "fromAccountRef"),
+                toAccountId = idOf(p.optString("toAccountRef")) ?: throw SalditoException(null, "toAccountRef"),
                 note = p.optString("note").ifBlank { null },
             )
             "goal_contribution" -> OpGoalContribution(
                 id = id, description = description, rationale = rationale, precondition = pre,
-                goalId = refId(p.optString("goalRef")) ?: throw SalditoException(null, "goalRef"),
-                accountId = refId(p.optString("accountRef")),
+                goalId = idOf(p.optString("goalRef")) ?: throw SalditoException(null, "goalRef"),
+                accountId = idOf(p.optString("accountRef")),
                 amountCents = p.getLong("amountCents"),
                 direction = if (p.getString("direction").equals("out", true)) GoalDirection.OUT else GoalDirection.IN,
                 date = isoDate(p.getString("date")) ?: throw SalditoException(null, "fecha inválida"),
             )
             "set_budget" -> OpSetBudget(
                 id = id, description = description, rationale = rationale, precondition = pre,
-                categoryId = refId(p.optString("categoryRef")) ?: throw SalditoException(null, "categoryRef"),
+                categoryId = idOf(p.optString("categoryRef")) ?: throw SalditoException(null, "categoryRef"),
                 limitCents = p.getLong("limitCents"),
             )
             "adjust_goal" -> OpAdjustGoal(
                 id = id, description = description, rationale = rationale, precondition = pre,
-                goalId = refId(p.optString("goalRef")) ?: throw SalditoException(null, "goalRef"),
+                goalId = idOf(p.optString("goalRef")) ?: throw SalditoException(null, "goalRef"),
                 targetCents = if (p.has("targetCents")) p.getLong("targetCents") else null,
                 deadline = isoDate(p.optString("deadline")),
             )
             "edit_transaction" -> OpEditTransaction(
                 id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
-                txId = refId(p.optString("txRef")) ?: throw SalditoException(null, "txRef"),
+                txId = idOf(p.optString("txRef")) ?: throw SalditoException(null, "txRef"),
                 amountCents = if (p.has("amountCents")) p.getLong("amountCents") else null,
                 date = isoDate(p.optString("date")),
                 txDescription = p.optString("description").ifBlank { null },
-                categoryId = refId(p.optString("categoryRef")),
-                accountId = refId(p.optString("accountRef")),
-                cardId = refId(p.optString("cardRef")),
+                categoryId = idOf(p.optString("categoryRef")),
+                accountId = idOf(p.optString("accountRef")),
+                cardId = idOf(p.optString("cardRef")),
                 note = p.optString("note").ifBlank { null },
             )
             "delete_transaction" -> OpDeleteTransaction(
                 id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
-                txId = refId(p.optString("txRef")) ?: throw SalditoException(null, "txRef"),
+                txId = idOf(p.optString("txRef")) ?: throw SalditoException(null, "txRef"),
             )
             "edit_debt" -> OpEditDebt(
                 id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
-                debtId = refId(p.optString("debtRef")) ?: throw SalditoException(null, "debtRef"),
+                debtId = idOf(p.optString("debtRef")) ?: throw SalditoException(null, "debtRef"),
                 name = p.optString("name").ifBlank { null },
                 creditor = p.optString("creditor").ifBlank { null },
                 installmentCents = if (p.has("installmentCents")) p.getLong("installmentCents") else null,
                 dueDay = if (p.has("dueDay")) p.getInt("dueDay") else null,
                 deadline = isoDate(p.optString("deadline")),
-                accountId = refId(p.optString("accountRef")),
+                accountId = idOf(p.optString("accountRef")),
             )
             "delete_debt" -> OpDeleteDebt(
                 id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
-                debtId = refId(p.optString("debtRef")) ?: throw SalditoException(null, "debtRef"),
+                debtId = idOf(p.optString("debtRef")) ?: throw SalditoException(null, "debtRef"),
             )
             "edit_card" -> OpEditCard(
                 id = id, description = description, confirmText = confirm, rationale = rationale, precondition = pre,
-                cardId = refId(p.optString("cardRef")) ?: throw SalditoException(null, "cardRef"),
+                cardId = idOf(p.optString("cardRef")) ?: throw SalditoException(null, "cardRef"),
                 name = p.optString("name").ifBlank { null },
                 limitCents = if (p.has("limitCents")) p.getLong("limitCents") else null,
                 closingDay = if (p.has("closingDay")) p.getInt("closingDay") else null,
                 dueDay = if (p.has("dueDay")) p.getInt("dueDay") else null,
-                payAccountId = refId(p.optString("payAccountRef")),
+                payAccountId = idOf(p.optString("payAccountRef")),
             )
             else -> throw SalditoException(null, "op desconocida: $kind")
         }
     }
 
-    private fun parsePrecondition(o: JSONObject): Precondition? = runCatching {
+    private fun parsePrecondition(o: JSONObject, idOf: (String) -> Long?): Precondition? = runCatching {
         Precondition(
             kind = PreconditionKind.valueOf(o.getString("kind").uppercase()),
             entity = o.optString("entity").takeIf { it.isNotBlank() }?.let { PreconditionEntity.valueOf(it.uppercase()) },
-            ref = refId(o.optString("ref")),
+            ref = idOf(o.optString("ref")),
             cents = if (o.has("cents")) o.getLong("cents") else null,
             days = if (o.has("days")) o.getInt("days") else null,
         )
     }.getOrNull()
 
-    private fun refId(ref: String?): Long? = ref?.substringAfterLast('_')?.toLongOrNull()
+    private fun number(ref: String): Long? = ref.substringAfterLast('_')?.toLongOrNull()
 
     private fun isoDate(value: String?): LocalDate? =
         value?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }

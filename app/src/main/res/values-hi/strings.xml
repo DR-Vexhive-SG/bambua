@@ -1426,7 +1426,7 @@
 
     <!-- डेटा सहमति (क़ानून 1581) और कोलंबियाई टोन, ऑनबोर्डिंग चरण 0. -->
     <string name="onboarding_consent_titulo">आपका डेटा, आपके नियम</string>
-    <string name="onboarding_consent_texto">Bambua आपके लेन-देन, खाते, कार्ड और बैलेंस सिर्फ़ इस फ़ोन में रखता है। सहायक सैल्डिटो ही इंटरनेट इस्तेमाल करता है: अपने इंजन से बात करता है और सिर्फ़ जोड़ी हुई संख्याएँ भेजता है — आपके विवरण, नोट या खाते कभी नहीं। कोई पंजीकरण, विश्लेषण या विज्ञापन नहीं। बैकअप जब चाहें, अपने फ़ोल्डर या क्लाउड में।</string>
+    <string name="onboarding_consent_texto">Bambua आपके लेन-देन, खाते, कार्ड और बैलेंस सिर्फ़ इस फ़ोन में रखता है। सहायक सैल्डिटो ही इंटरनेट इस्तेमाल करता है, और वह भी तभी जब आप इसे चालू करें: यह आपका लिखा हुआ पाठ और आपके वित्त का सारांश (आपकी श्रेणियों और लक्ष्यों के नाम के साथ, कभी आपके खातों के नाम के साथ नहीं) Bambua के सर्वर को भेजता है, जो इनमें से कुछ भी नहीं रखता। कोई पंजीकरण, विश्लेषण या विज्ञापन नहीं। बैकअप जब चाहें, अपने फ़ोल्डर या क्लाउड में।</string>
     <string name="onboarding_consent_disclaimer">Bambua रिकॉर्ड व्यवस्थित करता है, विश्लेषण करता है और आदतें सुझाता है। यह क्रेडिट नहीं देता और किसी लेखकर या वित्तीय सलाहकार का विकल्प नहीं है।</string>
     <string name="onboarding_consent_acepto">मैं स्वीकार करता/करती हूँ कि Bambua यह डेटा इसी फ़ोन पर रखे</string>
     <string name="onboarding_consent_tono">कोलंबियाई टोन</string>
@@ -1488,6 +1488,13 @@
     <string name="saldito_confirmar_escribe">पुष्टि के लिए «%1$s» लिखें</string>
     <string name="saldito_confirmar_rechazadas">वैलिडेटर ने हटाया</string>
     <string name="saldito_confirmar_motivo">कारण: %1$s</string>
+    <string name="saldito_confirmar_cuenta">खाता: %1$s</string>
+    <string name="saldito_confirmar_tarjeta">कार्ड: %1$s</string>
+    <string name="saldito_confirmar_categoria">श्रेणी: %1$s</string>
+    <string name="saldito_confirmar_meta">लक्ष्य: %1$s</string>
+    <string name="saldito_confirmar_deuda">कर्ज़ा: %1$s</string>
+    <string name="saldito_confirmar_movimiento">लेन-देन: %1$s</string>
+    <string name="saldito_confirmar_transferencia">%1$s से %2$s तक</string>
     <string name="saldito_dev_probar">सैल्डिटो प्रस्ताव आज़माएँ</string>
     <string name="saldito_dev_probar_sub">एक जोड़ और एक मिटाना, बिना नेटवर्क</string>
     <string name="saldito_dev_aplicada">प्रस्ताव लागू: %1$d क्रियाएँ</string>
@@ -1504,17 +1511,23 @@
     <string name="saldito_error">सैल्डिटो जवाब नहीं दे सका: %1$s</string>
     <string name="saldito_estado_local">लोकल मोड: बाकी सब सैल्डिटो के बिना चलता है।</string>
     <string name="saldito_motivo_importe">रकम आपकी माँग से नहीं आई, इसलिए लागू नहीं होगी।</string>
+    <string name="saldito_cuenta_numero">खाता %1$d</string>
+    <string name="saldito_tarjeta_numero">कार्ड %1$d</string>
     <string name="saldito_asistente_sub">आपका पैसा सहायक</string>
-    <string name="saldito_propuesta_lista">सैल्डिटो %1$d बदलाव सुझाता है</string>
+    <plurals name="saldito_propuesta_lista">
+        <item quantity="one">सैल्डिटो 1 बदलाव सुझाता है</item>
+        <item quantity="other">सैल्डिटो %d बदलाव सुझाता है</item>
+    </plurals>
     <string name="saldito_config_titulo">सहायक सेट करें</string>
     <string name="saldito_config_sub">वैकल्पिक: सहायक का सर्वर</string>
     <string name="saldito_config_url">सर्वर का पता</string>
     <string name="saldito_config_url_hint">https://…</string>
-    <string name="saldito_config_privacidad">वैकल्पिक है। खाता अनाम है और सर्वर तक केवल अनुरोध का पाठ जाता है: आपका डेटा, प्रोफ़ाइल या विवरण नहीं। वैकल्पिक मोड की प्रदाता कुंजी केवल इस फ़ोन पर रहती है।</string>
+    <string name="saldito_config_privacidad">वैकल्पिक है। खाता अनाम है। Saldito का उपयोग करने पर सर्वर को आपका लिखा हुआ पाठ, आपके वित्त का सारांश (स्थिति, खर्च चलने के महीने, साप्ताहिक शेष और आय, लगातार दिन), आपकी श्रेणियों और लक्ष्यों के नाम तथा आपके खातों का प्रकार मिलता है — कभी भी आपके खातों या कार्ड के नाम नहीं, न आपके लेन-देन और न नोट। सर्वर इनमें से कुछ भी नहीं रखता: केवल उपयोग के काउंटर, 30 दिनों के लिए।</string>
     <string name="saldito_config_guardar">सहेजें</string>
     <string name="saldito_config_borrar">डिस्कनेक्ट करें</string>
-    <string name="saldito_config_borrar_aviso">पता और कुंजी इस फ़ोन से मिट जाते हैं। आपका वित्त और प्रोफ़ाइल वहीं रहते हैं।</string>
-    <string name="saldito_config_borrada">डिस्कनेक्ट हो गया।</string>
+    <string name="saldito_config_borrar_aviso">पता इस फ़ोन से मिट जाता है और सर्वर पर आपका अनाम खाता भी। आपका वित्त और प्रोफ़ाइल वहीं रहते हैं। उपयोग के काउंटर 30 दिनों बाद अपने आप समाप्त हो जाते हैं।</string>
+    <string name="saldito_config_borrada_servidor">डिस्कनेक्ट हो गया। सर्वर से आपका अनाम खाता भी मिटा दिया गया है।</string>
+    <string name="saldito_config_borrada_sin_servidor">इस फ़ोन पर डिस्कनेक्ट हो गया। सर्वर ने जवाब नहीं दिया: 30 दिनों तक बिना इस्तेमाल के आपका अनाम खाता अपने आप मिट जाएगा।</string>
     <string name="saldito_config_guardada">इस फ़ोन पर सहायक सेट हो गया।</string>
     <string name="saldito_config_estado_si">कनेक्टेड: इस फ़ोन में सहेजा गया सर्वर है।</string>
     <string name="saldito_config_estado_no">कनेक्ट नहीं: सहायक स्थानीय मोड देता है।</string>
@@ -1539,7 +1552,7 @@
     <string name="saldito_plan_beneficio_retencion">दुरुपयोग रोकने के लिए हम सिर्फ़ 30 दिन तक उपयोग काउंटर रखते हैं</string>
     <string name="saldito_plan_comprar">सदस्यता लें</string>
     <string name="saldito_plan_restaurar">खरीद बहाल करें</string>
-    <string name="saldito_plan_no_disponible">Play पर प्रकाशित होने के बाद खरीद चालू होगी। तब तक मुफ़्त प्लान इस्तेमाल करें।</string>
+    <string name="saldito_plan_no_disponible">Google Play अभी खरीद नहीं कर सका (कोई कनेक्शन नहीं, कोई Google Play खाता नहीं, या ऐप अभी प्रकाशित नहीं हुआ)। आप मुफ़्त प्लान के साथ जारी रख सकते हैं।</string>
     <string name="saldito_plan_gracias">हो गया: इस फ़ोन पर Pro प्लान सक्रिय है।</string>
     <string name="saldito_plan_error">खरीद पूरी नहीं हो सकी।</string>
     <string name="saldito_plan_cancelada">खरीद रद्द हुई।</string>
@@ -1549,5 +1562,9 @@
     <!-- Saldito: suscripción anual y pago pendiente (Play Billing, D8/D9) -->
     <string name="saldito_plan_precio_anual">%1$s प्रति वर्ष</string>
     <string name="saldito_plan_comprar_anual">एक वर्ष के लिए सदस्यता लें</string>
-    <string name="saldito_plan_pendiente">Play में भुगतान लंबित है। पुष्टि होने पर प्लान सक्रिय होगा।</string>
+    <string name="saldito_plan_pendiente">भुगतान Google Play पर लंबित है। इसकी पुष्टि होते ही सर्वर खरीद की जाँच करता है और अगली बार Saldito खोलने पर प्लान सक्रिय हो जाता है।</string>
+    <string name="saldito_plan_verificando">Google Play के साथ आपका प्लान जाँचा जा रहा है…</string>
+    <string name="saldito_plan_pendiente_servidor">आपकी खरीद Google Play पर दर्ज हो गई है। सर्वर जैसे ही इसकी पुष्टि करेगा, प्लान सक्रिय हो जाएगा; कुछ मिनटों में फिर से आएँ।</string>
+    <string name="saldito_plan_rechazada">सर्वर ने यह खरीद स्वीकार नहीं की: %1$s</string>
+    <string name="saldito_plan_sin_compra">इस Google खाते पर Saldito Pro की कोई सक्रिय खरीद नहीं है।</string>
 </resources>
