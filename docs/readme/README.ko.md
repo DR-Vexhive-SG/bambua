@@ -2,8 +2,8 @@
 
 <p align="center"><b>내 돈, 명확하고 정돈되게.</b><br>
 Android용 개인 가계 앱입니다. 사용하기 간단하고 기능이 갖춰져 있으며 오픈 소스입니다. 오프라인으로 동작합니다.
-Bambua는 Hanry Franco(H3yK0)의 <a href="https://github.com/H3yK0/cryo">Cryo</a>를 포크해
-이름을 바꾸고 Bambua 브랜드에 맞게 조정한 앱입니다.</p>
+Bambua는 Hanry Franco(H3yK0)의 오픈소스 가계부 앱을 포크해 시작했고,
+이후 Bambua 브랜드로 이름을 바꾸고 다시 다듬어 확장했습니다.</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -18,7 +18,13 @@ Bambua는 Hanry Franco(H3yK0)의 <a href="https://github.com/H3yK0/cryo">Cryo</a
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-> 출처: Hanry Franco(H3yK0)의 Cryo를 기반으로 하며 AGPL-3.0으로 라이선스됩니다. [NOTICE](../../NOTICE)를 참고하세요.
+<p align="center">
+  <img src="../../fastlane/metadata/android/ko-KR/images/phoneScreenshots/1.png" width="19%" alt="홈">
+  <img src="../../fastlane/metadata/android/ko-KR/images/phoneScreenshots/2.png" width="19%" alt="빠른 기록">
+  <img src="../../fastlane/metadata/android/ko-KR/images/phoneScreenshots/6.png" width="19%" alt="Saldito">
+</p>
+
+> 출처: Hanry Franco(H3yK0)의 프로젝트를 기반으로 하며 AGPL-3.0으로 라이선스됩니다. [NOTICE](../../NOTICE)를 참고하세요.
 > 이 번역은 AI의 도움을 받아 작성했습니다. 한국어 표현이 어색한 부분이 있으면 [issue를 열어 주세요](https://github.com/DR-Vexhive-SG/bambua/issues).
 
 ## 할 수 있는 일
@@ -30,7 +36,7 @@ Bambua는 Hanry Franco(H3yK0)의 <a href="https://github.com/H3yK0/cryo">Cryo</a
 - **은행 거래내역 가져오기.** OFX, CSV, 스프레드시트(XLSX), PDF를 지원하며, 무엇이든 들어가기 전에 목록을 검토합니다.
 - **첫 실행 시 동의** (콜롬비아의 개인정보보호법인 법률 1581, habeas data): 온보딩에서 휴대폰에 남는 것과 Saldito를 켰을 때 전송되는 것을 설명하고 명시적으로 동의를 요청하며, "콜롬비아식 어투" 전환 스위치가 있습니다(기본값은 친근하고 중립적인 어투).
 - **Saldito, 내 돈 도우미(선택).** 자기 말로 물어보면 변경 사항을 제안합니다. 화면에서 확인하기 전까지는 아무것도 기록되지 않으며, 화면에서 각 변경이 어느 계좌, 카테고리, 거래에 영향을 주는지 볼 수 있습니다. 켜기 전까지는 꺼져 있습니다. 무료 요금제: 하루 2건 제안. Saldito Pro: 하루 10건, Google Play 구독으로 제공됩니다.
-- **신용카드, 부채, 계획, 예산, 목표, 투자**는 모두 Cryo 1.4에서 계승한 기능입니다.
+- **신용카드, 부채, 계획, 예산, 목표, 투자**는 모두 원래 기반에서 계승한 기능입니다.
 - **10개 언어와 원하는 통화.** 영어, 포르투갈어, 스페인어, 프랑스어, 독일어, 이탈리아어, 일본어, 한국어, 중국어, 힌디어.
 - **Material You**, 라이트/다크 테마, 부드러운 애니메이션.
 
@@ -74,7 +80,7 @@ Saldito의 AI 엔진은 이 저장소에 없습니다. 앱은 Bambua 서버하�
 
 ## 라이선스
 
-Copyright © 2026 Hanry Franco(원본 Cryo 코드). 수정 © 2026 Bambua 운영자.
+Copyright © 2026 Hanry Franco(원본 코드). 수정 © 2026 Bambua 운영자.
 
 이 프로그램은 자유 소프트웨어입니다. Free Software Foundation이 발표한 [GNU Affero General Public License](../../LICENSE)의 버전 3 또는 (선택에 따라) 그 이후 버전의 조건에 따라 재배포하고 수정할 수 있습니다. 유용하게 쓰이기를 바라며 배포되지만 **어떠한 보증도 없습니다**.
 

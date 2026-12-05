@@ -1,9 +1,9 @@
-# Cryo — guia visual
+# Bambua — guia visual
 
-Como o Cryo é e deve continuar parecendo: cores, letras, formas, componentes, telas e o jeito de escrever.
+Como o Bambua é e deve continuar parecendo: cores, letras, formas, componentes, telas e o jeito de escrever.
 
 > Este guia é um anexo do **[PRD](PRD.md)** (seções 9 e 10, códigos DS-, TXT- e ACS-). Ele detalha as regras de lá; em caso de
-> conflito, vale o PRD. A direção visual 2.0 (1.4: organização de app de banco, cores do Cryo) está no PRD, seção 9.1.
+> conflito, vale o PRD. A direção visual 2.0 (1.4: organização de app de banco, cores do Bambua) está no PRD, seção 9.1.
 As imagens ficam em [`docs/visual/`](visual/) e são as telas reais do app (geradas pelos testes, com dados de exemplo).
 
 <p>
@@ -32,10 +32,10 @@ As imagens ficam em [`docs/visual/`](visual/) e são as telas reais do app (gera
 
 1. **Cores do papel de parede** (Material You, padrão no Android 12+): `dynamicLightColorScheme` / `dynamicDarkColorScheme`.
 2. **Paleta "gelo"** (`ui/theme/Theme.kt`): usada com o Material You desligado ou em Android 8 a 11.
-3. **Cores de significado** (`CryoColors`): entrada, saída e atenção. **Não mudam** com o papel de parede, para o verde e o
+3. **Cores de significado** (`BambuaColors`): entrada, saída e atenção. **Não mudam** com o papel de parede, para o verde e o
    vermelho sempre quererem dizer a mesma coisa.
 
-Nunca usar cor fixa (`Color(0xFF…)`) direto numa tela: sempre `MaterialTheme.colorScheme.*` ou `CryoTheme.colors.*`.
+Nunca usar cor fixa (`Color(0xFF…)`) direto numa tela: sempre `MaterialTheme.colorScheme.*` ou `BambuaTheme.colors.*`.
 A exceção são as cores que a própria pessoa escolhe para categorias, contas e metas (paleta da seção 2.4).
 
 ### 2.2 Paleta "gelo"
@@ -55,7 +55,7 @@ A exceção são as cores que a própria pessoa escolhe para categorias, contas 
 | outline / outlineVariant | `#70787D` / `#BFC8CC` | `#8A9296` / `#40484C` |
 | surfaceContainerLowest → Highest | `#FFFFFF` `#F0F4F7` `#EAEEF1` `#E4E9EC` `#DFE3E6` | `#0A0F11` `#171C1F` `#1B2023` `#262B2E` `#303538` |
 
-### 2.3 Cores de significado (`CryoTheme.colors`)
+### 2.3 Cores de significado (`BambuaTheme.colors`)
 
 | Significado | Claro (cor · container · texto no container) | Escuro |
 |---|---|---|
@@ -111,7 +111,7 @@ Valores usam `MoneyText`: uma linha só, diminui sozinho até 10 sp para caber, 
 
 ## 4. Formas e espaços
 
-**Cantos** (`CryoShapes`): extraSmall 8 dp · small 12 · **medium 16** (banners, campos, caixas) · **large 24** (cartões) · extraLarge 32.
+**Cantos** (`BambuaShapes`): extraSmall 8 dp · small 12 · **medium 16** (banners, campos, caixas) · **large 24** (cartões) · extraLarge 32.
 
 **Espaços** (múltiplos de 4): 4 · 8 · 12 · 16 · 20 · 24 · 32.
 - Margem lateral: **16 dp** em listas, **20 dp** em formulários, folhas e telas de passo.
@@ -127,10 +127,10 @@ Valores usam `MoneyText`: uma linha só, diminui sozinho até 10 sp para caber, 
   Ícones: `Home`, `ReceiptLong`, `EventNote`, `Insights` (estilo Rounded).
 - **Início** (2.0): cabeçalho colorido (`HomeHeader`: saudação, data, olho, engrenagem, saldo e patrimônio), atalhos redondos,
   campo de registro rápido em pílula com microfone, avisos discretos e seções planas (mês, cartão, contas, dívidas, investimentos).
-- **Passeio "Como usar o Cryo"** (RF-TOUR): 5 páginas com uma ilustração animada em cima (cartão `surfaceContainerLow`, cantos
+- **Passeio "Como usar o Bambua"** (RF-TOUR): 5 páginas com uma ilustração animada em cima (cartão `surfaceContainerLow`, cantos
   28 dp, montada com os próprios componentes), título `headlineSmall`, texto `bodyLarge` em `onSurfaceVariant`, pontos de página e
   botão de 56 dp embaixo; "Pular" no topo no primeiro uso. Aparece depois das boas-vindas e em Ajustes › Sobre.
-- **Telas internas**: `CryoTopBar` com seta de voltar e título; conteúdo rolando; **ação principal fixa embaixo** (`Surface` com
+- **Telas internas**: `BambuaTopBar` com seta de voltar e título; conteúdo rolando; **ação principal fixa embaixo** (`Surface` com
   `tonalElevation = 3.dp` + botão de 56 dp, com `navigationBarsPadding()` e `imePadding()`).
 - **Edição rápida**: `ModalBottomSheet` aberto por inteiro (`skipPartiallyExpanded = true`), título `titleLarge`, campos, botão
   principal e "Cancelar" contornado.
@@ -138,7 +138,7 @@ Valores usam `MoneyText`: uma linha só, diminui sozinho até 10 sp para caber, 
 - **Confirmação**: `ConfirmDialog`, título em forma de pergunta, texto com a consequência, botão com o verbo.
 - **Tela inteira, de ponta a ponta** (edge-to-edge): barras do sistema transparentes; `Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0))`.
 - **Modo de teste**: faixa `tertiaryContainer` acima da barra de abas ("Modo de teste: dados de exemplo · Sair") e avisos nas telas de importação.
-- **Bloqueio**: tela própria no lugar do app (marca do Cryo, "Cryo bloqueado", botão "Desbloquear"). Aparece e some **sem
+- **Bloqueio**: tela própria no lugar do app (marca do Bambua, "Bambua bloqueado", botão "Desbloquear"). Aparece e some **sem
   animação** (DS-MOV-10).
 
 ### 5.1 Movimento (DS-MOV)
@@ -170,7 +170,7 @@ Estão em `ui/components/` (Common.kt, Inputs.kt, Charts.kt). Antes de criar alg
 
 | Componente | Para quê | Detalhes |
 |---|---|---|
-| `CryoCard` | Agrupar conteúdo | `surfaceContainerLow`, cantos 24 dp, 16 dp por dentro; pode ser clicável |
+| `BambuaCard` | Agrupar conteúdo | `surfaceContainerLow`, cantos 24 dp, 16 dp por dentro; pode ser clicável |
 | `IconBadge` | Ícone de categoria, conta, cartão | Círculo 40 dp, cor da paleta com transparência |
 | `MoneyText` | Qualquer valor | Na moeda e no formato do app (R$ 1.234,56 · $1,234.56 · ¥1,235), sinal opcional, auto-ajuste, "esconder valores" |
 | `TxRow` | Linha de movimentação | Bolinha + título + "data · categoria · conta" + valor |
@@ -179,14 +179,14 @@ Estão em `ui/components/` (Common.kt, Inputs.kt, Charts.kt). Antes de criar alg
 | `Pill` | Status curto ("Paga", "Atrasada") | Cápsula `labelMedium` |
 | `EmptyState` | Lista vazia | Círculo 72 dp `secondaryContainer`, título, explicação, ação |
 | `UsageBar` | Uso de orçamento, progresso | 10 dp; cor normal, âmbar a partir de 80%, vermelho a partir de 100%; cresce ao aparecer |
-| `CryoSection` | Seção plana (2.0) | Título `titleMedium` + "›", conteúdo, linha fina embaixo; margem 20 dp |
-| `CryoListRow` / `FlatItem` / `HeroBlock` | Linhas e destaques planos (2.0) | Sem cartão em volta; linha fina entre itens |
+| `BambuaSection` | Seção plana (2.0) | Título `titleMedium` + "›", conteúdo, linha fina embaixo; margem 20 dp |
+| `BambuaListRow` / `FlatItem` / `HeroBlock` | Linhas e destaques planos (2.0) | Sem cartão em volta; linha fina entre itens |
 | `Shortcuts` / `Shortcut` | Atalhos do Início | Círculo 64 dp `surfaceContainerHigh`, ícone `primary`, rótulo `labelMedium`; encolhe ao toque |
 | `HomeHeader` | Cabeçalho do Início | `primary` no claro, `primaryContainer` no escuro; saldo `displaySmall` que conta até o novo valor |
 | `InfoCard` | Aviso discreto | `surfaceContainerLow`, cantos 16, ícone colorido pelo tipo |
 | `PageDots` | Pontos de página (passeio) | Pontos de 8 dp; o atual vira pílula de 24 dp na cor `primary`; lido como "Página 2 de 5" |
 | `Motion` | Tempos, curvas e transições | Seção 5.1 |
-| `CryoTopBar` | Barra de título | Voltar + título + ações |
+| `BambuaTopBar` | Barra de título | Voltar + título + ações |
 | `ConfirmDialog` | Confirmar algo importante | Pergunta, consequência, verbo |
 | `AmountField` | Digitar valor | Estilo caixa eletrônico: só números, centavos se ajustam sozinhos (1 → R$ 0,01) |
 | `CategoryGrid` | Escolher categoria | Grade de 4 colunas, bolinha 44 dp, anel `primary` na escolhida |
@@ -210,10 +210,10 @@ Estão em `ui/components/` (Common.kt, Inputs.kt, Charts.kt). Antes de criar alg
 - **Ícone do app** (ícone adaptativo, `res/drawable/ic_launcher_*.xml`): fundo com o gradiente da marca e uma onda clara bem
   suave; na frente, um hexágono branco aberto (como um "C" de cristal de gelo, traço de 8 com pontas redondas) com uma estrela
   de quatro pontas no meio. Tem versão monocromática (ícones temáticos do Android 13+).
-- `ic_cryo_mark`: a marca sozinha (tela de bloqueio, imagem da loja). `ic_notification`: ícone das notificações.
+- `ic_bambua_mark`: a marca sozinha (tela de bloqueio, imagem da loja). `ic_notification`: ícone das notificações.
 
 <p>
-  <img src="../fastlane/metadata/android/en-US/images/icon.png" width="96" alt="Ícone do Cryo">
+  <img src="../fastlane/metadata/android/en-US/images/icon.png" width="96" alt="Ícone do Bambua">
   <img src="../fastlane/metadata/android/pt-BR/images/featureGraphic.png" width="420" alt="Imagem de destaque da loja">
 </p>
 
@@ -265,7 +265,7 @@ Todos em `ui/components/Charts.kt`, desenhados em Canvas com as cores do tema:
 | <img src="visual/ajustes.png" width="220"><br>Ajustes | <img src="visual/backup-automatico.png" width="220"><br>Backup automático | <img src="visual/backup-encontrado.png" width="220"><br>Backup encontrado |
 | <img src="visual/boas-vindas.png" width="220"><br>Boas-vindas | <img src="visual/inicio-escuro.png" width="220"><br>Tema escuro | <img src="visual/inicio-material-you.png" width="220"><br>Material You |
 
-**Como usar o Cryo (passeio, 1.4)**: cada página anima a ilustração e para no quadro final (aqui, o final).
+**Como usar o Bambua (passeio, 1.4)**: cada página anima a ilustração e para no quadro final (aqui, o final).
 
 | | | | | |
 |---|---|---|---|---|
@@ -290,7 +290,7 @@ Todos em `ui/components/Charts.kt`, desenhados em Canvas com as cores do tema:
 Em `fastlane/metadata/android/<língua>/` (as 10 línguas): título, descrição curta e completa, changelogs por `versionCode` e
 6 telas em `images/phoneScreenshots/` na própria língua e moeda (1 Início, 2 Registro rápido, 3 Análises/previsão,
 4 Orçamentos, 5 Cartão, 6 Tema escuro), geradas por `StoreScreenshotsTest` (360 × 780 dp, xhdpi). Em `en-US/` também
-`icon.png` (512 px) e `featureGraphic.png` (1024 × 500, gradiente da marca + "Cryo" + slogan), gerados por `StoreAssetsTest`
+`icon.png` (512 px) e `featureGraphic.png` (1024 × 500, gradiente da marca + "Bambua" + slogan), gerados por `StoreAssetsTest`
 (`pt-BR/` tem o próprio banner). As mesmas telas aparecem no README de cada língua (RF-LNG-09):
 `./gradlew testDebugUnitTest --tests '*StoreScreenshotsTest' --tests '*StoreAssetsTest' -PstoreAssets=true`.
 

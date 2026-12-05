@@ -2,8 +2,8 @@
 
 <p align="center"><b>Your money, clear and in order.</b><br>
 A personal finance app for Android: simple to use, complete and open source. It works offline.
-Bambua is a fork of <a href="https://github.com/H3yK0/cryo">Cryo</a> by Hanry Franco (H3yK0),
-renamed and adapted to the Bambua brand.</p>
+Bambua started as a fork of the open-source personal finance app by Hanry Franco (H3yK0),
+and has since been renamed, reworked and extended for the Bambua brand.</p>
 
 <p align="center">
   <b>English</b> ·
@@ -18,7 +18,13 @@ renamed and adapted to the Bambua brand.</p>
   <a href="docs/readme/README.hi.md">हिन्दी</a>
 </p>
 
-> Attribution: based on Cryo by Hanry Franco (H3yK0), licensed AGPL-3.0. See [NOTICE](NOTICE).
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="19%" alt="Home">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="19%" alt="Quick log">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="19%" alt="Saldito">
+</p>
+
+> Attribution: based on Hanry Franco's (H3yK0) project, licensed AGPL-3.0. See [NOTICE](NOTICE).
 
 ## What it does
 
@@ -29,7 +35,7 @@ renamed and adapted to the Bambua brand.</p>
 - **Import bank statements.** OFX, CSV, spreadsheet (XLSX) or PDF: you review the list before anything goes in.
 - **Consent on first launch** (Colombian Law 1581 habeas data): the onboarding explains what stays on the phone and what Saldito sends if you turn it on, and asks for explicit consent, with a "colombian tone" toggle (close-neutral by default).
 - **Saldito, your money assistant (optional).** Ask in your own words and it proposes the changes; nothing is written until you confirm on screen, where you see which account, category or transaction each change touches. It is off until you turn it on. Free plan: 2 proposals a day. Saldito Pro: 10 a day, as a subscription in Google Play.
-- **Credit cards, debts, planning, budgets, goals and investments**, all inherited from Cryo 1.4.
+- **Credit cards, debts, planning, budgets, goals and investments**, all inherited from the original base.
 - **10 languages and your currency.** English, Portuguese, Spanish, French, German, Italian, Japanese, Korean, Chinese and Hindi.
 - **Material You**, light and dark themes and smooth animations.
 
@@ -75,7 +81,7 @@ Saldito's AI engine is not in this repository: the app only talks to the Bambua 
 
 ## License
 
-Copyright © 2026 Hanry Franco (original Cryo code). Modifications © 2026 the Bambua operator.
+Copyright © 2026 Hanry Franco (original code). Modifications © 2026 the Bambua operator.
 
 This program is free software: you can redistribute it and/or modify it under the terms of the
 [GNU Affero General Public License](LICENSE) as published by the Free Software Foundation, either

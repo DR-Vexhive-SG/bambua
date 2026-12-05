@@ -22,18 +22,19 @@
 
 ## 1. Qué es
 
-Fork de **Cryo 1.4** (Hanry Franco, H3yK0, https://github.com/H3yK0/cryo, AGPL-3.0) renombrado a
-**Bambua**. App Android de finanzas personales, Kotlin + Jetpack Compose (Material 3), Room,
-WorkManager, 10 idiomas (base pt-BR del upstream, es incluido). Todo funciona sin red; lo único
+Base: el proyecto original de Hanry Franco (H3yK0, AGPL-3.0), renombrado a **Bambua** (atribución
+formal en `NOTICE`). App Android de finanzas personales, Kotlin + Jetpack Compose (Material 3), Room,
+WorkManager, 10 idiomas (base pt-BR heredada, es incluido). Todo funciona sin red; lo único
 que la usa es Saldito, y solo si se activa.
 
 - Package: `com.bambua.app` (debug: `com.bambua.app.debug`).
-- Remote `upstream` = https://github.com/H3yK0/cryo (conservado).
+- Remote `upstream` = repositorio original de Hanry Franco (conservado para traer correcciones).
 - Licencia: **AGPL-3.0-or-later, intacta**. Headers SPDX `AGPL-3.0-or-later` + copyright en cada
   `.kt`: **no borrar el copyright de Hanry Franco** al modificar archivos; agregar la línea de
   modificación debajo si se desea.
-- Restos intencionales de "cryo" en el código: atribución (URL del upstream), compatibilidad de
-  migración (backups JSON "Cryo" aceptados en `Backup.import`, campo `cryoImport` del importador).
+- Nombres técnicos heredados que **se quedan** por compatibilidad y no se ven en la app: la marca de
+  las copias de la versión anterior que acepta `Backup.import` y la clave de importación heredada del importador
+  (son los archivos que ya están en los teléfonos). La atribución formal vive en `NOTICE`.
 
 ## 2. Addiciones propias del fork (v0.1)
 

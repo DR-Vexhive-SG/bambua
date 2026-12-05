@@ -2,8 +2,8 @@
 
 <p align="center"><b>お金のことが、はっきり整理されてわかる。</b><br>
 Android 向けの個人家計アプリです。シンプルで使いやすく、機能がそろったオープンソースソフトウェアで、オフラインで動きます。
-Bambua は Hanry Franco（H3yK0）による <a href="https://github.com/H3yK0/cryo">Cryo</a> をフォークし、
-名前を変えて Bambua ブランドに合わせて調整したものです。</p>
+Bambua は Hanry Franco（H3yK0）によるオープンソースの家計管理アプリのフォークとして始まり、
+その後 Bambua ブランドとして改名・再設計・拡張されました。</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -18,7 +18,13 @@ Bambua は Hanry Franco（H3yK0）による <a href="https://github.com/H3yK0/cr
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-> 出典：Hanry Franco（H3yK0）による Cryo を基盤とし、AGPL-3.0 でライセンスされています。[NOTICE](../../NOTICE) を参照してください。
+<p align="center">
+  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/1.png" width="19%" alt="ホーム">
+  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/2.png" width="19%" alt="かんたん記録">
+  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/6.png" width="19%" alt="Saldito">
+</p>
+
+> 出典：Hanry Franco（H3yK0）のプロジェクトを基盤とし、AGPL-3.0 でライセンスされています。[NOTICE](../../NOTICE) を参照してください。
 > この翻訳は AI の助けを借りて作成しました。日本語で気になる表現があれば [issue を開いてください](https://github.com/DR-Vexhive-SG/bambua/issues)。
 
 ## できること
@@ -30,7 +36,7 @@ Bambua は Hanry Franco（H3yK0）による <a href="https://github.com/H3yK0/cr
 - **銀行明細の取込。** OFX・CSV・表計算（XLSX）・PDF に対応。取り込む前に一覧を確認できます。
 - **初回起動時の同意**（コロンビアの個人データ保護法である法律 1581、habeas data）：導入画面で、何が端末に残り、Saldito を有効にした場合に何が送られるかを説明し、明示的な同意を求めます。「コロンビア風の口調」の切り替えもあります（既定は親しみやすい中立な口調）。
 - **Saldito、お金のアシスタント（任意）。** 自分の言葉で質問すると変更案を提示します。画面で確認するまでは何も書き込まれず、確認画面では各変更がどの口座・カテゴリ・取引に影響するかがわかります。有効にするまでオフです。無料プランは1日2件の提案、Saldito Pro は1日10件（Google Play のサブスクリプション）です。
-- **クレジットカード、借入、計画、予算、目標、投資**（いずれも Cryo 1.4 から引き継いだ機能）。
+- **クレジットカード、借入、計画、予算、目標、投資**（いずれも 元のベース から引き継いだ機能）。
 - **10言語とお好みの通貨。** 英語、ポルトガル語、スペイン語、フランス語、ドイツ語、イタリア語、日本語、韓国語、中国語、ヒンディー語。
 - **Material You**、ライト／ダークテーマ、滑らかなアニメーション。
 
@@ -74,7 +80,7 @@ Saldito の AI エンジンはこのリポジトリにはありません。ア�
 
 ## ライセンス
 
-Copyright © 2026 Hanry Franco（元の Cryo コード）。変更部分 © 2026 Bambua の運営者。
+Copyright © 2026 Hanry Franco（元のコード）。変更部分 © 2026 Bambua の運営者。
 
 このプログラムはフリーソフトウェアです。Free Software Foundation が公表した [GNU Affero General Public License](../../LICENSE) のバージョン 3、または（任意で）それ以降のバージョンの条件のもとで、再配布や改変を行えます。有用であることを期待して配布されますが、**いかなる保証もありません**。
 

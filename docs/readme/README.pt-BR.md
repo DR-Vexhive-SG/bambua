@@ -2,8 +2,8 @@
 
 <p align="center"><b>Seu dinheiro, claro e em ordem.</b><br>
 Um app de finanças pessoais para Android: simples de usar, completo e de código aberto. Funciona sem internet.
-Bambua é um fork do <a href="https://github.com/H3yK0/cryo">Cryo</a>, de Hanry Franco (H3yK0),
-renomeado e adaptado para a marca Bambua.</p>
+O Bambua começou como um fork do app de finanças pessoais de Hanry Franco (H3yK0),
+e desde então foi renomeado, reformulado e ampliado para a marca Bambua.</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -18,7 +18,13 @@ renomeado e adaptado para a marca Bambua.</p>
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-> Atribuição: baseado no Cryo, de Hanry Franco (H3yK0), licenciado sob AGPL-3.0. Veja o [NOTICE](../../NOTICE).
+<p align="center">
+  <img src="../../fastlane/metadata/android/pt-BR/images/phoneScreenshots/1.png" width="19%" alt="Início">
+  <img src="../../fastlane/metadata/android/pt-BR/images/phoneScreenshots/2.png" width="19%" alt="Registro rápido">
+  <img src="../../fastlane/metadata/android/pt-BR/images/phoneScreenshots/6.png" width="19%" alt="Saldito">
+</p>
+
+> Atribuição: baseado no projeto de Hanry Franco (H3yK0), licenciado sob AGPL-3.0. Veja o [NOTICE](../../NOTICE).
 > Esta tradução foi feita com ajuda de IA. Se algo soar estranho no seu idioma, [abra uma issue](https://github.com/DR-Vexhive-SG/bambua/issues).
 
 ## O que ele faz
@@ -30,7 +36,7 @@ renomeado e adaptado para a marca Bambua.</p>
 - **Importação de extratos bancários.** OFX, CSV, planilha (XLSX) ou PDF: você confere a lista antes de qualquer coisa entrar.
 - **Consentimento na primeira abertura** (Lei 1581 da Colômbia, de proteção de dados pessoais, o habeas data): a introdução explica o que fica no celular e o que o Saldito envia se você ativá-lo, e pede consentimento explícito, com um interruptor de "tom colombiano" (próximo-neutro por padrão).
 - **Saldito, seu assistente de dinheiro (opcional).** Pergunte com suas palavras e ele propõe as alterações; nada é gravado até você confirmar na tela, onde vê qual conta, categoria ou transação cada alteração afeta. Ele fica desligado até você ligá-lo. Plano gratuito: 2 propostas por dia. Saldito Pro: 10 por dia, como assinatura no Google Play.
-- **Cartões de crédito, dívidas, planejamento, orçamentos, metas e investimentos**, tudo herdado do Cryo 1.4.
+- **Cartões de crédito, dívidas, planejamento, orçamentos, metas e investimentos**, tudo herdado do da base original.
 - **10 idiomas e a sua moeda.** Inglês, português, espanhol, francês, alemão, italiano, japonês, coreano, chinês e hindi.
 - **Material You**, temas claro e escuro e animações suaves.
 
@@ -74,7 +80,7 @@ O motor de IA do Saldito não está neste repositório: o app só fala com o ser
 
 ## Licença
 
-Copyright © 2026 Hanry Franco (código original do Cryo). Modificações © 2026 o operador do Bambua.
+Copyright © 2026 Hanry Franco (código original). Modificações © 2026 o operador do Bambua.
 
 Este programa é software livre: você pode redistribuí-lo e/ou modificá-lo sob os termos da [GNU Affero General Public License](../../LICENSE) publicada pela Free Software Foundation, seja a versão 3 da Licença ou (a seu critério) qualquer versão posterior. Ele é distribuído na esperança de que seja útil, mas **sem qualquer garantia**.
 

@@ -2,8 +2,8 @@
 
 <p align="center"><b>你的钱，清楚又有条理。</b><br>
 一款 Android 个人记账应用：简单易用、功能完整、开源。可离线使用。
-Bambua 复刻自 Hanry Franco（H3yK0）的 <a href="https://github.com/H3yK0/cryo">Cryo</a>，
-更名为 Bambua 并按其品牌进行了调整。</p>
+Bambua 始于 Hanry Franco（H3yK0）的开源个人记账应用的一个分支，
+此后更名为 Bambua，并重新设计与扩展。</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -18,7 +18,13 @@ Bambua 复刻自 Hanry Franco（H3yK0）的 <a href="https://github.com/H3yK0/cr
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-> 出处：基于 Hanry Franco（H3yK0）的 Cryo，采用 AGPL-3.0 许可。见 [NOTICE](../../NOTICE)。
+<p align="center">
+  <img src="../../fastlane/metadata/android/zh-CN/images/phoneScreenshots/1.png" width="19%" alt="首页">
+  <img src="../../fastlane/metadata/android/zh-CN/images/phoneScreenshots/2.png" width="19%" alt="快速记账">
+  <img src="../../fastlane/metadata/android/zh-CN/images/phoneScreenshots/6.png" width="19%" alt="Saldito">
+</p>
+
+> 出处：基于 Hanry Franco（H3yK0）的项目，采用 AGPL-3.0 许可。见 [NOTICE](../../NOTICE)。
 > 本翻译借助 AI 完成。如果中文表达有不通顺之处，欢迎[提交 issue](https://github.com/DR-Vexhive-SG/bambua/issues)。
 
 ## 功能
@@ -30,7 +36,7 @@ Bambua 复刻自 Hanry Franco（H3yK0）的 <a href="https://github.com/H3yK0/cr
 - **导入银行流水。** 支持 OFX、CSV、表格（XLSX）或 PDF：先核对清单，再写入。
 - **首次启动时的同意**（哥伦比亚第 1581 号个人数据保护法，habeas data）：引导页说明哪些内容留在手机上、开启 Saldito 后它会发送什么，并征得明确同意；另有“哥伦比亚语气”开关（默认为亲切中性）。
 - **Saldito，你的理财助手（可选）。** 用自己的话提问，它会提出变更建议；在你于屏幕上确认之前不会写入任何内容，确认时能看到每项变更涉及哪个账户、类别或交易。在你开启之前它始终关闭。免费方案：每天 2 条建议。Saldito Pro：每天 10 条，通过 Google Play 订阅。
-- **信用卡、债务、规划、预算、目标和投资**，均继承自 Cryo 1.4。
+- **信用卡、债务、规划、预算、目标和投资**，均继承自 最初的版本。
 - **10 种语言和你的货币。** 英语、葡萄牙语、西班牙语、法语、德语、意大利语、日语、韩语、中文和印地语。
 - **Material You**、浅色和深色主题、流畅动画。
 
@@ -74,7 +80,7 @@ Saldito 的 AI 引擎不在此仓库中：应用只与 Bambua 的服务器通信
 
 ## 许可证
 
-Copyright © 2026 Hanry Franco（Cryo 原始代码）。修改部分 © 2026 Bambua 运营者。
+Copyright © 2026 Hanry Franco（原始代码）。修改部分 © 2026 Bambua 运营者。
 
 本程序是自由软件：你可以根据自由软件基金会发布的 [GNU Affero 通用公共许可证](../../LICENSE)，选择许可证第 3 版或（由你选择）任何更高版本的条款来重新发布和修改它。发布本程序是希望它有用，但**不提供任何担保**。
 

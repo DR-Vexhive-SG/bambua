@@ -1,6 +1,6 @@
-# Cryo — PRD (Documento de Requisitos do Produto)
+# Bambua — PRD (Documento de Requisitos do Produto)
 
-> **Este documento manda.** Tudo o que o Cryo faz, como ele se parece e como ele é feito e mantido está aqui, com um código
+> **Este documento manda.** Tudo o que o Bambua faz, como ele se parece e como ele é feito e mantido está aqui, com um código
 > para cada item. Código, telas, textos e testes seguem o PRD; se algo no app não está aqui, ou está diferente daqui, um dos
 > dois está errado e precisa ser corrigido **antes** de publicar (veja [PRC-01](#11-processo-de-criação-e-manutenção)).
 >
@@ -10,7 +10,7 @@
 
 | Item | Valor |
 |---|---|
-| Produto | Cryo · "Seu dinheiro, claro como gelo." |
+| Produto | Bambua · "Seu dinheiro, claro como gelo." |
 | Dono do produto | Hanry Franco (aprova tudo o que vai para o público) |
 | Versão do PRD | **2.4** (06/11/2026) |
 | Versão publicada do app | **1.4** no GitHub (06/11/2026; a 1.3 também, no mesmo dia) · F-Droid: receita com a 1.4 e a licença AGPL aceita em 07/11/2026 (!56186); a 1.4 entra na loja depois da compilação do F-Droid |
@@ -41,11 +41,11 @@ anexo é corrigido no mesmo commit.
 | Versão | Data | Mudança |
 |---|---|---|
 | 1.0 | 19/10/2026 | Regras espalhadas em CLAUDE.md, VISUAL.md e IMPORTACAO.md (base desta versão). |
-| 2.0 | 04/11/2026 | PRD único com catálogo e códigos; processo de criação e manutenção; conformidade automática; design system 2.0 (visual de banco, cores do Cryo); licença AGPL. |
+| 2.0 | 04/11/2026 | PRD único com catálogo e códigos; processo de criação e manutenção; conformidade automática; design system 2.0 (visual de banco, cores do Bambua); licença AGPL. |
 | 2.1 | 04/11/2026 | Aprovados: piloto do Início, direção 2.0 em todas as telas, 4 abas, restaurar backup na apresentação. Novos: 10 línguas (RF-LNG) e moeda do app (RF-MOE), frases nas 10 línguas, importação de outros países; tudo na 1.4. |
 | 2.2 | 04/11/2026 | 1.4 pronta para o teste do Hanry: requisitos da 1.4 marcados como feitos; componentes DS-COMP-18..20; conformidade das 10 línguas, de texto no código e da loja (PRC-09). |
 | 2.4 | 06/11/2026 | 1.3 e 1.4 publicadas no GitHub. Página inicial do repositório em inglês (pedido do Hanry): `CHANGELOG.md` em inglês (português em `docs/CHANGELOG.pt-BR.md`) e mensagens de commit em inglês (RF-LNG-09, PRC-02). |
-| 2.3 | 06/11/2026 | Pedidos do Hanry depois de testar a 1.4: passeio animado "Como usar o Cryo" (RF-TOUR), movimento em todo o app (DS-MOV, ACS-08), página do GitHub nas 10 línguas com inglês como principal (RF-LNG-09, RF-LNG-10). Tudo na 1.4. |
+| 2.3 | 06/11/2026 | Pedidos do Hanry depois de testar a 1.4: passeio animado "Como usar o Bambua" (RF-TOUR), movimento em todo o app (DS-MOV, ACS-08), página do GitHub nas 10 línguas com inglês como principal (RF-LNG-09, RF-LNG-10). Tudo na 1.4. |
 
 ---
 
@@ -62,7 +62,7 @@ Quem só quer saber "quanto posso gastar até o fim do mês" desiste no meio.
 - é **software livre** (AGPL v3 ou posterior) e publicado no F-Droid com compilação reproduzível.
 
 **Objetivos da 1.4** (veja a [seção 12](#12-roadmap)): aparência organizada de app de banco (referência: Nubank), mantendo as
-cores do Cryo; app mais fácil e intuitivo (4 abas, atalhos); **10 línguas e a moeda de cada país**; licença AGPL; este PRD como
+cores do Bambua; app mais fácil e intuitivo (4 abas, atalhos); **10 línguas e a moeda de cada país**; licença AGPL; este PRD como
 regra para tudo.
 
 ## 2. Princípios (PRI)
@@ -101,7 +101,7 @@ Toda decisão é conferida contra estes princípios, nesta ordem de prioridade.
 | JOR-03 | Saber como está o mês | Abrir o app: o Início mostra entrou, saiu e quanto sobra no fim do mês. | RF-INI-05, RF-ANA-01 |
 | JOR-04 | Pagar a fatura do cartão | Início › Cartão › Pagar fatura (ou atalho) → valor sugerido → Salvar. | RF-CAR-06 |
 | JOR-05 | Importar o extrato do banco | Atalho Importar → escolher arquivo → conferir → Importar. | RF-IMP-01..20 |
-| JOR-06 | Trocar de celular | Backup automático na nuvem → celular novo → Ajustes › Backup automático → escolher a mesma nuvem → o Cryo mostra o backup encontrado → Restaurar. | RF-BKP-05..10, RF-BOA-06 |
+| JOR-06 | Trocar de celular | Backup automático na nuvem → celular novo → Ajustes › Backup automático → escolher a mesma nuvem → o Bambua mostra o backup encontrado → Restaurar. | RF-BKP-05..10, RF-BOA-06 |
 | JOR-07 | Sair do vermelho | Dívidas → ver quanto falta e a próxima parcela → registrar pagamento. | RF-DIV-01..08 |
 
 ## 4. Escopo
@@ -163,13 +163,13 @@ Toda rota de `ui/Nav.kt` (`Routes`) está aqui. Tela nova = linha nova nesta tab
 | TELA-DEV | Modo desenvolvedor | `settings/dev` | `ui/screens/DevScreens.kt` |
 | TELA-CATEGORIAS | Categorias | `categories` | `ui/screens/SettingsScreens.kt` |
 | TELA-CATEGORIA-EDITAR | Nova/editar categoria | `category/edit/{id}?kind={kind}` | `ui/screens/SettingsScreens.kt` |
-| TELA-TOUR | Como usar o Cryo (passeio animado, aberto pelos Ajustes) | `tour` | `ui/screens/Tour.kt` |
+| TELA-TOUR | Como usar o Bambua (passeio animado, aberto pelos Ajustes) | `tour` | `ui/screens/Tour.kt` |
 | TELA-SALDITO | Saldito (asistente del fork Bambua: intención → motor → propuesta → confirmación) | `settings/saldito` | `ui/screens/SalditoScreen.kt` |
 | TELA-SALDITO-CONFIG | Saldito — conectar el servidor del asistente (dirección; la clave del proveedor del modelo solo existe en el servidor) | `settings/saldito/config` | `ui/screens/SalditoConfigScreen.kt` |
 | TELA-SALDITO-PLAN | Saldito — plan y cupos (gratis 2/día, Pro 10/día, 14.900 COP/mes) | `settings/saldito/plan` | `ui/screens/SalditoPlanScreen.kt` |
 | TELA-SALDITO-PERFIL | Saldito — tu perfil (rasgos que Saldito infiere de la conducta; «no soy así» lo apaga y vuelve a `unknown`) | `settings/saldito/perfil` | `ui/screens/SalditoProfileScreen.kt` |
 | TELA-BOAS-VINDAS | Apresentação inicial (sem rota: antes do app); inclui o passeio (RF-TOUR-02) | — | `ui/screens/Onboarding.kt`, `ui/screens/Tour.kt` |
-| TELA-BLOQUEIO | Cryo bloqueado (sem rota: no lugar do app) | — | `ui/screens/Onboarding.kt` (`LockScreen`) |
+| TELA-BLOQUEIO | Bambua bloqueado (sem rota: no lugar do app) | — | `ui/screens/Onboarding.kt` (`LockScreen`) |
 
 Folhas e diálogos que fazem parte de uma tela (registro rápido, pagar dívida, conferir linha da importação) seguem o padrão
 DS-PAD-03 e são citados no requisito da tela.
@@ -194,7 +194,7 @@ Formato: **ID · requisito · critério de aceite · status**. Os testes citados
 | RF-INI-08 | Cartões | Por cartão: fatura em foco (status e valor) e limite disponível; toque abre o cartão. | ✅ 1.0 |
 | RF-INI-09 | Dívidas, orçamentos, metas | Resumos que só aparecem quando existem; "›" leva à tela completa. | ✅ 1.1 |
 | RF-INI-10 | Últimas movimentações | Até 6, sem as futuras; estado vazio ensina o registro rápido. | ✅ 1.0 |
-| RF-INI-11 | **Cabeçalho na cor do Cryo** | Faixa no topo com saudação, olho, engrenagem e o saldo (DS-COMP-16). Segue o Material You. | ✅ 1.4 |
+| RF-INI-11 | **Cabeçalho na cor do Bambua** | Faixa no topo com saudação, olho, engrenagem e o saldo (DS-COMP-16). Segue o Material You. | ✅ 1.4 |
 | RF-INI-12 | **Atalhos** | Fila de atalhos redondos logo abaixo do cabeçalho: Lançar, Importar, Transferir, Pagar fatura (se houver cartão), Contas fixas, Metas, Dívidas. Cada um abre a tela certa em 1 toque (DS-COMP-15). | ✅ 1.4 |
 | RF-INI-13 | **Seções planas** | O resto do Início em seções separadas por linhas finas, cada uma com título e "›" (DS-COMP-14): Este mês, Cartão de crédito, Contas, Dívidas, Orçamentos, Metas e caixinhas, Últimas movimentações. Sem cartões empilhados. | ✅ 1.4 |
 | RF-INI-14 | Carteira dentro do Início (4 abas) | Barra com Início, Extrato, Planejar e Análises; no Início, seções Contas, Cartão, Investimentos e Dívidas; patrimônio e seções levam à Carteira completa (5.1). | ✅ 1.4 |
@@ -333,7 +333,7 @@ Código: `domain/Debts.kt`. Testes: `DebtsTest`, `DebtFlowTest`.
 | RF-ANA-03 | Fluxo do dinheiro | De onde veio e para onde foi (Sankey). | ✅ 1.0 |
 | RF-ANA-04 | Gastos por categoria | Rosca com legenda; toque abre o extrato filtrado. | ✅ 1.0 |
 | RF-ANA-05 | Últimos 6 meses | Barras de entradas e saídas. | ✅ 1.0 |
-| RF-ANA-06 | "O Cryo percebeu" | Observações automáticas sobre o mês. | ✅ 1.0 |
+| RF-ANA-06 | "O Bambua percebeu" | Observações automáticas sobre o mês. | ✅ 1.0 |
 
 Código: `domain/Analytics.kt`, `ui/components/Charts.kt`.
 
@@ -357,7 +357,7 @@ Detalhe completo em [`docs/IMPORTACAO.md`](IMPORTACAO.md).
 | RF-IMP-12 | Pagamento de fatura | Na conta: vira pagamento do cartão escolhido. No cartão: crédito "Pagamento recebido" pede a conta. Marcado sem o outro lado: aviso. | ✅ 1.3 |
 | RF-IMP-13 | Fatura do cartão | Fatura sugerida (a da compra mais recente) ou pela data de cada compra; sinais virados sozinhos com aviso. | ✅ 1.3 |
 | RF-IMP-14 | Desfazer | Desfaz a importação inteira. | ✅ 1.3 |
-| RF-IMP-15 | Saldo do extrato | Compara o saldo do arquivo com o do Cryo e explica a diferença. | ✅ 1.3 |
+| RF-IMP-15 | Saldo do extrato | Compara o saldo do arquivo com o do Bambua e explica a diferença. | ✅ 1.3 |
 | RF-IMP-16 | Exemplos só no modo de teste | Reconhecidos por descrição **e** valor; recusados com os dados de verdade. | ✅ 1.3 |
 | RF-IMP-17 | Limites | Arquivo de até 20 MB; planilha com proteção contra arquivo compactado gigante. | ✅ 1.3 |
 | RF-IMP-18 | Relatório anônimo | Letras viram x, números viram 9, formato preservado; nome do arquivo e colunas também. | ✅ 1.3 |
@@ -412,30 +412,30 @@ Testes: `DevModeFlowTest` (bloqueio).
 | RF-AJU-08 | Modo desenvolvedor | 7 toques na versão (RF-DEV). | ✅ 1.3 |
 | RF-AJU-09 | Idioma | Ajustes › Idioma: "Do celular" (padrão) ou uma das 10 línguas; muda na hora (RF-LNG-02). | ✅ 1.4 |
 | RF-AJU-10 | Moeda | Ajustes › Moeda: lista de moedas; a do país do celular vem marcada (RF-MOE-02). | ✅ 1.4 |
-| RF-AJU-11 | Como usar o Cryo | Ajustes › Sobre › "Como usar o Cryo" abre o passeio animado (RF-TOUR-03). | ✅ 1.4 |
+| RF-AJU-11 | Como usar o Bambua | Ajustes › Sobre › "Como usar o Bambua" abre o passeio animado (RF-TOUR-03). | ✅ 1.4 |
 
 ### 6.17 Primeiro uso — RF-BOA (TELA-BOAS-VINDAS)
 
 | ID | Requisito | Critério de aceite | Status |
 |---|---|---|---|
-| RF-BOA-01 | Boas-vindas | O que o Cryo faz e que os dados ficam no celular. Na 1.4, a primeira tela mostra a marca (com uma animação curta), o slogan, a língua e a moeda; o que o Cryo faz fica no passeio (RF-TOUR). | ✅ 1.0 · ✅ 1.4 |
+| RF-BOA-01 | Boas-vindas | O que o Bambua faz e que os dados ficam no celular. Na 1.4, a primeira tela mostra a marca (com uma animação curta), o slogan, a língua e a moeda; o que o Bambua faz fica no passeio (RF-TOUR). | ✅ 1.0 · ✅ 1.4 |
 | RF-BOA-02 | Nome | Opcional. | ✅ 1.0 |
 | RF-BOA-03 | Conta principal | Nome e saldo de hoje (pode ser negativo). | ✅ 1.0 |
 | RF-BOA-04 | Dinheiro vivo e cartão | Opcionais. | ✅ 1.0 |
 | RF-BOA-05 | Notificações | Pedir permissão (Android 13+). | ✅ 1.0 |
-| RF-BOA-06 | Restaurar no primeiro uso | Na primeira tela da apresentação, "Já uso o Cryo: restaurar um backup" abre o arquivo, mostra o que tem nele e restaura, pulando o resto da apresentação. | ✅ 1.4 |
+| RF-BOA-06 | Restaurar no primeiro uso | Na primeira tela da apresentação, "Já uso o Bambua: restaurar um backup" abre o arquivo, mostra o que tem nele e restaura, pulando o resto da apresentação. | ✅ 1.4 |
 | RF-BOA-07 | Língua e moeda no primeiro uso | A apresentação mostra a língua e a moeda escolhidas pelo celular e deixa trocar ali mesmo (RF-LNG-02, RF-MOE-02). | ✅ 1.4 |
 | RF-BOA-08 | Ordem da apresentação | Boas-vindas (nome, língua, moeda, restaurar) › passeio (RF-TOUR-02) › conta principal › cartão › tudo pronto. A barra de progresso no topo anda com suavidade (DS-MOV-09). | ✅ 1.4 |
 
-### 6.17a Como usar o Cryo — RF-TOUR (TELA-TOUR, TELA-BOAS-VINDAS)
+### 6.17a Como usar o Bambua — RF-TOUR (TELA-TOUR, TELA-BOAS-VINDAS)
 
-Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para quem nunca ouviu falar do Cryo.
+Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para quem nunca ouviu falar do Bambua.
 
 | ID | Requisito | Critério de aceite | Status |
 |---|---|---|---|
 | RF-TOUR-01 | **Passeio animado** | 5 páginas, uma ideia por página, cada uma com título, texto curto e uma animação que mostra a função funcionando: (1) registrar por frase (a frase é digitada e vira um lançamento); (2) previsão do mês (a linha se desenha até o fim do mês); (3) cartões e parcelas (uma compra em 10x se espalha pelas faturas); (4) contas fixas, orçamentos e metas (o lembrete toca, a barra e a meta enchem); (5) privacidade (dados no celular, bloqueio e cópia; só o Saldito usa internet, quando a pessoa o ativa). | ✅ 1.4 |
 | RF-TOUR-02 | No primeiro uso | Depois das boas-vindas (já na língua e na moeda escolhidas) e antes do cadastro da conta. "Pular" vai direto ao cadastro. Quem restaura um backup não passa pelo passeio. | ✅ 1.4 |
-| RF-TOUR-03 | De novo quando quiser | Ajustes › Sobre › "Como usar o Cryo" abre o passeio (TELA-TOUR); na última página, "Entendi" volta aos Ajustes. | ✅ 1.4 |
+| RF-TOUR-03 | De novo quando quiser | Ajustes › Sobre › "Como usar o Bambua" abre o passeio (TELA-TOUR); na última página, "Entendi" volta aos Ajustes. | ✅ 1.4 |
 | RF-TOUR-04 | Na língua e na moeda da pessoa | Frases, nomes e valores na língua e na moeda do app, em valores típicos de cada moeda (um almoço: R$ 32,50 · $12.50 · 12,50 € · ¥1,200 · ₩12,000 · ₹250). As frases de exemplo são entendidas pelo registro rápido daquela língua (conferido em teste). | ✅ 1.4 |
 | RF-TOUR-05 | Navegar | Deslizar para os lados ou tocar em "Próximo"; pontos mostram a página (o leitor de tela lê "Página 2 de 5"); o Voltar do celular volta uma página (na primeira, volta às boas-vindas ou aos Ajustes). | ✅ 1.4 |
 | RF-TOUR-06 | Animação que termina | Cada animação dura até cerca de 3 s, começa quando a página aparece, recomeça ao voltar a ela e para no quadro final: nada fica rodando sem parar. Com "Remover animações" do Android, aparece direto o quadro final (ACS-08). A ilustração é decorativa para o leitor de tela: o título e o texto dizem tudo. | ✅ 1.4 |
@@ -446,7 +446,7 @@ Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para 
 | ID | Requisito | Critério de aceite | Status |
 |---|---|---|---|
 | RF-DEV-01 | Ligar | 7 toques na versão; contagem regressiva a partir do 3º. | ✅ 1.3 |
-| RF-DEV-02 | Modo de teste | Banco `cryo-teste.db` e ajustes separados, com 4 meses de exemplo; faixa "Modo de teste" em todas as telas. | ✅ 1.3 |
+| RF-DEV-02 | Modo de teste | Banco `bambua-teste.db` e ajustes separados, com 4 meses de exemplo; faixa "Modo de teste" em todas as telas. | ✅ 1.3 |
 | RF-DEV-03 | Dados de verdade intocados | Lembretes e backup sempre nos dados de verdade; aviso de conta/dívida sai do modo de teste. | ✅ 1.3 |
 | RF-DEV-04 | Arquivos de exemplo | Todos os formatos; salvar numa pasta; abrir direto na importação. | ✅ 1.3 |
 | RF-DEV-05 | Relatório da leitura | Completo e anônimo; copiar e compartilhar o completo pedem confirmação. | ✅ 1.3 |
@@ -525,10 +525,10 @@ Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para 
 | DAD-04 | Tipos de movimentação: `EXPENSE`, `INCOME` (no cartão = estorno), `TRANSFER`, `CARD_PAYMENT` (com `invoiceYm`), `INVEST_IN`/`INVEST_OUT`, `GOAL_IN`/`GOAL_OUT`, `DEBT_IN` (não é receita). |
 | DAD-05 | Cartão: cada compra guarda `invoiceYm`; compra no dia do fechamento ou depois vai para a fatura seguinte (`CardMath.invoiceFor`); parcelado = uma movimentação por parcela, ligadas por `installmentGroup`. |
 | DAD-06 | Todas as contas (saldo, fatura, previsão, dívidas) saem do `Ledger`, nunca de consultas soltas. |
-| DAD-07 | Dados de verdade (`CryoApp.real`) e de teste nunca se misturam (RF-DEV-03, RF-BKP-11). |
+| DAD-07 | Dados de verdade (`BambuaApp.real`) e de teste nunca se misturam (RF-DEV-03, RF-BKP-11). |
 | DAD-08 | Datas sem ano: ano da data completa mais recente do arquivo, voltando um ano se cairiam mais de 31 dias depois. |
 | DAD-09 | Chave de importação: `a<conta>|<formato>.id:<FITID>` ou `c<cartão>|<formato>.h:<hash>`, `#n` para linhas repetidas. |
-| DAD-10 | Backup JSON `{"app":"Cryo","version":2,...}`; backups de todas as versões abrem (`Backup.import`); campo novo só aparece quando usado. |
+| DAD-10 | Backup JSON `{"app":"Bambua","version":2,...}`; backups de todas as versões abrem (`Backup.import`); campo novo só aparece quando usado. |
 
 ---
 
@@ -537,16 +537,16 @@ Pedido do Hanry (05/11/2026): uma explicação animada de como usar o app, para 
 O detalhe visual (paletas completas, imagens das telas) fica em [`docs/VISUAL.md`](VISUAL.md). Aqui ficam as regras que todo
 código segue.
 
-### 9.1 Direção visual 2.0 (1.4): organizado como app de banco, com as cores do Cryo
+### 9.1 Direção visual 2.0 (1.4): organizado como app de banco, com as cores do Bambua
 
 Referência: a organização do Nubank (cabeçalho colorido, atalhos redondos, seções planas separadas por linhas finas, muito
-espaço em branco, números grandes). **As cores são as do Cryo** (azul-gelo `#00677F`, gradiente da marca, Material You), nunca
+espaço em branco, números grandes). **As cores são as do Bambua** (azul-gelo `#00677F`, gradiente da marca, Material You), nunca
 roxo.
 
 | ID | Regra | Status |
 |---|---|---|
 | DS-DIR-01 | **Seções, não blocos**: conteúdo em seções planas separadas por uma linha fina; cartões (fundo próprio) só para o que é destaque ou aviso. | ✅ 1.4 |
-| DS-DIR-02 | **Cor com propósito**: a cor do Cryo no cabeçalho do Início, nos atalhos e nos destaques; verde e vermelho só para entrada, saída e alerta. | ✅ 1.4 |
+| DS-DIR-02 | **Cor com propósito**: a cor do Bambua no cabeçalho do Início, nos atalhos e nos destaques; verde e vermelho só para entrada, saída e alerta. | ✅ 1.4 |
 | DS-DIR-03 | **Atalhos à mão**: as ações mais usadas em círculos no topo do Início. | ✅ 1.4 |
 | DS-DIR-04 | **Uma pergunta por seção**: cada seção responde uma pergunta ("Como está o mês?") e o "›" leva ao detalhe. | ✅ 1.4 |
 | DS-DIR-05 | Todas as telas na direção 2.0 (piloto do Início aprovado em 04/11/2026). | ✅ 1.4 |
@@ -555,8 +555,8 @@ roxo.
 
 | ID | Regra |
 |---|---|
-| DS-COR-01 | Três fontes de cor: papel de parede (Material You, padrão no Android 12+), paleta "gelo" (`ui/theme/Theme.kt`) e cores de significado (`CryoTheme.colors`). Tabelas em VISUAL.md §2. |
-| DS-COR-02 | **Nunca cor fixa (`Color(0xFF…)`) numa tela**: sempre `MaterialTheme.colorScheme.*` ou `CryoTheme.colors.*`. Exceção: cores que a pessoa escolhe (paleta de 20 em `DefaultData.Palette`). Conferido por `PrdConformanceTest`. |
+| DS-COR-01 | Três fontes de cor: papel de parede (Material You, padrão no Android 12+), paleta "gelo" (`ui/theme/Theme.kt`) e cores de significado (`BambuaTheme.colors`). Tabelas em VISUAL.md §2. |
+| DS-COR-02 | **Nunca cor fixa (`Color(0xFF…)`) numa tela**: sempre `MaterialTheme.colorScheme.*` ou `BambuaTheme.colors.*`. Exceção: cores que a pessoa escolhe (paleta de 20 em `DefaultData.Palette`). Conferido por `PrdConformanceTest`. |
 | DS-COR-03 | Entrada verde com `+`; saída em listas na cor do texto com `−`, vermelha só nos resumos e quando estoura; nunca só a cor (sempre sinal, ícone ou texto). |
 | DS-COR-04 | Cabeçalho do Início: claro → `primary`/`onPrimary`; escuro → `primaryContainer`/`onPrimaryContainer`. |
 | DS-COR-05 | Modo de teste: `tertiaryContainer` + ícone de frasco, em qualquer lugar onde apareça. |
@@ -583,7 +583,7 @@ Estão em `ui/components/`. **Antes de criar um componente, procure aqui**; comp
 
 | ID | Componente | Para quê | Status |
 |---|---|---|---|
-| DS-COMP-01 | `CryoCard` | Destaque com fundo próprio (cantos 24). Na 2.0, só para destaques e avisos. | ✅ |
+| DS-COMP-01 | `BambuaCard` | Destaque com fundo próprio (cantos 24). Na 2.0, só para destaques e avisos. | ✅ |
 | DS-COMP-02 | `IconBadge` | Ícone de categoria/conta/cartão em círculo 40 dp com a cor da paleta. | ✅ |
 | DS-COMP-03 | `MoneyText` | Qualquer valor na moeda do app. Com `animate = true`, conta até o novo valor quando ele muda (DS-MOV-05). | ✅ · conta ✅ 1.4 |
 | DS-COMP-04 | `TxRow` | Linha de movimentação. | ✅ |
@@ -594,16 +594,16 @@ Estão em `ui/components/`. **Antes de criar um componente, procure aqui**; comp
 | DS-COMP-09 | `EmptyState` | Lista vazia com ação. | ✅ |
 | DS-COMP-10 | `AmountField` | Digitar valor (estilo caixa eletrônico). | ✅ |
 | DS-COMP-11 | `CategoryGrid` | Escolher categoria. | ✅ |
-| DS-COMP-12 | `CryoTopBar`, `ConfirmDialog`, `SwitchRow`, `ChoiceRow`, `DateChooser`, `Segmented`, `Stepper`, `SourceChips`, `FieldLabel`, choosers de cor/ícone/emoji | Peças de formulário e navegação. | ✅ |
+| DS-COMP-12 | `BambuaTopBar`, `ConfirmDialog`, `SwitchRow`, `ChoiceRow`, `DateChooser`, `Segmented`, `Stepper`, `SourceChips`, `FieldLabel`, choosers de cor/ícone/emoji | Peças de formulário e navegação. | ✅ |
 | DS-COMP-13 | Gráficos (`Charts.kt`) | Previsão, calendário, fluxo, rosca, barras; desenhados à mão, sem biblioteca. | ✅ |
-| DS-COMP-14 | **`CryoSection`** | Seção plana: título `titleMedium` + "›" (a seção inteira é tocável quando leva a outra tela), conteúdo, linha fina embaixo. Margem 20 dp. | ✅ 1.4 |
+| DS-COMP-14 | **`BambuaSection`** | Seção plana: título `titleMedium` + "›" (a seção inteira é tocável quando leva a outra tela), conteúdo, linha fina embaixo. Margem 20 dp. | ✅ 1.4 |
 | DS-COMP-15 | **`Shortcuts` / `Shortcut`** | Atalho redondo: círculo 64 dp `surfaceContainerHigh` com ícone 24 dp e rótulo `labelMedium` embaixo (até 2 linhas); fila com rolagem lateral. | ✅ 1.4 |
 | DS-COMP-16 | **`HomeHeader`** | Cabeçalho colorido do Início (DS-COR-04): saudação, olho, engrenagem, saldo em `displaySmall` e patrimônio. | ✅ 1.4 |
 | DS-COMP-17 | **`InfoCard`** | Aviso discreto: fundo `surfaceContainerLow`, cantos 16, ícone colorido pelo tipo (vermelho atrasado, âmbar vencendo), texto e "›". | ✅ 1.4 |
-| DS-COMP-18 | **`CryoListRow`** | Linha de lista plana: ícone à esquerda, título e subtítulo, valor ou ação à direita, toque opcional; conteúdo extra embaixo (barra de uso). Margem 20 dp. | ✅ 1.4 |
+| DS-COMP-18 | **`BambuaListRow`** | Linha de lista plana: ícone à esquerda, título e subtítulo, valor ou ação à direita, toque opcional; conteúdo extra embaixo (barra de uso). Margem 20 dp. | ✅ 1.4 |
 | DS-COMP-19 | **`HeroBlock`** | Destaque plano no topo das telas de detalhe (conta, cartão, dívida, investimento): valor principal em `displaySmall` e informações abaixo, sem cartão em volta. | ✅ 1.4 |
 | DS-COMP-20 | **`FlatItem`** | Item plano tocável das listas de Planejar, Dívidas e Análises, com opção de aparecer apagado (pago, arquivado). | ✅ 1.4 |
-| DS-COMP-21 | **`PageDots`** | Pontos de página (passeio): o da página atual vira uma pílula na cor do Cryo, com a largura animada; lido como "Página 2 de 5". | ✅ 1.4 |
+| DS-COMP-21 | **`PageDots`** | Pontos de página (passeio): o da página atual vira uma pílula na cor do Bambua, com a largura animada; lido como "Página 2 de 5". | ✅ 1.4 |
 | DS-COMP-22 | **`Motion`** (`ui/components/Motion.kt`) | Tempos, curvas e transições do DS-MOV num lugar só: transições de tela e de aba, `animateMoney`, `rememberAppear` (0 → 1 uma vez, ao aparecer), `pressScale`. Animação nova usa estas peças. | ✅ 1.4 |
 
 ### 9.6 Padrões de tela (DS-PAD)
@@ -611,7 +611,7 @@ Estão em `ui/components/`. **Antes de criar um componente, procure aqui**; comp
 | ID | Padrão |
 |---|---|
 | DS-PAD-01 | **Tela de aba**: título grande ou cabeçalho; conteúdo rolando; barra de abas. Início: DS-COMP-16 + DS-COMP-15 + seções DS-COMP-14. |
-| DS-PAD-02 | **Tela interna**: `CryoTopBar` com voltar; ação principal fixa embaixo (`Surface` com `tonalElevation = 3.dp` + botão 56 dp, `navigationBarsPadding()` e `imePadding()`). |
+| DS-PAD-02 | **Tela interna**: `BambuaTopBar` com voltar; ação principal fixa embaixo (`Surface` com `tonalElevation = 3.dp` + botão 56 dp, `navigationBarsPadding()` e `imePadding()`). |
 | DS-PAD-03 | **Edição rápida**: `ModalBottomSheet` aberto por inteiro, título `titleLarge`, botão principal e "Cancelar" contornado. |
 | DS-PAD-04 | **Passo a passo**: círculo 64 dp com ícone, título `headlineSmall`, texto, cartões, botão fixo. |
 | DS-PAD-05 | **Confirmação**: título em pergunta, consequência, botão com o verbo. |
@@ -627,7 +627,7 @@ Estão em `ui/components/`. **Antes de criar um componente, procure aqui**; comp
 
 ### 9.8 Movimento (DS-MOV)
 
-Pedido do Hanry (05/11/2026): animações suaves ao navegar e usar o Cryo. **Direção**: o movimento é suave e tem propósito:
+Pedido do Hanry (05/11/2026): animações suaves ao navegar e usar o Bambua. **Direção**: o movimento é suave e tem propósito:
 mostra de onde a tela veio, para onde foi e o que mudou; nunca enfeita, nunca faz a pessoa esperar.
 
 | ID | Regra | Status |
@@ -657,7 +657,7 @@ mostra de onde a tela veio, para onde foi e o que mudou; nunca enfeita, nunca fa
 | TXT-06 | Plural certo ("1 movimentação" / "2 movimentações"). |
 | TXT-07 | Dinheiro no formato da língua e da moeda (RF-MOE-04); com sinal, `+` e `−` (menos de verdade) antes do valor, com espaço que não quebra; resumido (RF-MOE-06); escondido com o símbolo da moeda e `••••`. Tudo em `domain/Format.kt`. Exemplo em pt-BR: `R$ 1.234,56`, `− R$ 10,00`, `R$ 1,2 mil`, `R$ ••••`. |
 | TXT-08 | Datas no jeito da língua (RF-LNG-05). Em pt-BR: "Segunda-feira, 5 de outubro", "05/10", "05/10/2025", "vence em 5 dias", "hoje", "amanhã". |
-| TXT-09 | Tradução: a base é `values/strings.xml` (pt-BR). Mesmo tom em todas as línguas (próximo, simples, sem jargão; tratamento informal onde é o costume: "tú", "du", "tu"; formal-cortês no japonês, coreano e hindi). Nome "Cryo" e slogan traduzidos pelo sentido. |
+| TXT-09 | Tradução: a base é `values/strings.xml` (pt-BR). Mesmo tom em todas as línguas (próximo, simples, sem jargão; tratamento informal onde é o costume: "tú", "du", "tu"; formal-cortês no japonês, coreano e hindi). Nome "Bambua" e slogan traduzidos pelo sentido. |
 
 ### 10.2 Acessibilidade (ACS)
 
@@ -733,11 +733,11 @@ Uma mudança só está pronta quando **tudo** abaixo é verdade:
 1. Subir `versionCode`/`versionName`; `CHANGELOG.md` (inglês) e `docs/CHANGELOG.pt-BR.md`; changelogs do fastlane nas 10 línguas.
 2. Testes passando; commit com a identidade pública.
 3. APK de clone limpo (PRC-06) e entregar ao Hanry.
-4. Com o "pode publicar": merge em `main`, push, Release `vX.Y` com o arquivo **exatamente** `Cryo-X.Y.apk`. As notas da
+4. Com o "pode publicar": merge em `main`, push, Release `vX.Y` com o arquivo **exatamente** `Bambua-X.Y.apk`. As notas da
    Release saem em inglês primeiro e depois em português (RF-LNG-09). **Primeiro o push, depois a Release**: a etiqueta
    `vX.Y` precisa apontar para o commit do APK (no site, "Target" = o branch da versão). Uma Release criada antes do push
    prende a etiqueta no código antigo, e o F-Droid compilaria a versão errada (aconteceu com a 1.3 e a 1.4, corrigido em 06/11/2026).
-5. F-Droid: a receita (`docs/fdroid/io.github.h3yk0.cryo.yml`) acha a tag sozinha. **Mudou a receita** (ex.: licença na 1.4)?
+5. Play: as notas da versão (`fastlane/metadata/android/<língua>/changelogs/`) e as imagens das telas acompanham a versão publicada.
    Abrir merge request no fdroiddata com a mudança.
 6. Imagens da loja (`fastlane/`) geradas de novo quando o visual muda (`StoreScreenshotsTest` e `StoreAssetsTest` com `-PstoreAssets=true`).
 7. Fechamento (PRC-01, passo 10).
@@ -814,7 +814,7 @@ Regra nova que dá para conferir sozinha **entra nesse teste**.
 | 1.1 | ✅ 02/10/2026 | Dívidas, arquivo, compilação reproduzível. |
 | 1.2 | ✅ 03/10/2026 | Backup automático (pasta e nuvem). |
 | 1.3 | ✅ 06/11/2026 (GitHub) | Importar extrato, modo desenvolvedor, correções de bloqueio. |
-| **1.4** | ✅ 06/11/2026 (GitHub; F-Droid pela etiqueta) | **AGPL** (RNF-LIC-01) · **PRD e conformidade** (PRC-01..10) · **Direção visual 2.0** em todas as telas (DS-DIR-01..05, RF-INI-11..17) · **Mais fácil**: 4 abas (RF-INI-14), atalhos, restaurar na apresentação (RF-BOA-06) · **10 línguas** (RF-LNG) e **moeda do país** (RF-MOE), frases nas 10 línguas (RF-REG-09), extratos de outros países (RF-IMP-21) · Bancos do Hanry (RF-IMP-20) · **Passeio animado** "Como usar o Cryo" (RF-TOUR) · **Movimento** em todo o app (DS-MOV) · **GitHub nas 10 línguas**, inglês como principal (RF-LNG-09, RF-LNG-10). |
+| **1.4** | ✅ 06/11/2026 (GitHub; F-Droid pela etiqueta) | **AGPL** (RNF-LIC-01) · **PRD e conformidade** (PRC-01..10) · **Direção visual 2.0** em todas as telas (DS-DIR-01..05, RF-INI-11..17) · **Mais fácil**: 4 abas (RF-INI-14), atalhos, restaurar na apresentação (RF-BOA-06) · **10 línguas** (RF-LNG) e **moeda do país** (RF-MOE), frases nas 10 línguas (RF-REG-09), extratos de outros países (RF-IMP-21) · Bancos do Hanry (RF-IMP-20) · **Passeio animado** "Como usar o Bambua" (RF-TOUR) · **Movimento** em todo o app (DS-MOV) · **GitHub nas 10 línguas**, inglês como principal (RF-LNG-09, RF-LNG-10). |
 | 1.5 | 🔵 | Widgets (RF-WID-01), notificações especiais e sons (RF-NOT-04). |
 
 ## 13. Glossário
@@ -827,4 +827,4 @@ Regra nova que dá para conferir sozinha **entra nesse teste**.
 | Modo de teste | Banco de dados separado com dados de exemplo, para testar sem mexer nos dados de verdade. |
 | Compilação reproduzível | Qualquer pessoa compila o mesmo código e chega ao mesmo APK, byte a byte. |
 | AGPL | GNU Affero General Public License: licença livre; quem distribuir versões modificadas precisa liberar o código. |
-| Moeda do app | A única moeda em que o Cryo mostra todos os valores (RF-MOE-01). |
+| Moeda do app | A única moeda em que o Bambua mostra todos os valores (RF-MOE-01). |
