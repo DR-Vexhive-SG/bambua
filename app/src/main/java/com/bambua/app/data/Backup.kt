@@ -122,7 +122,7 @@ object Backup {
     /** Lê um backup (de qualquer versão do Bambua). Lança exceção com mensagem amigável se o arquivo não for do Bambua. */
     fun import(json: String): Restored {
         val root = try { JSONObject(json) } catch (e: Exception) { throw IllegalArgumentException(Res.s(R.string.backup_invalid_file)) }
-        // "Cryo": copia de seguridad del upstream, aceptada para migración.
+        // Marca de las copias de la versión anterior: aceptada para migrar.
         val appMarca = root.optString("app")
         if (appMarca != "Bambua" && appMarca != "Cryo") throw IllegalArgumentException(Res.s(R.string.backup_not_bambua_file))
         val version = root.optInt("version", 1)

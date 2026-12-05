@@ -1410,7 +1410,7 @@
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">即将推出</string>
     <string name="saldito_concepto">你的助手：用你的话提出请求，它给出改动建议，由你决定。没有 Saldito，应用照常工作。</string>
-    <string name="settings_basado_en_cryo">基于 Hanry Franco（H3yK0）的 Cryo。许可证：GNU AGPL-3.0。</string>
+    <string name="settings_credito_agpl">基于 Hanry Franco（H3yK0）的项目。许可证：GNU AGPL-3.0。</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
     <string name="txs_empty_line">还没有记录 — 记下第一笔吧</string>

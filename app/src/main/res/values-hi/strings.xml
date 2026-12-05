@@ -1436,7 +1436,7 @@
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">जल्द आ रहा है</string>
     <string name="saldito_concepto">आपका सहायक: आप अपने शब्दों में कहते हैं, वह बदलाव सुझाता है और फ़ैसला आप करते हैं। सैल्डिटो के बिना ऐप वैसे ही चलता है।</string>
-    <string name="settings_basado_en_cryo">Hanry Franco (H3yK0) के Cryo पर आधारित। लाइसेंस: GNU AGPL-3.0।</string>
+    <string name="settings_credito_agpl">Hanry Franco (H3yK0) के प्रोजेक्ट पर आधारित। लाइसेंस: GNU AGPL-3.0।</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
     <string name="txs_empty_line">अभी कोई आंदोलन नहीं — पहला दर्ज करें</string>

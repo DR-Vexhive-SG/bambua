@@ -479,7 +479,7 @@ class AutoBackupTest {
 
         // um bambua-backup.json que não é do Bambua: na pasta, ninguém perguntou antes, então pergunta agora
         put(BackupPolicy.SINGLE_NAME, "minhas anotações", 1)
-        assertEquals(PlaceCheck.CantRead(BackupErrors.NOT_CRYO), runner.inspect(BackupTarget.FOLDER, tree, FolderMode.REPLACE))
+        assertEquals(PlaceCheck.CantRead(BackupErrors.NOT_BAMBUA), runner.inspect(BackupTarget.FOLDER, tree, FolderMode.REPLACE))
 
         // pasta sem backups do Bambua
         listOf("bambua-backup-2026-09-01.json", "bambua-backup-2026-10-01-030000.json", "bambua-backup (1).json", BackupPolicy.SINGLE_NAME)

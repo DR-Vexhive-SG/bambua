@@ -42,6 +42,7 @@ import com.bambua.app.ui.components.LocalSettings
 import com.bambua.app.ui.screens.CardDetailScreen
 import com.bambua.app.ui.screens.InsightsScreen
 import com.bambua.app.ui.screens.PlanScreen
+import com.bambua.app.ui.screens.SalditoScreen
 import com.bambua.app.ui.screens.TourExamples
 import com.bambua.app.ui.theme.BambuaTheme
 import com.bambua.app.ui.tx.TxDraft
@@ -59,13 +60,13 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * RF-LNG-10: as imagens das telas na página da loja (F-Droid) e no README de cada língua (RF-LNG-09), com os dados de
+ * RF-LNG-10: as imagens das telas na página da loja e no README de cada língua (RF-LNG-09), com os dados de
  * exemplo na língua e na moeda de cada país. Saem em `fastlane/metadata/android/<língua>/images/phoneScreenshots/`.
  * Só roda quando pedido:  ./gradlew testDebugUnitTest --tests '*StoreScreenshotsTest' -PstoreAssets=true
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], application = TestApp::class, qualifiers = "+w360dp-h780dp-xhdpi")
+@Config(sdk = [35], application = TestApp::class, qualifiers = "+w360dp-h640dp-xhdpi")
 class StoreScreenshotsTest {
     private lateinit var c: AppContainer
     private val day = LocalDate.of(2026, 9, 25)
@@ -135,7 +136,8 @@ class StoreScreenshotsTest {
         shot(3) { InsightsScreen() }
         shot(4) { PlanScreen(0) }
         shot(5) { CardDetailScreen(1) }
-        shot(6, dark = true) { BambuaRoot(null) }
+        shot(6) { SalditoScreen() }
+        shot(7, dark = true) { BambuaRoot(null) }
     }
 
     @Test fun portugues() = shots("pt-BR")

@@ -677,7 +677,7 @@ class AutoBackupRunner(
                     is Parsed.Ok -> if (differs(p.restored)) return@withContext found(p.restored, true)
                     is Parsed.Broken -> return@withContext PlaceCheck.CantRead(p.reason)
                     // Na nuvem, o seletor do Android já perguntou se podia substituir esse arquivo; na pasta, não.
-                    Parsed.NotBambua -> if (t == BackupTarget.FOLDER) return@withContext PlaceCheck.CantRead(BackupErrors.NOT_CRYO)
+                    Parsed.NotBambua -> if (t == BackupTarget.FOLDER) return@withContext PlaceCheck.CantRead(BackupErrors.NOT_BAMBUA)
                 }
             }
         }
@@ -716,7 +716,7 @@ object BackupErrors {
     val CANT_READ: String get() = Res.s(R.string.backup_err_cant_read)
     val NEWER: String get() = Res.s(R.string.backup_err_newer)
     val DAMAGED: String get() = Res.s(R.string.backup_err_damaged)
-    val NOT_CRYO: String get() = Res.s(R.string.backup_err_not_bambua)
+    val NOT_BAMBUA: String get() = Res.s(R.string.backup_err_not_bambua)
     val CANT_OPEN_FOLDER: String get() = Res.s(R.string.backup_err_cant_open_folder)
     val READ_DATA: String get() = Res.s(R.string.backup_err_read_data)
     val CANT_CHECK: String get() = Res.s(R.string.backup_err_cant_check)

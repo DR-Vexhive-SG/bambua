@@ -1410,7 +1410,7 @@
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">곧 만나요</string>
     <string name="saldito_concepto">당신의 도우미: 당신의 말로 요청하면 변경을 제안하고 결정은 당신이 합니다. Saldito가 없어도 앱은 그대로 작동합니다.</string>
-    <string name="settings_basado_en_cryo">Hanry Franco(H3yK0)의 Cryo 기반. 라이선스: GNU AGPL-3.0.</string>
+    <string name="settings_credito_agpl">Hanry Franco(H3yK0)의 프로젝트 기반. 라이선스: GNU AGPL-3.0.</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
     <string name="txs_empty_line">아직 내역이 없어요 — 첫 기록을 남겨 보세요</string>

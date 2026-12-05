@@ -1561,7 +1561,7 @@
     <string name="saldito_titulo">Saldito</string>
     <string name="saldito_proximamente">Em breve</string>
     <string name="saldito_concepto">Seu assistente: você pede com suas palavras, ele propõe as mudanças e você decide. Sem o Saldito, o app funciona igual.</string>
-    <string name="settings_basado_en_cryo">Baseado em Cryo, de Hanry Franco (H3yK0). Licença GNU AGPL-3.0.</string>
+    <string name="settings_credito_agpl">Baseado no projeto de Hanry Franco (H3yK0). Licença GNU AGPL-3.0.</string>
 
     <!-- T5.5: estados vacíos ilustrados con Saldito (Coach, v0.2). -->
     <string name="txs_empty_line">Ainda não há lançamentos — registre o primeiro</string>

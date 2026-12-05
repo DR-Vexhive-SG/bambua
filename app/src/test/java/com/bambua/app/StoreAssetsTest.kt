@@ -80,7 +80,7 @@ import java.io.FileOutputStream
 import java.time.LocalDate
 
 /**
- * Gera o ícone e o banner da página do app no F-Droid (pasta fastlane/).
+ * Gera o ícone e o banner da página do app na loja, em cada língua (pasta fastlane/).
  * Só roda quando pedido:  ./gradlew testDebugUnitTest --tests '*StoreAssetsTest' -PstoreAssets=true
  */
 @RunWith(RobolectricTestRunner::class)
@@ -117,14 +117,37 @@ class StoreAssetsTest {
         FileOutputStream(File(images, "icon.png")).use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Config(qualifiers = "+w1024dp-h500dp-mdpi")
-    @Test fun bannerEn() = banner(images, "Your money, crystal clear.", "Personal finance · voice entry · works offline")
+    /** Banner da loja em cada língua, com o lema do README daquela língua. */
+    private data class Banner(val store: String, val tagline: String, val sub: String)
 
-    @Config(qualifiers = "+w1024dp-h500dp-mdpi")
-    @Test fun bannerPt() = banner(
-        File("../fastlane/metadata/android/pt-BR/images"),
-        "Seu dinheiro, claro como gelo.", "Finanças pessoais · registro por voz · sem internet",
+    private val banners = listOf(
+        Banner("en-US", "Your money, clear and in order.", "Personal finance · voice entry · data on your phone"),
+        Banner("pt-BR", "Seu dinheiro, claro e em ordem.", "Finanças pessoais · registro por voz · dados no seu celular"),
+        Banner("es-ES", "Tu dinero, claro y en orden.", "Finanzas personales · registro por voz · datos en tu teléfono"),
+        Banner("fr-FR", "Votre argent, clair et en ordre.", "Finances personnelles · saisie vocale · données sur votre téléphone"),
+        Banner("de-DE", "Dein Geld, klar und in Ordnung.", "Persönliche Finanzen · Spracheingabe · Daten auf deinem Handy"),
+        Banner("it-IT", "I tuoi soldi, chiari e in ordine.", "Finanze personali · inserimento vocale · dati sul tuo telefono"),
+        Banner("ja-JP", "お金のことが、はっきり整理されてわかる。", "家計管理 · 音声入力 · データは端末の中に"),
+        Banner("ko-KR", "내 돈, 명확하고 정돈되게.", "가계 관리 · 음성 입력 · 데이터는 내 폰에"),
+        Banner("zh-CN", "你的钱，清楚又有条理。", "个人记账 · 语音记录 · 数据留在手机里"),
+        Banner("hi-IN", "आपका पैसा, साफ और व्यवस्थित।", "पर्सनल फ़ाइनेंस · आवाज़ से एंट्री · डेटा आपके फ़ोन में"),
     )
+
+    private fun banner(store: String) {
+        val b = banners.first { it.store == store }
+        banner(File("../fastlane/metadata/android/$store/images"), b.tagline, b.sub)
+    }
+
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerEn() = banner("en-US")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerPt() = banner("pt-BR")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerEs() = banner("es-ES")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerFr() = banner("fr-FR")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerDe() = banner("de-DE")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerIt() = banner("it-IT")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerJa() = banner("ja-JP")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerKo() = banner("ko-KR")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerZh() = banner("zh-CN")
+    @Config(qualifiers = "+w1024dp-h500dp-mdpi") @Test fun bannerHi() = banner("hi-IN")
 
     private fun banner(dir: File, tagline: String, sub: String) {
         dir.mkdirs()
@@ -132,7 +155,7 @@ class StoreAssetsTest {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Brush.linearGradient(listOf(Color(0xFF0A4F66), Color(0xFF29B6D6)), Offset.Zero, Offset.Infinite)),
+                    .background(Brush.linearGradient(listOf(Color(0xFF0A2540), Color(0xFF1FA36B)), Offset.Zero, Offset.Infinite)),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Row(Modifier.padding(horizontal = 72.dp), verticalAlignment = Alignment.CenterVertically) {
