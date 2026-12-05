@@ -9,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
@@ -198,8 +200,10 @@ class QuickConfirmSheetTest {
         assertEquals(RejectReason.UNKNOWN_ACCOUNT, r.rejected.single().reason)
 
         Wrap { QuickConfirmContent(p, r, onCancel = {}, onApplied = {}) }
-        val motivo = Res.s(R.string.saldito_confirmar_motivo, RejectReason.UNKNOWN_ACCOUNT.name)
+        // El motivo va en palabras, no como nombre de enum (MEDIDO 2026-12-05: mostraba UNKNOWN_ACCOUNT).
+        val motivo = Res.s(R.string.saldito_confirmar_motivo, Res.s(R.string.saldito_rechazo_referencia))
         compose.onNodeWithText(motivo, substring = true).assertExists()
+        compose.onAllNodesWithText(RejectReason.UNKNOWN_ACCOUNT.name, substring = true).assertCountEquals(0)
         compose.onNodeWithText(Res.s(R.string.saldito_confirmar_rechazadas)).assertExists()
         compose.onNodeWithText(botonAplicar).assertIsNotEnabled()
     }

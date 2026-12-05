@@ -42,6 +42,7 @@ import com.bambua.app.data.SalditoException
 import com.bambua.app.data.PlayBilling
 import com.bambua.app.data.SalditoLocal
 import com.bambua.app.data.SalditoPlanSync
+import com.bambua.app.data.SalditoProfilePrefs
 import com.bambua.app.data.findActivity
 import com.bambua.app.data.SalditoSubscription
 import com.bambua.app.data.SalditoTimeoutException
@@ -53,10 +54,12 @@ import com.bambua.app.domain.Res
 import com.bambua.app.domain.SalditoBilling
 import com.bambua.app.domain.SalditoGateway
 import com.bambua.app.domain.SalditoMetricsCalculator
+import com.bambua.app.domain.SalditoProfileInference
 import com.bambua.app.domain.SalditoState
 import com.bambua.app.domain.SalditoStateEvaluator
 import com.bambua.app.domain.SalditoTone
 import com.bambua.app.domain.ValidationResult
+import com.bambua.app.domain.conCuentaPorDefecto
 import com.bambua.app.ui.LocalNav
 import com.bambua.app.ui.Routes
 import com.bambua.app.ui.components.BambuaCard
@@ -65,6 +68,7 @@ import com.bambua.app.ui.components.LocalContainer
 import com.bambua.app.ui.components.LocalSettings
 import com.bambua.app.ui.components.QuickConfirmSheet
 import com.bambua.app.ui.components.motivoDeRechazo
+import com.bambua.app.ui.components.motivoLegible
 import com.bambua.app.ui.components.rememberLedger
 import com.bambua.app.ui.tx.LoadingBox
 import java.io.IOException
@@ -89,6 +93,9 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
     var problem by remember { mutableStateOf<SalditoProblem?>(null) }
     var proposal by remember { mutableStateOf<Proposal?>(null) }
     var result by remember { mutableStateOf<ValidationResult?>(null) }
+    // Respuesta del motor cuando no propone cambios: preguntas («¿me alcanza para…?») se contestan con
+    // el resumen y los datos del teléfono. Antes ese texto se tiraba y solo salía «nada que aplicar».
+    var answer by remember { mutableStateOf<String?>(null) }
     var cupos by remember { mutableStateOf(SalditoSubscription.cupos(ctx)) }
 
     // Al entrar, el teléfono se pone de acuerdo con Play: si la suscripción ya venció, el plan (y sus
@@ -133,19 +140,27 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
         problem = null
         proposal = null
         result = null
+        answer = null
         c.launch {
             try {
                 val snap = c.repo.loadOnce()
                 val ledger = Ledger(snap, l.today)
                 val facts = SalditoLocal.facts(snap, ledger, settings.salditoThresholds)
+                val tone = if (settings.colombianTone) SalditoTone.COLOMBIAN else SalditoTone.NEUTRAL
+                // Perfil inferido de la conducta local (R6, D5 b): viaja efímero y es `null` mientras
+                // no haya datos suficientes. Nunca se inventa un rasgo para tener algo que mandar.
+                val perfil = SalditoProfileInference.infer(
+                    snap, l.today, tone, SalditoProfilePrefs.muted(ctx),
+                )
                 val p = gw.propose(
                     SalditoLocal.request(
                         intent = texto,
                         facts = facts,
                         catalog = SalditoLocal.catalog(snap, settings.defaultAccountId),
-                        tone = if (settings.colombianTone) SalditoTone.COLOMBIAN else SalditoTone.NEUTRAL,
+                        tone = tone,
+                        profile = perfil,
                     ),
-                )
+                ).conCuentaPorDefecto(SalditoLocal.defaultAccountId(snap, settings.defaultAccountId))
                 val restante = SalditoSubscription.consumir(ctx)
                 if (restante == null) {
                     problem = SalditoProblem.QUOTA
@@ -153,14 +168,21 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                 }
                 cupos = restante
                 val validado = ProposalValidator(ledger).validate(p)
-                result = validado
-                // El validador puede descartar la propuesta entera (p. ej. sin confirmación humana):
-                // la hoja no se abre vacía, se dice el motivo.
-                if (validado.proposalRejected != null) {
-                    problem = SalditoProblem.REJECTED(validado.proposalRejected)
+                // Una pregunta no trae ops: el motor la contesta en `summary` con los datos del
+                // teléfono. Eso no es una propuesta descartada y no se muestra como error.
+                val dicho = p.summary?.trim().orEmpty()
+                if (p.ops.isEmpty() && dicho.isNotEmpty()) {
+                    answer = dicho
                 } else {
-                    proposal = p
-                    if (p.ops.isEmpty()) problem = SalditoProblem.NOTHING_TO_DO
+                    result = validado
+                    // El validador puede descartar la propuesta entera (p. ej. sin confirmación
+                    // humana): la hoja no se abre vacía, se dice el motivo.
+                    val rechazo = validado.proposalRejected
+                    when {
+                        rechazo != null -> problem = SalditoProblem.REJECTED(rechazo)
+                        p.ops.isEmpty() -> problem = SalditoProblem.NOTHING_TO_DO
+                        else -> proposal = p
+                    }
                 }
             } catch (e: SalditoException) {
                 problem = when (e.status) {
@@ -248,6 +270,20 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                 }
             }
 
+            answer?.let { texto ->
+                BambuaCard(Modifier.padding(top = 16.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(texto, style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            Res.s(R.string.saldito_respuesta_nota),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
+                }
+            }
+
             problem?.let { p ->
                 BambuaCard(Modifier.padding(top = 16.dp)) {
                     Column(Modifier.padding(14.dp)) {
@@ -281,8 +317,13 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            TextButton(onClick = { nav.go(Routes.SALDITO_PLAN) }) {
-                Text(Res.s(R.string.saldito_plan_ver))
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { nav.go(Routes.SALDITO_PLAN) }) {
+                    Text(Res.s(R.string.saldito_plan_ver))
+                }
+                TextButton(onClick = { nav.go(Routes.SALDITO_PROFILE) }) {
+                    Text(Res.s(R.string.saldito_perfil_ver))
+                }
             }
 
             Spacer(Modifier.height(8.dp))
@@ -344,7 +385,8 @@ private fun mensaje(p: SalditoProblem, cupos: com.bambua.app.data.SalditoCupos):
     SalditoProblem.NOTHING_TO_DO -> Res.s(R.string.saldito_nada_que_hacer)
     SalditoProblem.QUOTA -> Res.s(R.string.saldito_cupos_agotados, cupos.limit)
     SalditoProblem.SERVER_QUOTA -> Res.s(R.string.saldito_cupos_servidor)
-    is SalditoProblem.REJECTED -> Res.s(R.string.saldito_propuesta_descartada, p.reason.name)
+    is SalditoProblem.REJECTED ->
+        Res.s(R.string.saldito_propuesta_descartada, motivoLegible(p.reason))
     is SalditoProblem.FAILED -> Res.s(R.string.saldito_error, p.detail.ifBlank { "?" })
 }
 

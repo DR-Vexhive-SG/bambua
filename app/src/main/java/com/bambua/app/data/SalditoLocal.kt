@@ -19,6 +19,7 @@ import com.bambua.app.domain.SalditoCatalogEntry
 import com.bambua.app.domain.SalditoChannel
 import com.bambua.app.domain.SalditoFacts
 import com.bambua.app.domain.SalditoMetricsCalculator
+import com.bambua.app.domain.SalditoProfile
 import com.bambua.app.domain.SalditoProposeRequest
 import com.bambua.app.domain.SalditoStateEvaluator
 import com.bambua.app.domain.SalditoThresholds
@@ -53,6 +54,16 @@ object SalditoLocal {
             streakDays = HabitStreak.streakOf(snapshot.txs, ledger.today),
         )
     }
+
+    /**
+     * Cuenta que la app considera principal: la elegida en Ajustes o, si no hay, la primera del
+     * catálogo (mismo orden que [catalog]). Sirve para completar el `accountRef` que el motor omite
+     * (`Proposal.conCuentaPorDefecto`); no se envía al servidor.
+     */
+    fun defaultAccountId(snapshot: Snapshot, configured: Long?): Long? =
+        configured?.takeIf { id -> snapshot.accounts.any { it.id == id && !it.archived } }
+            ?: snapshot.accounts.filter { !it.archived }
+                .sortedWith(compareBy({ it.sortOrder }, { it.id })).firstOrNull()?.id
 
     /**
      * Catálogo minimizado (ARQUITECTURA-SALDITO §6, D2 y D5):
@@ -119,6 +130,7 @@ object SalditoLocal {
         facts: SalditoFacts,
         catalog: SalditoCatalog,
         tone: SalditoTone,
+        profile: SalditoProfile? = null,
     ): SalditoProposeRequest = SalditoProposeRequest(
         contextVersion = "${facts.asOf}-${facts.hashCode().toUInt().toString(16)}",
         intent = intent,
@@ -127,6 +139,7 @@ object SalditoLocal {
         tone = tone,
         catalog = catalog,
         facts = facts,
+        profile = profile,
     )
 
     /**

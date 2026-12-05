@@ -215,3 +215,30 @@ data class Proposal(
     /** Cifras del contexto local que el motor recibió (hechos agregados), en centavos. */
     val factsCents: List<Long> = emptyList(),
 )
+
+/**
+ * Completa la cuenta que el motor omitió en un gasto o un ingreso, con la cuenta principal del
+ * teléfono (`SalditoLocal.defaultAccountId`).
+ *
+ * MEDIDO 2026-12-05 con el motor real: a «gaste 23.000 en taxi» el modelo devolvió `categoryRef` y
+ * **ningún** `accountRef`; el validador descartaba el gasto entero con `MISSING_FIELD` y el usuario
+ * veía «Saldito propone 1 cambio · Descartadas por el validador». La cuenta no es un dato que haya
+ * que inventar: es la que el usuario ya eligió como principal y la hoja de confirmación la muestra
+ * antes de aplicar, así que rellenarla no oculta nada. Si no hay cuenta por defecto, la op se queda
+ * como vino y el validador la rechaza con su motivo.
+ */
+fun Proposal.conCuentaPorDefecto(accountId: Long?): Proposal {
+    if (accountId == null) return this
+    var cambiada = false
+    val completas = ops.map { op ->
+        val hueco = op is OpAddTransaction && op.accountId == null && op.cardId == null &&
+            (op.txType == TxType.EXPENSE || op.txType == TxType.INCOME)
+        if (hueco) {
+            cambiada = true
+            (op as OpAddTransaction).copy(accountId = accountId)
+        } else {
+            op
+        }
+    }
+    return if (cambiada) copy(ops = completas) else this
+}

@@ -151,6 +151,12 @@ class SalditoScreenTest {
     @Test fun motorSinSuscripcionSeExplicaComoEstado() {
         Wrap(gateway { throw SalditoException(402, "subscription required") })
         peticionEnviada("gasté 23.000 en transporte")
+        // La llamada al motor corre en su propia corrutina: se espera el estado, no el reloj. En la
+        // corrida completa este test fallaba de forma intermitente por leer antes de que llegara el 402.
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(Res.s(R.string.saldito_sin_suscripcion), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText(useUnmergedTree = true, text = Res.s(R.string.saldito_sin_suscripcion)).assertExists()
     }
 
@@ -264,8 +270,9 @@ class SalditoScreenTest {
             },
         )
         peticionEnviada("gasté 23.000 en transporte")
+        // El motivo se dice en palabras (2026-12-05): antes acá aparecía «NO_CONFIRMATION".
         compose.onNodeWithText(
-            Res.s(R.string.saldito_propuesta_descartada, com.bambua.app.domain.RejectReason.NO_CONFIRMATION.name),
+            Res.s(R.string.saldito_propuesta_descartada, Res.s(R.string.saldito_rechazo_sin_confirmar)),
             useUnmergedTree = true,
         ).assertExists()
         // La hoja vacía no se abre: no hay un «Aplicar cambios» deshabilitado sin explicación.
@@ -336,5 +343,19 @@ class SalditoScreenTest {
                 Res.s(R.string.saldito_motivo_importe), substring = true, useUnmergedTree = true,
             ).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test fun unaPreguntaSeRespondeConElResumenYNoAbreLaHoja() {
+        // MEDIDO con el motor real (2026-12-05): a «¿me alcanza para gastar 200.000 en un celular?»
+        // el backend devuelve ops vacías y la respuesta en `summary`. Antes ese texto se tiraba.
+        val respuesta = "No te alcanza: tu balance de la semana es 150.000 y el celular cuesta 200.000."
+        Wrap(gateway { Proposal("prop-resp", emptyList(), summary = respuesta) })
+        peticionEnviada("¿me alcanza para gastar 200.000 en un celular?")
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(respuesta, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(respuesta, useUnmergedTree = true).assertExists()
+        compose.onAllNodesWithText(Res.s(R.string.saldito_confirmar_titulo), useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithText(Res.s(R.string.saldito_nada_que_hacer), useUnmergedTree = true).assertCountEquals(0)
     }
 }

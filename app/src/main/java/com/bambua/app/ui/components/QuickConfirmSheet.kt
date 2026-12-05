@@ -57,11 +57,37 @@ import com.bambua.app.domain.ValidationResult
 
 /** Motivo legible de un rechazo: el importe inventado se explica en palabras, el resto por su código. */
 fun motivoDeRechazo(r: Rejection): String =
-    if (r.reason == RejectReason.AMOUNT_NOT_IN_SOURCE) {
-        Res.s(R.string.saldito_motivo_importe)
-    } else {
-        Res.s(R.string.saldito_confirmar_motivo, r.reason.name)
-    }
+    Res.s(R.string.saldito_confirmar_motivo, motivoLegible(r.reason))
+
+/**
+ * El motivo en palabras del usuario. Nunca el nombre del enum: hasta el 2026-12-05 la pantalla
+ * mostraba «Motivo: MISSING_FIELD», que no le dice nada a nadie (MEDIDO en el emulador).
+ */
+fun motivoLegible(reason: RejectReason): String = when (reason) {
+    RejectReason.AMOUNT_NOT_IN_SOURCE -> R.string.saldito_motivo_importe
+    RejectReason.MISSING_FIELD -> R.string.saldito_rechazo_dato_faltante
+    RejectReason.MISSING_CONFIRM_TEXT, RejectReason.CONFIRM_TEXT_TOO_SHORT -> R.string.saldito_rechazo_confirmacion
+    RejectReason.AMOUNT_NOT_POSITIVE, RejectReason.AMOUNT_TOO_LARGE -> R.string.saldito_rechazo_importe
+    RejectReason.INVALID_DATE -> R.string.saldito_rechazo_fecha
+    RejectReason.INVALID_TX_TYPE -> R.string.saldito_rechazo_tipo
+    RejectReason.INVALID_INSTALLMENTS -> R.string.saldito_rechazo_cuotas
+    RejectReason.INVALID_DAY -> R.string.saldito_rechazo_dia
+    RejectReason.SAME_ACCOUNT -> R.string.saldito_rechazo_misma_cuenta
+    RejectReason.UNKNOWN_ACCOUNT,
+    RejectReason.UNKNOWN_CARD,
+    RejectReason.UNKNOWN_CATEGORY,
+    RejectReason.UNKNOWN_GOAL,
+    RejectReason.UNKNOWN_DEBT,
+    RejectReason.UNKNOWN_TX,
+    -> R.string.saldito_rechazo_referencia
+    RejectReason.CATEGORY_NOT_EXPENSE -> R.string.saldito_rechazo_categoria
+    RejectReason.NOTHING_TO_EDIT -> R.string.saldito_rechazo_nada_que_editar
+    RejectReason.PRECONDITION_FAILED -> R.string.saldito_rechazo_precondicion
+    RejectReason.NO_CONFIRMATION -> R.string.saldito_rechazo_sin_confirmar
+    RejectReason.EMPTY_PROPOSAL -> R.string.saldito_rechazo_vacia
+    RejectReason.TOO_MANY_OPS -> R.string.saldito_rechazo_demasiadas
+    RejectReason.DUPLICATE_ID, RejectReason.BLANK_ID, RejectReason.SHORT_ID -> R.string.saldito_rechazo_malformada
+}.let { Res.s(it) }
 
 /**
  * Hoja de confirmación humana del protocolo (ARQUITECTURA-SALDITO.md §5): la propuesta del motor no
