@@ -36,7 +36,7 @@ y desde entonces se renombró, se reformuló y se amplió para la marca Bambua.<
 - **Importación de extractos bancarios.** OFX, CSV, hoja de cálculo (XLSX) o PDF: revisas la lista antes de que entre algo.
 - **Consentimiento en el primer arranque** (Ley 1581 de Colombia, de protección de datos personales o habeas data): el recorrido de bienvenida explica qué se queda en el teléfono y qué envía Saldito si lo activas, y pide consentimiento explícito, con un interruptor de «tono colombiano» (cercano-neutral por defecto).
 - **Saldito, tu asistente de dinero (opcional).** Pregunta con tus palabras y te propone los cambios; no se escribe nada hasta que confirmas en pantalla, donde ves a qué cuenta, categoría o movimiento va cada cambio. Está apagado hasta que lo enciendes. Plan gratuito: 2 propuestas al día. Saldito Pro: 10 al día, como suscripción en Google Play.
-- **Tarjetas de crédito, deudas, planificación, presupuestos, metas e inversiones**, todo heredado de de la base original.
+- **Tarjetas de crédito, deudas, planificación, presupuestos, metas e inversiones**, todo heredado de la base original.
 - **10 idiomas y tu moneda.** Inglés, portugués, español, francés, alemán, italiano, japonés, coreano, chino e hindi.
 - **Material You**, temas claro y oscuro y animaciones fluidas.
 
