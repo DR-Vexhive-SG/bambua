@@ -18,7 +18,6 @@ renamed and adapted to the Bambua brand.</p>
   <a href="docs/readme/README.hi.md">हिन्दी</a>
 </p>
 
-> The 9 language READMEs above are inherited from the Cryo upstream (kept as reference).
 > Attribution: based on Cryo by Hanry Franco (H3yK0), licensed AGPL-3.0. See [NOTICE](NOTICE).
 
 ## What it does

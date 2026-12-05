@@ -167,6 +167,7 @@ Toda rota de `ui/Nav.kt` (`Routes`) está aqui. Tela nova = linha nova nesta tab
 | TELA-SALDITO | Saldito (asistente del fork Bambua: intención → motor → propuesta → confirmación) | `settings/saldito` | `ui/screens/SalditoScreen.kt` |
 | TELA-SALDITO-CONFIG | Saldito — conectar el servidor del asistente (dirección; la clave del proveedor del modelo solo existe en el servidor) | `settings/saldito/config` | `ui/screens/SalditoConfigScreen.kt` |
 | TELA-SALDITO-PLAN | Saldito — plan y cupos (gratis 2/día, Pro 10/día, 14.900 COP/mes) | `settings/saldito/plan` | `ui/screens/SalditoPlanScreen.kt` |
+| TELA-SALDITO-PERFIL | Saldito — tu perfil (rasgos que Saldito infiere de la conducta; «no soy así» lo apaga y vuelve a `unknown`) | `settings/saldito/perfil` | `ui/screens/SalditoProfileScreen.kt` |
 | TELA-BOAS-VINDAS | Apresentação inicial (sem rota: antes do app); inclui o passeio (RF-TOUR-02) | — | `ui/screens/Onboarding.kt`, `ui/screens/Tour.kt` |
 | TELA-BLOQUEIO | Cryo bloqueado (sem rota: no lugar do app) | — | `ui/screens/Onboarding.kt` (`LockScreen`) |
 

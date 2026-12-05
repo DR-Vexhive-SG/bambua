@@ -1,11 +1,9 @@
-<p align="center">
-  <img src="../../fastlane/metadata/android/en-US/images/icon.png" width="96" alt="Icono de Cryo">
-</p>
+<h1 align="center">Bambua</h1>
 
-<h1 align="center">Cryo</h1>
-
-<p align="center"><b>Tu dinero, claro como el hielo.</b><br>
-App de finanzas personales para Android: fácil de usar, completa, sin conexión y de código abierto.</p>
+<p align="center"><b>Tu dinero, claro y en orden.</b><br>
+Una app de finanzas personales para Android: simple de usar, completa y de código abierto. Funciona sin conexión.
+Bambua es un fork de <a href="https://github.com/H3yK0/cryo">Cryo</a>, de Hanry Franco (H3yK0),
+renombrado y adaptado a la marca Bambua.</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -20,85 +18,66 @@ App de finanzas personales para Android: fácil de usar, completa, sin conexión
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-<p align="center">
-  <img src="../../fastlane/metadata/android/es-ES/images/phoneScreenshots/1.png" width="19%" alt="Inicio">
-  <img src="../../fastlane/metadata/android/es-ES/images/phoneScreenshots/2.png" width="19%" alt="Registro rápido">
-  <img src="../../fastlane/metadata/android/es-ES/images/phoneScreenshots/3.png" width="19%" alt="Previsión del mes">
-  <img src="../../fastlane/metadata/android/es-ES/images/phoneScreenshots/4.png" width="19%" alt="Presupuestos">
-  <img src="../../fastlane/metadata/android/es-ES/images/phoneScreenshots/6.png" width="19%" alt="Modo oscuro">
-</p>
-
-> **Nota de Bambua (2026-12-04):** esta página es el README del proyecto original, Cryo, guardado como referencia. Describe Cryo. Bambua hereda todas estas funciones y añade Saldito, un asistente opcional que usa internet y viene desactivado hasta que lo actives. El comportamiento actual de Bambua está en el [README en inglés](../../README.md).
+> Atribución: basado en Cryo, de Hanry Franco (H3yK0), con licencia AGPL-3.0. Ver [NOTICE](../../NOTICE).
+> Esta traducción se hizo con ayuda de IA. Si algo suena raro en tu idioma, [abre un issue](https://github.com/DR-Vexhive-SG/bambua/issues).
 
 ## Qué hace
 
-- **Registro por frase o voz.** Escribe o di "almuerzo 12,50 con débito" o "tele 500 en 10 cuotas con tarjeta". Cryo entiende el monto, la categoría, la cuenta, la fecha y las cuotas. Tú solo revisas y guardas.
-- **Previsión de fin de mes.** Muestra cuánto debería sobrar al ritmo actual y cuánto puedes gastar por día.
-- **Calendario de calor y flujo del dinero.** Mira qué días gastas más, de dónde vino el dinero y a dónde fue.
-- **Importar extractos del banco.** OFX, CSV, hoja de cálculo (XLSX) o PDF: revisas la lista antes de que entre, con categorías sugeridas, lo que ya está en Cryo desmarcado y el pago de la tarjeta reconocido.
-- **Tarjetas de crédito.** Facturas, límite disponible y compras en cuotas, cada cuota en la factura correcta.
-- **Deudas.** Préstamos, financiaciones, acuerdos y dinero que le debes a alguien, separados del resto: cuánto falta, cuotas atrasadas, qué parte de tus ingresos va a cuotas y cuándo quedas libre.
-- **Planificación.** Pagos fijos con recordatorio, presupuesto por categoría y metas con un monto mensual sugerido.
-- **Inversiones y transferencias** entre cuentas.
-- **10 idiomas y tu moneda.** Español, inglés, portugués, francés, alemán, italiano, japonés, coreano, chino e hindi, en la moneda que elijas (euro, peso, dólar, libra, yen, won, rupia, real y más). El registro por frase y la importación de extractos funcionan en todos.
-- **Un recorrido animado** muestra cómo usar la app la primera vez que la abres (y de nuevo cuando quieras, en Ajustes).
-- **Material You**, tema claro y oscuro y animaciones suaves que siguen la opción "Quitar animaciones" del móvil.
+- **Registra escribiendo o hablando.** Escribe o di «almuerzo 12,50 con débito» o «tele 500 en 10 cuotas con tarjeta de crédito». Bambua entiende el monto, la categoría, la cuenta, la fecha y las cuotas. Tú solo revisas y guardas.
+- **Pronóstico de fin de mes.** Mira cuánto debería sobrar a tu ritmo actual y cuánto puedes gastar por día.
+- **Cuentas y transferencias.** Efectivo, bancos y billeteras en un solo lugar, con transferencias entre cuentas (la «caja» de la v0.1).
+- **Exportación a CSV** en un formato fijo (la interfaz con el sistema Coach): `Fecha;Tipo;Descripción;Categoría;Cuenta;Destino;Tarjeta;Cuota;Importe;Nota;Deuda`.
+- **Importación de extractos bancarios.** OFX, CSV, hoja de cálculo (XLSX) o PDF: revisas la lista antes de que entre algo.
+- **Consentimiento en el primer arranque** (Ley 1581 de Colombia, de protección de datos personales o habeas data): el recorrido de bienvenida explica qué se queda en el teléfono y qué envía Saldito si lo activas, y pide consentimiento explícito, con un interruptor de «tono colombiano» (cercano-neutral por defecto).
+- **Saldito, tu asistente de dinero (opcional).** Pregunta con tus palabras y te propone los cambios; no se escribe nada hasta que confirmas en pantalla, donde ves a qué cuenta, categoría o movimiento va cada cambio. Está apagado hasta que lo enciendes. Plan gratuito: 2 propuestas al día. Saldito Pro: 10 al día, como suscripción en Google Play.
+- **Tarjetas de crédito, deudas, planificación, presupuestos, metas e inversiones**, todo heredado de Cryo 1.4.
+- **10 idiomas y tu moneda.** Inglés, portugués, español, francés, alemán, italiano, japonés, coreano, chino e hindi.
+- **Material You**, temas claro y oscuro y animaciones fluidas.
 
 ## Privacidad
 
-- Los datos se quedan solo en tu móvil. **La app no tiene permiso de internet.**
-- Sin registro, sin anuncios y sin rastreo.
-- Bloqueo con huella, rostro o el bloqueo de pantalla del móvil.
-- **Copia de seguridad automática** en una carpeta del móvil o en tu nube (Google Drive, Nextcloud y otras), cada día, cada semana o cada mes. Cryo guarda el archivo con el selector de archivos de Android, y es la app de la nube la que lo sube.
-- Copia en un archivo `.json` y exportación a una hoja `.csv`, cuando quieras.
+- Tus datos financieros se quedan en tu teléfono. **La única parte de la app que usa internet es Saldito, y solo si lo enciendes.**
+- **Lo que envía Saldito:** lo que le escribes y un resumen agregado de tus finanzas (estado, meses de cobertura, balance e ingresos de la semana, racha de días), los nombres de tus categorías y metas, y el tipo de cada cuenta. Nunca envía los nombres de tus cuentas o tarjetas, ni tus movimientos, ni tus notas. El servidor de Bambua lo procesa con un proveedor de modelos de IA y no conserva nada: solo contadores de uso, durante 30 días.
+- Sin registro, sin anuncios, sin rastreo, sin analítica. La librería de Google Play Billing que se usa para la suscripción Pro se compila sin su registro de uso, que de otro modo informaría a Google.
+- Bloqueo con huella, rostro o el bloqueo de pantalla del teléfono.
+- **Copia de seguridad automática** en una carpeta del teléfono o en tu nube, cada día, cada semana o cada mes.
+- El registro por voz usa el reconocedor de voz instalado en tu dispositivo, y solo después de que aceptes en pantalla. Escribir siempre funciona.
+- Bambua organiza, analiza y recomienda hábitos. **No otorga crédito ni reemplaza a un contador o asesor financiero.**
 
-El registro por voz usa el reconocimiento de voz que ya está instalado en tu móvil. Escribir la frase siempre funciona.
+## Compilar desde el código fuente
 
-## Instalación
-
-- **F-Droid:** [f-droid.org/packages/io.github.h3yk0.cryo](https://f-droid.org/packages/io.github.h3yk0.cryo/)
-- **GitHub:** descarga `Cryo-<versión>.apk` en la página de [Releases](https://github.com/H3yK0/cryo/releases).
-
-Los dos son el mismo archivo, firmado con la misma clave: F-Droid vuelve a compilar el código y solo lo publica si el resultado es idéntico al APK de aquí (compilación reproducible). Así puedes actualizar desde cualquiera de los dos sin desinstalar.
-
-## Compilar desde el código
-
-Requisitos: JDK 21 y el Android SDK (plataforma 36). El APK publicado se compila con JDK 21, el mismo que usa F-Droid.
+Requisitos: JDK 21 y el SDK de Android (plataforma 36).
 
 ```bash
-./gradlew assembleRelease     # APK sin firmar en app/build/outputs/apk/release/
-./gradlew testDebugUnitTest   # pruebas automáticas (reglas, base de datos, copias, importación y pantallas)
+./gradlew assembleDebug      # APK de depuración
+./gradlew assembleRelease    # APK de publicación (sin firmar si no hay keystore)
+./gradlew cleanTestDebugUnitTest testDebugUnitTest --no-build-cache   # pruebas automáticas, ejecutadas de verdad
 ```
 
-Para firmar con tu propia clave, crea `keystore/keystore.properties` con `storeFile`, `storePassword`, `keyAlias` y `keyPassword`. La carpeta `keystore/` nunca va al repositorio.
+(El `testDebugUnitTest` a secas suele responder «up-to-date» o «from cache» sin ejecutar nada.)
 
-Para volver a generar las capturas de la página de F-Droid y de estos README (carpeta `fastlane/`), en los 10 idiomas:
-
-```bash
-./gradlew testDebugUnitTest --tests '*StoreScreenshotsTest' --tests '*StoreAssetsTest' -PstoreAssets=true
-```
+Paquete: `com.bambua.app`. Licencia: [AGPL-3.0](../../LICENSE): el código fuente de Bambua debe permanecer público bajo AGPL-3.0. Para firmar con tu propia clave, crea `keystore/keystore.properties` con `storeFile`, `storePassword`, `keyAlias` y `keyPassword` (nunca publicados).
 
 ### Cómo está organizado el código
 
 | Carpeta | Contenido |
 |---|---|
-| `domain/` | Reglas sin Android: saldos, facturas y cuotas, deudas, previsión, flujo del dinero, el intérprete de frases (`PhraseParser.kt`, `PhraseLang.kt`), idiomas y monedas |
-| `importer/` | Lectura de extractos (OFX, CSV, XLSX, PDF y el JSON de prueba) y la revisión antes de importar |
-| `data/` | Base de datos (Room), ajustes, copias de seguridad, categorías predeterminadas y datos de ejemplo |
-| `ui/` | Pantallas en Jetpack Compose con Material 3 |
-| `notify/` | Recordatorios de pagos fijos y cuotas de deudas (WorkManager) |
+| `domain/` | Reglas sin Android: saldos, pronóstico, flujo del dinero, el intérprete de frases y la exportación CSV del Coach (`CoachCsv.kt`) |
+| `importer/` | Lectura de extractos (OFX, CSV, XLSX, PDF) |
+| `data/` | Base de datos (Room), ajustes, copias de seguridad, categorías predeterminadas, cliente de Saldito |
+| `ui/` | Pantallas en Jetpack Compose con Material 3 (consentimiento del recorrido de bienvenida, Saldito y su hoja de confirmación) |
+| `notify/` | Recordatorios (WorkManager) |
 
-Los documentos del proyecto (requisitos en [docs/PRD.md](../PRD.md), guía visual, importación de extractos) están escritos en portugués, el idioma del autor.
+Los documentos del proyecto original (PRD, guía visual, importación de extractos) están en [docs/](../), escritos en portugués.
 
-## Contribuir
-
-Las sugerencias y los reportes de errores son bienvenidos en [Issues](https://github.com/H3yK0/cryo/issues), en cualquiera de los 10 idiomas.
-
-- **Traducciones:** las 9 traducciones se hicieron con ayuda de IA. Si hablas uno de estos idiomas y algo te suena raro, abre un issue: la revisión de hablantes nativos es muy bienvenida.
-- **El extracto de tu banco:** la app tiene un **modo desarrollador** (toca la versión 7 veces en Ajustes › Acerca de) con un modo de prueba que usa una base de datos aparte y datos de ejemplo, extractos de ejemplo en todos los formatos y un informe de lectura que se puede compartir en versión anónima. Si el extracto de tu banco no se lee bien, puedes ayudar sin enviar tus datos: mira [docs/IMPORTACAO.md](../IMPORTACAO.md#ajudar-a-melhorar-a-leitura) (en portugués).
+El motor de IA de Saldito no está en este repositorio: la app solo habla con el servidor de Bambua, que guarda la clave del proveedor del modelo. Los prompts y el servidor son el componente propietario del operador.
 
 ## Licencia
 
-Copyright © 2026 Hanry Franco
+Copyright © 2026 Hanry Franco (código original de Cryo). Modificaciones © 2026 el operador de Bambua.
 
-Este programa es software libre: puedes redistribuirlo y/o modificarlo según los términos de la [GNU Affero General Public License](../../LICENSE) publicada por la Free Software Foundation, ya sea la versión 3 de la licencia o (a tu elección) cualquier versión posterior. Hasta la versión 1.3, Cryo se distribuyó bajo la GNU General Public License v3 o posterior. Se distribuye con la esperanza de que sea útil, pero **sin ninguna garantía**. El texto oficial de la licencia es el original en inglés.
+Este programa es software libre: puedes redistribuirlo y/o modificarlo bajo los términos de la [GNU Affero General Public License](../../LICENSE) publicada por la Free Software Foundation, ya sea la versión 3 de la Licencia o (a tu elección) cualquier versión posterior. Se distribuye con la esperanza de que sea útil, pero **sin ninguna garantía**.
+
+### Componentes de terceros
+
+El código fuente de este repositorio es AGPL-3.0. El APK publicado en Google Play también enlaza la **Google Play Billing Library** (© Google LLC, bajo la licencia propietaria Android Software Development Kit License), usada solo para la suscripción opcional Saldito Pro. No es parte del código de Bambua y no está en este repositorio: Gradle la descarga al compilar. Su registro de uso, que informa a Google del uso de la API, está excluido de la compilación. Detalles en [NOTICE](../../NOTICE).

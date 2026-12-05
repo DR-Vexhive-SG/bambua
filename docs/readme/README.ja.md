@@ -1,11 +1,9 @@
-<p align="center">
-  <img src="../../fastlane/metadata/android/en-US/images/icon.png" width="96" alt="Cryoのアイコン">
-</p>
+<h1 align="center">Bambua</h1>
 
-<h1 align="center">Cryo</h1>
-
-<p align="center"><b>あなたのお金を、氷のようにクリアに。</b><br>
-Android向けの家計簿アプリ。シンプルで多機能、オフラインで動くオープンソースです。</p>
+<p align="center"><b>お金のことが、はっきり整理されてわかる。</b><br>
+Android 向けの個人家計アプリです。シンプルで使いやすく、機能がそろったオープンソースソフトウェアで、オフラインで動きます。
+Bambua は Hanry Franco（H3yK0）による <a href="https://github.com/H3yK0/cryo">Cryo</a> をフォークし、
+名前を変えて Bambua ブランドに合わせて調整したものです。</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -20,85 +18,66 @@ Android向けの家計簿アプリ。シンプルで多機能、オフライン�
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-<p align="center">
-  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/1.png" width="19%" alt="ホーム">
-  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/2.png" width="19%" alt="クイック記録">
-  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/3.png" width="19%" alt="月末の見通し">
-  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/4.png" width="19%" alt="予算">
-  <img src="../../fastlane/metadata/android/ja-JP/images/phoneScreenshots/6.png" width="19%" alt="ダークモード">
-</p>
-
-> **Bambua からの注記（2026-12-04）:** このページは元のプロジェクト Cryo の README を参考として保管したものです。内容は Cryo についてのものです。Bambua はこれらの機能をすべて引き継ぎ、任意のアシスタント Saldito（インターネットを使用し、オンにするまで無効）を追加しています。Bambua の現在の動作は[英語版 README](../../README.md)を参照してください。
+> 出典：Hanry Franco（H3yK0）による Cryo を基盤とし、AGPL-3.0 でライセンスされています。[NOTICE](../../NOTICE) を参照してください。
+> この翻訳は AI の助けを借りて作成しました。日本語で気になる表現があれば [issue を開いてください](https://github.com/DR-Vexhive-SG/bambua/issues)。
 
 ## できること
 
-- **文章や音声で記録。**「ランチ 1200」や「テレビ 48000 10回払い カードで」と書くか話すだけ。Cryoが金額・カテゴリ・口座・日付・分割回数を読み取ります。あとは確認して保存するだけです。
-- **月末の見通し。** 今のペースで月末にいくら残りそうか、1日あたりいくら使えるかがわかります。
-- **支出カレンダーとお金の流れ。** どの日によく使っているか、お金がどこから来てどこへ行ったかが見えます。
-- **銀行の明細を取り込み。** OFX、CSV、表計算（XLSX）、PDFに対応。取り込む前に一覧を確認でき、カテゴリの提案、Cryoにすでにある分のチェック外し、カード代金の支払いの自動判別もあります。
-- **クレジットカード。** 請求、利用可能枠、分割払い。各回の支払いは正しい請求月に入ります。
-- **借金。** ローン、分割の契約、人から借りたお金などをほかと分けて管理。残り、延滞中の支払い、収入のうち返済に回る割合、完済の時期がわかります。
-- **計画。** リマインダー付きの固定費、カテゴリごとの予算、毎月の目安額がわかる貯金目標。
-- **投資と口座間の振替。**
-- **10言語とあなたの通貨。** 日本語、英語、ポルトガル語、スペイン語、フランス語、ドイツ語、イタリア語、韓国語、中国語、ヒンディー語に対応し、通貨も選べます（円、ドル、ユーロ、ポンド、ウォン、ルピー、レアルなど）。文章での記録も明細の取り込みも、すべての言語で使えます。
-- **アニメーションのアプリ紹介** で、初めて開いたときに使い方がわかります（設定からいつでも見直せます）。
-- **Material You**、ライト／ダークテーマ、なめらかなアニメーション（スマホの「アニメーションを削除」設定に従います）。
+- **入力でも音声でも記録。** 「昼食 12.50 デビット」や「テレビ 500 クレジットカード 10回払い」のように入力または話すだけ。Bambua が金額・カテゴリ・口座・日付・分割回数を理解します。確認して保存するだけです。
+- **月末予測。** 今のペースで月末にいくら残るか、1日あたりいくら使えるかがわかります。
+- **口座と振替。** 現金・銀行・ウォレットを1か所にまとめ、口座間の振替もできます（v0.1 の「caja」）。
+- **CSV エクスポート**（Coach システムとの連携用の固定フォーマット）：`Fecha;Tipo;Descripción;Categoría;Cuenta;Destino;Tarjeta;Cuota;Importe;Nota;Deuda`。
+- **銀行明細の取込。** OFX・CSV・表計算（XLSX）・PDF に対応。取り込む前に一覧を確認できます。
+- **初回起動時の同意**（コロンビアの個人データ保護法である法律 1581、habeas data）：導入画面で、何が端末に残り、Saldito を有効にした場合に何が送られるかを説明し、明示的な同意を求めます。「コロンビア風の口調」の切り替えもあります（既定は親しみやすい中立な口調）。
+- **Saldito、お金のアシスタント（任意）。** 自分の言葉で質問すると変更案を提示します。画面で確認するまでは何も書き込まれず、確認画面では各変更がどの口座・カテゴリ・取引に影響するかがわかります。有効にするまでオフです。無料プランは1日2件の提案、Saldito Pro は1日10件（Google Play のサブスクリプション）です。
+- **クレジットカード、借入、計画、予算、目標、投資**（いずれも Cryo 1.4 から引き継いだ機能）。
+- **10言語とお好みの通貨。** 英語、ポルトガル語、スペイン語、フランス語、ドイツ語、イタリア語、日本語、韓国語、中国語、ヒンディー語。
+- **Material You**、ライト／ダークテーマ、滑らかなアニメーション。
 
 ## プライバシー
 
-- データはスマホの中だけに保存されます。**このアプリにはインターネットの権限がありません。**
-- 登録不要、広告なし、トラッキングなし。
-- 指紋・顔認証・画面ロックでアプリをロック。
-- **自動バックアップ** をスマホのフォルダやクラウド（Google ドライブ、Nextcloud など）へ、毎日・毎週・毎月。Cryoは Android のファイル選択機能でファイルを書き込み、アップロードはクラウドのアプリが行います。
-- `.json` ファイルへのバックアップと `.csv` 表計算への書き出しも、いつでもできます。
+- 財務データは端末内に留まります。**インターネットを使うのは Saldito だけで、しかも有効にした場合だけです。**
+- **Saldito が送るもの：** 入力した内容と、家計の集計サマリー（状態、カバーできる月数、週の残高と収入、継続日数）、カテゴリと目標の名前、各口座の種類です。口座名やカード名、取引内容、メモは送りません。Bambua のサーバーはこれを AI モデルの提供事業者を使って処理し、内容は保存しません。残るのは利用回数のカウンターだけで、30日間です。
+- 登録不要、広告なし、トラッキングなし、アナリティクスなし。Pro サブスクリプションに使う Google Play Billing ライブラリは、本来 Google へ利用状況を送るログ機能を外してビルドしています。
+- 指紋・顔認証・端末の画面ロックでロックできます。
+- **自動バックアップ**：端末内のフォルダーまたはお使いのクラウドに、毎日・毎週・毎月。
+- 音声入力は端末にインストールされた音声認識を使い、画面で同意した場合だけ有効になります。入力はいつでも使えます。
+- Bambua は習慣を整理・分析し、アドバイスします。**融資は行わず、会計士やファイナンシャルアドバイザーの代わりにはなりません。**
 
-音声入力には、スマホにすでに入っている音声認識を使います。文章を入力する方法はいつでも使えます。
+## ソースからビルドする
 
-## インストール
-
-- **F-Droid:** [f-droid.org/packages/io.github.h3yk0.cryo](https://f-droid.org/packages/io.github.h3yk0.cryo/)
-- **GitHub:** [Releases](https://github.com/H3yK0/cryo/releases) ページから `Cryo-<バージョン>.apk` をダウンロードしてください。
-
-どちらも同じ鍵で署名された同じファイルです。F-Droid はコードを自分でビルドし直し、ここにある APK と完全に一致した場合だけ公開します（再現可能なビルド）。そのため、アンインストールせずにどちらからでも更新できます。
-
-## ソースコードからビルド
-
-必要なもの: JDK 21 と Android SDK（プラットフォーム 36）。公開している APK は、F-Droid と同じ JDK 21 でビルドしています。
+必要なもの：JDK 21 と Android SDK（プラットフォーム 36）。
 
 ```bash
-./gradlew assembleRelease     # 署名なしの APK が app/build/outputs/apk/release/ にできます
-./gradlew testDebugUnitTest   # 自動テスト（ルール、データベース、バックアップ、取り込み、画面）
+./gradlew assembleDebug      # デバッグ APK
+./gradlew assembleRelease    # リリース APK（キーストアがなければ未署名）
+./gradlew cleanTestDebugUnitTest testDebugUnitTest --no-build-cache   # 自動テスト（本当に実行されます）
 ```
 
-自分の鍵で署名するには、`storeFile`、`storePassword`、`keyAlias`、`keyPassword` を書いた `keystore/keystore.properties` を作ってください。`keystore/` フォルダはリポジトリには入りません。
+（`testDebugUnitTest` だけだと "up-to-date" や "from cache" と返ってきて、何も実行されないことがよくあります。）
 
-F-Droid のページとこれらの README の画面画像（`fastlane/` フォルダ）を10言語で作り直すには:
-
-```bash
-./gradlew testDebugUnitTest --tests '*StoreScreenshotsTest' --tests '*StoreAssetsTest' -PstoreAssets=true
-```
+パッケージ：`com.bambua.app`。ライセンス：[AGPL-3.0](../../LICENSE)。Bambua のソースコードは AGPL-3.0 のもとで公開され続ける必要があります。自分の鍵で署名するには、`keystore/keystore.properties` に `storeFile`、`storePassword`、`keyAlias`、`keyPassword` を記述します（公開しないでください）。
 
 ### コードの構成
 
-| フォルダ | 内容 |
+| フォルダー | 内容 |
 |---|---|
-| `domain/` | Android に依存しないルール: 残高、請求と分割払い、借金、見通し、お金の流れ、文章の解析（`PhraseParser.kt`、`PhraseLang.kt`）、言語と通貨 |
-| `importer/` | 明細の読み込み（OFX、CSV、XLSX、PDF、テスト用 JSON）と取り込み前の確認 |
-| `data/` | データベース（Room）、設定、バックアップ、標準カテゴリ、サンプルデータ |
-| `ui/` | Jetpack Compose と Material 3 による画面 |
-| `notify/` | 固定費と借金の返済のリマインダー（WorkManager） |
+| `domain/` | Android に依存しないルール：残高、予測、お金の流れ、フレーズ解析、Coach 向け CSV エクスポート（`CoachCsv.kt`） |
+| `importer/` | 明細の読み取り（OFX、CSV、XLSX、PDF） |
+| `data/` | データベース（Room）、設定、バックアップ、既定のカテゴリ、Saldito クライアント |
+| `ui/` | Jetpack Compose と Material 3 の画面（導入時の同意、Saldito とその確認シート） |
+| `notify/` | リマインダー（WorkManager） |
 
-プロジェクトの資料（[docs/PRD.md](../PRD.md) の要件、デザインガイド、明細の取り込み）は、作者の言語であるポルトガル語で書かれています。
+元のプロジェクトのドキュメント（PRD、ビジュアルガイド、明細の取込）は [docs/](../) にあり、ポルトガル語で書かれています。
 
-## 協力する
-
-提案や不具合の報告は [Issues](https://github.com/H3yK0/cryo/issues) へ。10言語のどれでも歓迎します。
-
-- **翻訳:** 9つの翻訳は AI の助けを借りて作りました。これらの言語を話す方で、不自然なところに気づいたら issue を立ててください。ネイティブの方の確認は大歓迎です。
-- **あなたの銀行の明細:** アプリには **開発者モード**（設定 › このアプリについて で、バージョンを7回タップ）があり、別のデータベースとサンプルデータを使うテストモード、すべての形式のサンプル明細、匿名版を共有できる読み取りレポートがあります。お使いの銀行の明細がうまく読めない場合は、データを送らずに協力できます: [docs/IMPORTACAO.md](../IMPORTACAO.md#ajudar-a-melhorar-a-leitura)（ポルトガル語）をご覧ください。
+Saldito の AI エンジンはこのリポジトリにはありません。アプリが通信するのは Bambua のサーバーだけで、モデル提供事業者の鍵はサーバーが保持しています。プロンプトとサーバーは運営者の独自コンポーネントです。
 
 ## ライセンス
 
-Copyright © 2026 Hanry Franco
+Copyright © 2026 Hanry Franco（元の Cryo コード）。変更部分 © 2026 Bambua の運営者。
 
-このプログラムはフリーソフトウェアです。Free Software Foundation が公開する [GNU Affero General Public License](../../LICENSE) のバージョン3、または（あなたの選択で）それ以降のバージョンの条件のもとで、再配布や改変ができます。バージョン1.3までは GNU General Public License v3 以降で配布していました。役に立つことを願って配布していますが、**いかなる保証もありません**。ライセンスの正式な本文は英語の原文です。
+このプログラムはフリーソフトウェアです。Free Software Foundation が公表した [GNU Affero General Public License](../../LICENSE) のバージョン 3、または（任意で）それ以降のバージョンの条件のもとで、再配布や改変を行えます。有用であることを期待して配布されますが、**いかなる保証もありません**。
+
+### サードパーティコンポーネント
+
+このリポジトリのソースコードは AGPL-3.0 です。Google Play で公開される APK には、**Google Play Billing Library**（© Google LLC、独自ライセンスである Android Software Development Kit License に基づく）もリンクされています。これは任意の Saldito Pro サブスクリプションのためだけに使われます。Bambua のコードの一部ではなく、このリポジトリには含まれません。ビルド時に Gradle がダウンロードします。API の利用状況を Google に送るログ機能はビルドから除外しています。詳しくは [NOTICE](../../NOTICE) を参照してください。

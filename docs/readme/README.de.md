@@ -1,11 +1,9 @@
-<p align="center">
-  <img src="../../fastlane/metadata/android/en-US/images/icon.png" width="96" alt="Cryo-Symbol">
-</p>
+<h1 align="center">Bambua</h1>
 
-<h1 align="center">Cryo</h1>
-
-<p align="center"><b>Dein Geld, klar wie Eis.</b><br>
-Android-App für persönliche Finanzen: einfach, vollständig, offline und quelloffen.</p>
+<p align="center"><b>Dein Geld, klar und in Ordnung.</b><br>
+Eine persönliche Finanz-App für Android: einfach zu bedienen, vollständig und Open Source. Sie funktioniert offline.
+Bambua ist ein Fork von <a href="https://github.com/H3yK0/cryo">Cryo</a> von Hanry Franco (H3yK0),
+umbenannt und an die Marke Bambua angepasst.</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -20,85 +18,66 @@ Android-App für persönliche Finanzen: einfach, vollständig, offline und quell
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-<p align="center">
-  <img src="../../fastlane/metadata/android/de-DE/images/phoneScreenshots/1.png" width="19%" alt="Start">
-  <img src="../../fastlane/metadata/android/de-DE/images/phoneScreenshots/2.png" width="19%" alt="Schnelleingabe">
-  <img src="../../fastlane/metadata/android/de-DE/images/phoneScreenshots/3.png" width="19%" alt="Monatsprognose">
-  <img src="../../fastlane/metadata/android/de-DE/images/phoneScreenshots/4.png" width="19%" alt="Budgets">
-  <img src="../../fastlane/metadata/android/de-DE/images/phoneScreenshots/6.png" width="19%" alt="Dunkles Design">
-</p>
-
-> **Hinweis von Bambua (04.12.2026):** Diese Seite ist die README des ursprünglichen Projekts, Cryo, die als Referenz aufbewahrt wird. Sie beschreibt Cryo. Bambua übernimmt alle diese Funktionen und ergänzt Saldito, einen optionalen Assistenten, der das Internet nutzt und ausgeschaltet bleibt, bis du ihn einschaltest. Das aktuelle Verhalten von Bambua steht in der [englischen README](../../README.md).
+> Attribution: basierend auf Cryo von Hanry Franco (H3yK0), lizenziert unter AGPL-3.0. Siehe [NOTICE](../../NOTICE).
+> Diese Übersetzung wurde mit KI-Hilfe erstellt. Wenn dir in deiner Sprache etwas seltsam vorkommt, [öffne ein Issue](https://github.com/DR-Vexhive-SG/bambua/issues).
 
 ## Was sie kann
 
-- **Erfassen per Satz oder Sprache.** Schreib oder sag „Mittagessen 12,50 mit Karte“ oder „Fernseher 500 in 10 Raten mit Kreditkarte“. Cryo versteht Betrag, Kategorie, Konto, Datum und Raten. Du prüfst nur noch und speicherst.
-- **Prognose zum Monatsende.** Sieh, wie viel bei deinem Tempo übrig bleiben sollte und wie viel du pro Tag ausgeben kannst.
-- **Ausgaben-Heatmap und Geldfluss.** Sieh, an welchen Tagen du am meisten ausgibst, woher das Geld kam und wohin es ging.
-- **Kontoauszüge importieren.** OFX, CSV, Tabelle (XLSX) oder PDF: Du prüfst die Liste, bevor etwas übernommen wird, mit vorgeschlagenen Kategorien, schon Vorhandenem abgewählt und erkannter Kreditkartenzahlung.
-- **Kreditkarten.** Abrechnungen, verfügbares Limit und Ratenkäufe, jede Rate in der richtigen Abrechnung.
-- **Schulden.** Kredite, Finanzierungen, Vereinbarungen und Geld, das du jemandem schuldest, getrennt vom Rest: wie viel noch fehlt, überfällige Raten, wie viel deines Einkommens in Raten geht und wann du schuldenfrei bist.
-- **Planung.** Fixkosten mit Erinnerung, Budget pro Kategorie und Sparziele mit vorgeschlagenem Monatsbetrag.
-- **Geldanlagen und Überweisungen** zwischen Konten.
-- **10 Sprachen und deine Währung.** Deutsch, Englisch, Portugiesisch, Spanisch, Französisch, Italienisch, Japanisch, Koreanisch, Chinesisch und Hindi, in der Währung deiner Wahl (Euro, Franken, Dollar, Pfund, Yen, Won, Rupie, Real und mehr). Erfassen per Satz und der Import von Kontoauszügen funktionieren in allen.
-- **Eine kurze animierte Tour** zeigt beim ersten Öffnen, wie die App funktioniert (und wieder, wann du willst, in den Einstellungen).
-- **Material You**, helles und dunkles Design und flüssige Animationen, die der Handy-Option „Animationen entfernen“ folgen.
+- **Erfassen durch Tippen oder Sprechen.** Tippe oder sage „Mittagessen 12,50 auf Girokonto“ oder „Fernseher 500 in 10 Raten auf Kreditkarte“. Bambua versteht Betrag, Kategorie, Konto, Datum und Raten. Du prüfst nur und speicherst.
+- **Monatsendprognose.** Sieh, wie viel bei deinem aktuellen Tempo übrig bleiben sollte und wie viel du pro Tag ausgeben kannst.
+- **Konten und Überweisungen.** Bargeld, Banken und Wallets an einem Ort, mit Überweisungen zwischen Konten (die „caja“ aus v0.1).
+- **CSV-Export** in einem festen Format (die Schnittstelle zum Coach-System): `Fecha;Tipo;Descripción;Categoría;Cuenta;Destino;Tarjeta;Cuota;Importe;Nota;Deuda`.
+- **Bankumsätze importieren.** OFX, CSV, Tabelle (XLSX) oder PDF: Du prüfst die Liste, bevor etwas eingetragen wird.
+- **Zustimmung beim ersten Start** (kolumbianisches Gesetz 1581 zum Schutz persönlicher Daten, habeas data): Die Einführung erklärt, was auf dem Telefon bleibt und was Saldito sendet, wenn du es einschaltest, und fragt ausdrücklich um Zustimmung, mit einem Schalter für den „kolumbianischen Ton“ (standardmäßig nah-neutral).
+- **Saldito, dein Geld-Assistent (optional).** Frag in deinen eigenen Worten, und er schlägt die Änderungen vor; geschrieben wird nichts, bis du auf dem Bildschirm bestätigst, wo du siehst, welches Konto, welche Kategorie oder Buchung jede Änderung betrifft. Er ist aus, bis du ihn einschaltest. Kostenloser Plan: 2 Vorschläge pro Tag. Saldito Pro: 10 pro Tag, als Abo bei Google Play.
+- **Kreditkarten, Schulden, Planung, Budgets, Ziele und Investitionen**, alles übernommen aus Cryo 1.4.
+- **10 Sprachen und deine Währung.** Englisch, Portugiesisch, Spanisch, Französisch, Deutsch, Italienisch, Japanisch, Koreanisch, Chinesisch und Hindi.
+- **Material You**, helles und dunkles Design und flüssige Animationen.
 
 ## Datenschutz
 
-- Deine Daten bleiben auf deinem Handy. **Die App hat keine Internetberechtigung.**
-- Keine Anmeldung, keine Werbung, kein Tracking.
-- Sperre per Fingerabdruck, Gesicht oder Displaysperre des Handys.
-- **Automatische Sicherung** in einem Ordner auf dem Handy oder in deiner Cloud (Google Drive, Nextcloud und andere), täglich, wöchentlich oder monatlich. Cryo schreibt die Datei über die Dateiauswahl von Android, und die Cloud-App lädt sie hoch.
-- Sicherung in eine `.json`-Datei und Export als `.csv`-Tabelle, wann du willst.
-
-Die Spracheingabe nutzt die Spracherkennung, die schon auf deinem Handy installiert ist. Den Satz zu tippen funktioniert immer.
-
-## Installation
-
-- **F-Droid:** [f-droid.org/packages/io.github.h3yk0.cryo](https://f-droid.org/packages/io.github.h3yk0.cryo/)
-- **GitHub:** lade `Cryo-<Version>.apk` auf der Seite [Releases](https://github.com/H3yK0/cryo/releases) herunter.
-
-Beides ist dieselbe Datei, mit demselben Schlüssel signiert: F-Droid kompiliert den Code neu und veröffentlicht ihn nur, wenn das Ergebnis mit der APK hier identisch ist (reproduzierbarer Build). So kannst du über beide Wege aktualisieren, ohne zu deinstallieren.
+- Deine Finanzdaten bleiben auf deinem Telefon. **Der einzige Teil der App, der das Internet nutzt, ist Saldito, und nur wenn du ihn einschaltest.**
+- **Was Saldito sendet:** was du ihm schreibst, und eine zusammengefasste Übersicht deiner Finanzen (Zustand, Monate an Abdeckung, Wochensaldo und -einkommen, Tage in Folge), die Namen deiner Kategorien und Ziele und die Art jedes Kontos. Nie sendet er die Namen deiner Konten oder Karten, deine Buchungen oder deine Notizen. Bambuas Server verarbeitet das mit einem KI-Modellanbieter und behält nichts davon: nur Nutzungszähler, für 30 Tage.
+- Keine Registrierung, keine Werbung, kein Tracking, keine Analyse. Die für das Pro-Abo genutzte Google-Play-Billing-Bibliothek wird ohne ihr Nutzungslog gebaut, das sonst an Google melden würde.
+- Sperre mit Fingerabdruck, Gesicht oder der Displaysperre deines Telefons.
+- **Automatische Sicherung** in einen Ordner auf deinem Telefon oder in deine Cloud, täglich, wöchentlich oder monatlich.
+- Die Spracheingabe nutzt die auf deinem Gerät installierte Spracherkennung, erst nachdem du auf dem Bildschirm zugestimmt hast. Tippen funktioniert immer.
+- Bambua organisiert, analysiert und empfiehlt Gewohnheiten. **Es vergibt keine Kredite und ersetzt keinen Steuerberater oder Finanzberater.**
 
 ## Aus dem Quellcode bauen
 
-Voraussetzungen: JDK 21 und das Android SDK (Plattform 36). Die veröffentlichte APK wird mit JDK 21 gebaut, demselben wie bei F-Droid.
+Voraussetzungen: JDK 21 und das Android SDK (Plattform 36).
 
 ```bash
-./gradlew assembleRelease     # unsignierte APK in app/build/outputs/apk/release/
-./gradlew testDebugUnitTest   # automatische Tests (Regeln, Datenbank, Sicherung, Import und Bildschirme)
+./gradlew assembleDebug      # Debug-APK
+./gradlew assembleRelease    # Release-APK (ohne Keystore unsigniert)
+./gradlew cleanTestDebugUnitTest testDebugUnitTest --no-build-cache   # automatisierte Tests, wirklich ausgeführt
 ```
 
-Um mit deinem eigenen Schlüssel zu signieren, lege `keystore/keystore.properties` mit `storeFile`, `storePassword`, `keyAlias` und `keyPassword` an. Der Ordner `keystore/` kommt nie ins Repository.
+(Der einfache Befehl `testDebugUnitTest` antwortet oft „up-to-date“ oder „from cache“, ohne etwas auszuführen.)
 
-Um die Bildschirmfotos der F-Droid-Seite und dieser READMEs (Ordner `fastlane/`) in den 10 Sprachen neu zu erzeugen:
-
-```bash
-./gradlew testDebugUnitTest --tests '*StoreScreenshotsTest' --tests '*StoreAssetsTest' -PstoreAssets=true
-```
+Paket: `com.bambua.app`. Lizenz: [AGPL-3.0](../../LICENSE): Der Quellcode von Bambua muss unter AGPL-3.0 öffentlich bleiben. Um mit deinem eigenen Schlüssel zu signieren, lege `keystore/keystore.properties` mit `storeFile`, `storePassword`, `keyAlias` und `keyPassword` an (nie veröffentlichen).
 
 ### Wie der Code aufgebaut ist
 
 | Ordner | Inhalt |
 |---|---|
-| `domain/` | Regeln ohne Android: Salden, Abrechnungen und Raten, Schulden, Prognose, Geldfluss, der Satz-Interpreter (`PhraseParser.kt`, `PhraseLang.kt`), Sprachen und Währungen |
-| `importer/` | Einlesen von Kontoauszügen (OFX, CSV, XLSX, PDF und das Test-JSON) und die Prüfung vor dem Import |
-| `data/` | Datenbank (Room), Einstellungen, Sicherung, Standardkategorien und Beispieldaten |
-| `ui/` | Bildschirme in Jetpack Compose mit Material 3 |
-| `notify/` | Erinnerungen an Fixkosten und Schuldenraten (WorkManager) |
+| `domain/` | Regeln ohne Android: Salden, Prognose, Geldfluss, der Satz-Interpreter und der CSV-Export für den Coach (`CoachCsv.kt`) |
+| `importer/` | Einlesen von Umsätzen (OFX, CSV, XLSX, PDF) |
+| `data/` | Datenbank (Room), Einstellungen, Sicherungen, Standardkategorien, Saldito-Client |
+| `ui/` | Bildschirme in Jetpack Compose mit Material 3 (Zustimmung in der Einführung, Saldito und sein Bestätigungs-Sheet) |
+| `notify/` | Erinnerungen (WorkManager) |
 
-Die Projektdokumente (Anforderungen in [docs/PRD.md](../PRD.md), visueller Leitfaden, Import von Kontoauszügen) sind auf Portugiesisch, der Sprache des Autors.
+Die Dokumente des ursprünglichen Projekts (PRD, visueller Leitfaden, Umsatzimport) liegen in [docs/](../), geschrieben auf Portugiesisch.
 
-## Mitmachen
-
-Vorschläge und Fehlermeldungen sind unter [Issues](https://github.com/H3yK0/cryo/issues) willkommen, in jeder der 10 Sprachen.
-
-- **Übersetzungen:** Die 9 Übersetzungen entstanden mit Hilfe von KI. Wenn du eine dieser Sprachen sprichst und dir etwas seltsam vorkommt, eröffne bitte ein Issue: Durchsicht durch Muttersprachler ist sehr willkommen.
-- **Der Kontoauszug deiner Bank:** Die App hat einen **Entwicklermodus** (7-mal auf die Version tippen, unter Einstellungen › Über) mit einem Testmodus, der eine eigene Datenbank und Beispieldaten nutzt, Beispielauszüge in allen Formaten und einen Lesebericht, der in anonymer Fassung geteilt werden kann. Wird der Auszug deiner Bank nicht richtig gelesen, kannst du helfen, ohne deine Daten zu schicken: siehe [docs/IMPORTACAO.md](../IMPORTACAO.md#ajudar-a-melhorar-a-leitura) (auf Portugiesisch).
+Salditos KI-Engine ist nicht in diesem Repository: Die App spricht nur mit Bambuas Server, der den Schlüssel des Modellanbieters hält. Die Prompts und der Server sind der proprietäre Bestandteil des Betreibers.
 
 ## Lizenz
 
-Copyright © 2026 Hanry Franco
+Copyright © 2026 Hanry Franco (ursprünglicher Cryo-Code). Änderungen © 2026 der Bambua-Betreiber.
 
-Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der [GNU Affero General Public License](../../LICENSE), wie von der Free Software Foundation veröffentlicht, weitergeben und/oder ändern, entweder gemäß Version 3 der Lizenz oder (nach deiner Wahl) jeder späteren Version. Bis Version 1.3 wurde Cryo unter der GNU General Public License v3 oder später verbreitet. Es wird in der Hoffnung verbreitet, dass es nützlich ist, aber **ohne jede Gewährleistung**. Maßgeblich ist der englische Originaltext der Lizenz.
+Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der [GNU Affero General Public License](../../LICENSE) weitergeben und/oder verändern, wie von der Free Software Foundation veröffentlicht, entweder Version 3 der Lizenz oder (nach deiner Wahl) jede neuere Version. Es wird in der Hoffnung verbreitet, dass es nützlich ist, aber **ohne jede Gewährleistung**.
+
+### Komponenten von Dritten
+
+Der Quellcode in diesem Repository ist AGPL-3.0. Das auf Google Play veröffentlichte APK bindet zusätzlich die **Google Play Billing Library** ein (© Google LLC, unter der proprietären Android Software Development Kit License), genutzt nur für das optionale Abo Saldito Pro. Sie ist nicht Teil des Codes von Bambua und nicht in diesem Repository: Gradle lädt sie beim Bauen herunter. Ihr Nutzungslog, das die API-Nutzung an Google meldet, ist vom Build ausgeschlossen. Details in [NOTICE](../../NOTICE).
