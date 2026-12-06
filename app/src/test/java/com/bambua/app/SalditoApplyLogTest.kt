@@ -11,6 +11,7 @@ import com.bambua.app.data.SalditoUndo
 import com.bambua.app.data.db.Account
 import com.bambua.app.data.db.Category
 import com.bambua.app.data.db.CategoryKind
+import com.bambua.app.data.db.Tx
 import com.bambua.app.data.db.TxType
 import com.bambua.app.domain.Ledger
 import com.bambua.app.domain.OpAddTransaction
@@ -71,11 +72,15 @@ class SalditoApplyLogTest {
         val first = applier().apply(p)
         assertEquals(1, first.appliedCount)
         val saldo = Ledger(snap(), today).balance(acc)
+        val libro = snap().txs
+        val cuentas = snap().accounts
 
         val second = applier().apply(p)
         assertTrue("se reconoce como ya aplicada", second.alreadyApplied)
         assertEquals(0, second.appliedCount)
         assertEquals("el saldo no se movió dos veces", saldo, Ledger(snap(), today).balance(acc))
+        assertEquals("el libro quedó idéntico", libro, snap().txs)
+        assertEquals("las cuentas quedaron idénticas", cuentas, snap().accounts)
         assertEquals(1, snap().txs.count { it.amount == 23_000L })
     }
 
@@ -88,6 +93,46 @@ class SalditoApplyLogTest {
         assertEquals(antes, Ledger(snap(), today).balance(acc))
         assertNull("ya no se ofrece deshacer", SalditoApplyLog.last(ctx))
         assertFalse("la propuesta puede volver a pedirse", SalditoApplyLog.wasApplied(ctx, "prop-undo-0001"))
+    }
+
+    @Test fun deshacerRevierteSoloElUltimoLoteYDejaElRestoIntacto() = runBlocking {
+        // Un movimiento anterior a la tanda y otro posterior: ninguno de los dos se toca.
+        c.repo.saveTx(
+            Tx(
+                type = TxType.EXPENSE, amount = 111_000, date = today.minusDays(2),
+                description = "antes", accountId = acc,
+            ),
+        )
+        val antes = snap()
+        val tanda = Proposal(
+            "prop-undo-0002",
+            listOf(alta(id = "op-add-0002", amount = 23_000), alta(id = "op-add-0003", amount = 31_000)),
+        )
+        val aplicada = applier().apply(tanda)
+        assertEquals(2, aplicada.appliedCount)
+        c.repo.saveTx(
+            Tx(
+                type = TxType.EXPENSE, amount = 7_000, date = today,
+                description = "despues", accountId = acc,
+            ),
+        )
+        val conTodo = snap()
+        assertEquals(4, conTodo.txs.size)
+
+        assertTrue(SalditoUndo.undo(ctx, c.repo))
+        val despues = snap()
+
+        assertEquals("quedan sólo el anterior y el posterior", 2, despues.txs.size)
+        assertTrue("el anterior sigue igual", despues.txs.any { it.description == "antes" && it.amount == 111_000L })
+        assertTrue("el posterior sigue igual", despues.txs.any { it.description == "despues" && it.amount == 7_000L })
+        assertFalse("no quedó nada de la tanda", despues.txs.any { it.amount == 23_000L || it.amount == 31_000L })
+        assertEquals(
+            "el saldo vuelve al de antes de la tanda, menos el movimiento posterior",
+            Ledger(antes, today).balance(acc) - 7_000,
+            Ledger(despues, today).balance(acc),
+        )
+        assertEquals("cuentas intactas", antes.accounts, despues.accounts)
+        assertEquals("categorías intactas", antes.categories, despues.categories)
     }
 
     @Test fun unaTandaConPresupuestoNoSeOfreceParaDeshacer() = runBlocking {
