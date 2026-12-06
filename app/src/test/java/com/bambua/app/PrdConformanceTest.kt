@@ -45,6 +45,7 @@ class PrdConformanceTest {
                 "android.permission.INTERNET",
                 "android.permission.POST_NOTIFICATIONS",
                 "android.permission.USE_BIOMETRIC",
+                "android.permission.RECORD_AUDIO",
             ),
             declared,
         )

@@ -60,7 +60,7 @@ class ProposalApplierTest {
     private var moto = 0L
     private var taxi = 0L
 
-    private fun applier() = ProposalApplier(c.repo) { today }
+    private fun applier() = ProposalApplier(c.repo, { today })
     private suspend fun snap(): Snapshot = c.repo.loadOnce()
 
     @Before fun setUp() {

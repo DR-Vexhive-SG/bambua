@@ -31,6 +31,10 @@ object SalditoProfilePrefs {
     private const val KEY_GOALS = "goals_note"
     private const val KEY_DRAFT = "draft_answers"
     private const val KEY_DRAFT_BLOCK = "draft_block"
+    private const val KEY_ACT_INCOME = "activation_income_cents"
+    private const val KEY_ACT_EXPENSE = "activation_expense_cents"
+    private const val KEY_WEEK_DISMISSED = "week_dismissed"
+    private const val KEY_WEEK_NOTICE = "week_notice"
 
     private fun declaredKey(field: SalditoProfileField) = "declared_" + field.key
 
@@ -105,6 +109,37 @@ object SalditoProfilePrefs {
 
     fun clearDraft(ctx: Context) {
         prefs(ctx).edit().remove(KEY_DRAFT).remove(KEY_DRAFT_BLOCK).apply()
+    }
+
+    /**
+     * Arranque en frío: ingreso y gasto variable aproximados, declarados en dos preguntas. No crean
+     * movimientos (serían datos falsos en el libro): son la primera lectura mientras el perfil madura.
+     */
+    fun activation(ctx: Context): Pair<Long, Long>? {
+        val p = prefs(ctx)
+        val income = p.getLong(KEY_ACT_INCOME, 0)
+        val expense = p.getLong(KEY_ACT_EXPENSE, 0)
+        return if (income > 0 && expense >= 0) income to expense else null
+    }
+
+    fun saveActivation(ctx: Context, incomeCents: Long, expenseCents: Long) {
+        prefs(ctx).edit()
+            .putLong(KEY_ACT_INCOME, incomeCents)
+            .putLong(KEY_ACT_EXPENSE, expenseCents)
+            .apply()
+    }
+
+    /** Semana (ISO) en la que el usuario cerró el resumen: no se le vuelve a mostrar esa semana. */
+    fun weekDismissed(ctx: Context): String? = prefs(ctx).getString(KEY_WEEK_DISMISSED, null)
+
+    fun dismissWeek(ctx: Context, key: String) {
+        prefs(ctx).edit().putString(KEY_WEEK_DISMISSED, key).apply()
+    }
+
+    fun weeklyNotice(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_WEEK_NOTICE, false)
+
+    fun setWeeklyNotice(ctx: Context, on: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_WEEK_NOTICE, on).apply()
     }
 
     /** La meta en palabras del usuario (solo en el teléfono; no viaja). */

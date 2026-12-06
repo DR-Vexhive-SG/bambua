@@ -4,6 +4,7 @@
 // Convierte una Proposal ya validada en escrituras del Repository. Nada sale del teléfono.
 package com.bambua.app.data
 
+import android.content.Context
 import com.bambua.app.data.db.Tx
 import com.bambua.app.data.db.TxType
 import com.bambua.app.domain.CardMath
@@ -43,6 +44,8 @@ import java.time.LocalDate
 class ProposalApplier(
     private val repo: FinanceRepository,
     private val clock: () -> LocalDate = LocalDate::now,
+    /** Si viene, la propuesta se aplica una sola vez y queda registrada para «Deshacer». */
+    private val ctx: Context? = null,
 ) {
 
     data class Outcome(
@@ -53,12 +56,18 @@ class ProposalApplier(
         val written: Map<String, Long>,
         val rejected: List<Rejection>,
         val proposalRejected: RejectReason? = null,
+        /** La misma propuesta ya se había aplicado en este teléfono: no se escribió nada. */
+        val alreadyApplied: Boolean = false,
     ) {
         val appliedCount: Int get() = applied.size
         val didWrite: Boolean get() = applied.isNotEmpty()
     }
 
     suspend fun apply(proposal: Proposal): Outcome {
+        // Idempotencia: un reintento o un doble toque que llegue hasta acá no duplica el gasto.
+        if (ctx != null && SalditoApplyLog.wasApplied(ctx, proposal.proposalId)) {
+            return Outcome(proposal.proposalId, emptyList(), emptyMap(), emptyList(), alreadyApplied = true)
+        }
         val today = clock()
         val snapshot = repo.loadOnce()
         val result = ProposalValidator(Ledger(snapshot, today)).validate(proposal)
@@ -78,6 +87,19 @@ class ProposalApplier(
                 applied += op.id
                 if (id != null) written[op.id] = id
             }
+        }
+        if (ctx != null) {
+            // Solo es reversible una tanda que creó movimientos: editar, borrar, presupuestar o pagar
+            // tarjeta no se deshace borrando filas.
+            val soloAltas = result.accepted.all {
+                it is OpAddTransaction || it is OpTransfer || it is OpGoalContribution
+            }
+            SalditoApplyLog.record(
+                ctx,
+                proposal.proposalId,
+                written.values.toList(),
+                undoable = soloAltas && written.size == applied.size,
+            )
         }
         return Outcome(proposal.proposalId, applied, written, result.rejected)
     }

@@ -25,6 +25,7 @@ import com.bambua.app.data.db.Category
 import com.bambua.app.data.db.CategoryKind
 import com.bambua.app.data.db.Tx
 import com.bambua.app.data.db.TxType
+import com.bambua.app.data.SalditoApplyLog
 import com.bambua.app.domain.Ledger
 import com.bambua.app.domain.OpAddTransaction
 import com.bambua.app.domain.OpDeleteTransaction
@@ -245,6 +246,7 @@ class QuickConfirmSheetTest {
     }
 
     @Test fun dosToquesSeguidosEnAplicarEscribenUnaSolaVez() {
+        SalditoApplyLog.clear(ApplicationProvider.getApplicationContext())
         val p = sampleProposal()
         val r = validate(p)
         var aplicaciones = 0

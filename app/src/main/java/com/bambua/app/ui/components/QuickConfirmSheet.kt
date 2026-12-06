@@ -136,6 +136,7 @@ fun QuickConfirmContent(
     names: SalditoLocal.Names = SalditoLocal.Names(),
 ) {
     val c = LocalContainer.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val typed = remember(result) { mutableStateMapOf<String, String>() }
     var aplicando by remember { mutableStateOf(false) }
     val destructivas = result.accepted.filter { it.destructive }
@@ -207,7 +208,7 @@ fun QuickConfirmContent(
                     // `enabled`: dos toques seguidos antes de recomponer aplicarían la propuesta dos veces.
                     if (!aplicando) {
                         aplicando = true
-                        c.launch { onApplied(ProposalApplier(c.repo).apply(proposal)) }
+                        c.launch { onApplied(ProposalApplier(c.repo, ctx = ctx).apply(proposal)) }
                     }
                 },
                 enabled = puedeAplicar,

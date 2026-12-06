@@ -44,6 +44,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import com.bambua.app.AppContainer
 import com.bambua.app.data.AutoBackupSettings
 import com.bambua.app.data.Backup
+import com.bambua.app.data.BackupCrypto
 import com.bambua.app.data.BackupFrequency
 import com.bambua.app.data.BackupOutcome
 import com.bambua.app.data.BackupPlaces
@@ -306,6 +308,7 @@ fun AutoBackupScreen() {
                     Text(if (running) Res.s(R.string.backup_salvando) else Res.s(R.string.backup_fazer_backup_agora))
                 }
             }
+            item { CifradoBackupSection() }
             item {
                 Text(
                     Res.s(R.string.backup_para_voltar_backup_use),
@@ -655,6 +658,221 @@ private fun TestModeBackupNotice(onBack: () -> Unit) {
             ) {
                 Button(onClick = { leaving = true; switchTestMode(ctx, false) { leaving = false } }, enabled = !leaving) {
                     Text(Res.s(R.string.backup_sair_modo_teste))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Copia cifrada a un archivo que el usuario elige (o comparte por donde quiera). La contraseña no se
+ * guarda: sin ella el archivo no abre, y la restauración avisa exactamente qué vuelve.
+ */
+@Composable
+private fun CifradoBackupSection() {
+    val c = LocalContainer.current
+    val ctx = LocalContext.current
+    var exportDialog by remember { mutableStateOf(false) }
+    var pass by remember { mutableStateOf("") }
+    var pass2 by remember { mutableStateOf("") }
+    var dialogProblem by remember { mutableStateOf<String?>(null) }
+    var pendingBox by remember { mutableStateOf<String?>(null) }
+    var restoreDialog by remember { mutableStateOf(false) }
+    var restorePass by remember { mutableStateOf("") }
+    var exportPass by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+
+    fun write(uri: Uri, text: String): Boolean = runCatching {
+        ctx.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(text) } ?: error("sin salida")
+    }.isSuccess
+
+    fun restore(plain: String) {
+        c.launch {
+            busy = true
+            try {
+                val r = Backup.import(plain)
+                c.repo.replaceAll(r.snapshot)
+                c.message(Res.s(R.string.backup_cifrado_restaurada))
+            } catch (e: Exception) {
+                c.message(e.message ?: Res.s(R.string.backup_cifrado_mal))
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) {
+            exportPass = ""
+            return@rememberLauncherForActivityResult
+        }
+        val pw = exportPass
+        exportPass = ""
+        c.safely({ busy = false }) {
+            busy = true
+            val text = BackupCrypto.encrypt(Backup.export(c.repo.loadOnce()), pw.toCharArray())
+            c.message(
+                if (write(uri, text)) Res.s(R.string.backup_cifrado_exportada)
+                else Res.s(R.string.backup_cifrado_mal),
+            )
+        }
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        c.safely {
+            val text = runCatching {
+                ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            }.getOrNull()
+            when {
+                text == null -> c.message(Res.s(R.string.backup_cifrado_mal))
+                BackupCrypto.isEncrypted(text) -> {
+                    pendingBox = text
+                    restorePass = ""
+                    dialogProblem = null
+                    restoreDialog = true
+                }
+                else -> restore(text)
+            }
+        }
+    }
+    fun launchCreate() {
+        try {
+            create.launch("bambua-cifrada.json")
+        } catch (_: ActivityNotFoundException) {
+            c.message(Res.s(R.string.backup_cifrado_mal))
+        }
+    }
+    fun launchOpen() {
+        try {
+            open.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+        } catch (_: ActivityNotFoundException) {
+            c.message(Res.s(R.string.backup_cifrado_mal))
+        }
+    }
+
+    BambuaCard {
+        Column(Modifier.padding(14.dp)) {
+            FieldLabel(Res.s(R.string.backup_cifrado_titulo))
+            Text(
+                Res.s(R.string.backup_cifrado_texto),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                Res.s(R.string.backup_cifrado_que_vuelve),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        pass = ""
+                        pass2 = ""
+                        dialogProblem = null
+                        exportDialog = true
+                    },
+                    enabled = !busy,
+                ) { Text(Res.s(R.string.backup_cifrado_exportar)) }
+                OutlinedButton(onClick = { launchOpen() }, enabled = !busy) {
+                    Text(Res.s(R.string.backup_cifrado_restaurar))
+                }
+            }
+            Text(
+                Res.s(R.string.backup_cifrado_aviso),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+
+    if (exportDialog) {
+        BasicAlertDialog(onDismissRequest = { exportDialog = false }) {
+            Surface(shape = MaterialTheme.shapes.large) {
+                Column(Modifier.padding(18.dp)) {
+                    Text(Res.s(R.string.backup_cifrado_exportar_titulo), style = MaterialTheme.typography.titleSmall)
+                    OutlinedTextField(
+                        value = pass,
+                        onValueChange = { pass = it; dialogProblem = null },
+                        label = { Text(Res.s(R.string.backup_cifrado_contrasena)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    )
+                    OutlinedTextField(
+                        value = pass2,
+                        onValueChange = { pass2 = it; dialogProblem = null },
+                        label = { Text(Res.s(R.string.backup_cifrado_repetir)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    )
+                    dialogProblem?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { exportDialog = false }) { Text(Res.s(R.string.wallet_cancelar)) }
+                        TextButton(onClick = {
+                            dialogProblem = when {
+                                pass.length < 6 -> Res.s(R.string.backup_cifrado_contrasena)
+                                pass != pass2 -> Res.s(R.string.backup_cifrado_no_coincide)
+                                else -> null
+                            }
+                            if (dialogProblem == null) {
+                                exportPass = pass
+                                exportDialog = false
+                                launchCreate()
+                            }
+                        }) { Text(Res.s(R.string.backup_cifrado_exportar)) }
+                    }
+                }
+            }
+        }
+    }
+
+    if (restoreDialog) {
+        BasicAlertDialog(onDismissRequest = { restoreDialog = false }) {
+            Surface(shape = MaterialTheme.shapes.large) {
+                Column(Modifier.padding(18.dp)) {
+                    Text(Res.s(R.string.backup_cifrado_abrir_titulo), style = MaterialTheme.typography.titleSmall)
+                    OutlinedTextField(
+                        value = restorePass,
+                        onValueChange = { restorePass = it; dialogProblem = null },
+                        label = { Text(Res.s(R.string.backup_cifrado_contrasena)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    )
+                    dialogProblem?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { restoreDialog = false }) { Text(Res.s(R.string.wallet_cancelar)) }
+                        TextButton(onClick = {
+                            val box = pendingBox
+                            if (box == null) {
+                                restoreDialog = false
+                            } else {
+                                try {
+                                    val plain = BackupCrypto.decrypt(box, restorePass.toCharArray())
+                                    restoreDialog = false
+                                    pendingBox = null
+                                    restore(plain)
+                                } catch (_: BackupCrypto.WrongPassword) {
+                                    dialogProblem = Res.s(R.string.backup_cifrado_mal)
+                                }
+                            }
+                        }) { Text(Res.s(R.string.backup_cifrado_restaurar)) }
+                    }
                 }
             }
         }

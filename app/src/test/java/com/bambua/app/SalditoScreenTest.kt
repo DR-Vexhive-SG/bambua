@@ -18,6 +18,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
@@ -73,8 +74,8 @@ class SalditoScreenTest {
     private var acc = 0L
 
     private fun peticionEnviada(texto: String) {
-        compose.onNode(hasSetTextAction()).performTextInput(texto)
-        compose.onNodeWithText(Res.s(R.string.saldito_enviar)).performClick()
+        compose.onAllNodes(hasSetTextAction())[2].performTextInput(texto)
+        compose.onNodeWithText(Res.s(R.string.saldito_enviar)).performScrollTo().performClick()
         compose.waitForIdle()
     }
 
@@ -226,8 +227,8 @@ class SalditoScreenTest {
         assertTrue("quedó guardada en el teléfono", SalditoConfig.isConfigured(ApplicationProvider.getApplicationContext()))
 
         // Y ahora el ciclo real: intención → gateway falso → Proposal → validador → hoja.
-        compose.onNode(hasSetTextAction()).performTextInput("gasté 23.000 en transporte")
-        compose.onNodeWithText(Res.s(R.string.saldito_enviar)).performClick()
+        compose.onAllNodes(hasSetTextAction())[2].performTextInput("gasté 23.000 en transporte")
+        compose.onNodeWithText(Res.s(R.string.saldito_enviar)).performScrollTo().performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText(
                 Res.p(R.plurals.saldito_propuesta_lista, 1), useUnmergedTree = true,

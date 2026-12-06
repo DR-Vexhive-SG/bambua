@@ -4,6 +4,13 @@
 // hoja de confirmación → Room. Sin clave, sin red o con 402 se degrada y el resto sigue funcionando.
 package com.bambua.app.ui.screens
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +24,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -36,10 +47,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.bambua.app.R
 import com.bambua.app.data.SalditoConfig
 import com.bambua.app.data.SalditoException
 import com.bambua.app.data.PlayBilling
+import com.bambua.app.data.ProposalApplier
+import com.bambua.app.data.SalditoApplyLog
+import com.bambua.app.data.SalditoUndo
 import com.bambua.app.data.SalditoLocal
 import com.bambua.app.data.SalditoPlanSync
 import com.bambua.app.data.SalditoProfilePrefs
@@ -65,6 +80,9 @@ import com.bambua.app.domain.SalditoTone
 import com.bambua.app.domain.ValidationResult
 import com.bambua.app.domain.conCuentaPorDefecto
 import com.bambua.app.domain.forecast
+import com.bambua.app.domain.weekOf
+import com.bambua.app.notify.Reminders
+import com.bambua.app.notify.WeeklyCloseWork
 import com.bambua.app.ui.LocalNav
 import com.bambua.app.ui.Routes
 import com.bambua.app.ui.components.BambuaCard
@@ -106,6 +124,53 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
     // El test de Saldito es la puerta del perfilamiento (2026-12-05): sin consentimiento, la pantalla
     // lo ofrece; el test es local y no gasta cupo.
     var consentido by remember { mutableStateOf(SalditoProfilePrefs.consentAt(ctx) > 0) }
+    // Cierre de semana local, activación en frío, trazabilidad y «deshacer» de la última tanda.
+    val week = remember(l.s, l.today) { weekOf(l.s, l.today) }
+    val weekKey = remember(l.today) {
+        val year = l.today.get(java.time.temporal.IsoFields.WEEK_BASED_YEAR)
+        val n = l.today.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+        "$year-W$n"
+    }
+    var weekClosed by remember { mutableStateOf(SalditoProfilePrefs.weekDismissed(ctx) == weekKey) }
+    var weekNotice by remember { mutableStateOf(SalditoProfilePrefs.weeklyNotice(ctx)) }
+    var activation by remember { mutableStateOf(SalditoProfilePrefs.activation(ctx)) }
+    var actIncome by remember { mutableStateOf("") }
+    var actExpense by remember { mutableStateOf("") }
+    var actProblem by remember { mutableStateOf(false) }
+    var lastApplied by remember { mutableStateOf<ProposalApplier.Outcome?>(null) }
+    var canUndo by remember { mutableStateOf(false) }
+    var why by remember { mutableStateOf(false) }
+    val metrics = remember(l.s, l.today) { SalditoMetricsCalculator.of(l.s, l.today) }
+
+    // Dictado del sistema: el texto se llena en la intención; Bambua no guarda ni manda el audio.
+    val voice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val said = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!said.isNullOrBlank()) intent = said
+    }
+    fun dictar() {
+        val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-CO")
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, Res.s(R.string.saldito_voz))
+        try {
+            voice.launch(ask)
+        } catch (_: ActivityNotFoundException) {
+            c.message(Res.s(R.string.saldito_voz_no))
+        }
+    }
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) dictar() else c.message(Res.s(R.string.saldito_voz_permiso))
+    }
+    val askWeekNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) {
+            SalditoProfilePrefs.setWeeklyNotice(ctx, true)
+            weekNotice = true
+            WeeklyCloseWork.sync(ctx, true)
+        } else {
+            c.message(Res.s(R.string.saldito_semana_sin_permiso))
+        }
+    }
 
     // Al entrar, el teléfono se pone de acuerdo con Play: si la suscripción ya venció, el plan (y sus
     // cupos) vuelven al gratuito. Solo se consulta a Play cuando hay algo que consultar (este teléfono
@@ -255,6 +320,155 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                 )
             }
 
+            // Cierre de semana: la cuenta se hace acá, sin red y sin gastar consulta.
+            if (!weekClosed && (week.incomeCents > 0 || week.expenseCents > 0)) {
+                BambuaCard(Modifier.padding(top = 16.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(Res.s(R.string.saldito_semana_titulo), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            Res.s(R.string.saldito_semana_rango, week.from.toString(), week.to.toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            Res.s(R.string.saldito_semana_entradas, Money.format(week.incomeCents)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                        Text(
+                            Res.s(R.string.saldito_semana_salidas, Money.format(week.expenseCents)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            Res.s(R.string.saldito_semana_balance, Money.format(week.balanceCents)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            Res.s(
+                                when (week.trend) {
+                                    -1 -> R.string.saldito_semana_menos
+                                    1 -> R.string.saldito_semana_mas
+                                    else -> R.string.saldito_semana_parecido
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(onClick = {
+                                SalditoProfilePrefs.dismissWeek(ctx, weekKey)
+                                weekClosed = true
+                            }) { Text(Res.s(R.string.saldito_semana_cerrar)) }
+                            TextButton(onClick = {
+                                if (weekNotice) {
+                                    SalditoProfilePrefs.setWeeklyNotice(ctx, false)
+                                    weekNotice = false
+                                    WeeklyCloseWork.sync(ctx, false)
+                                } else {
+                                    val permiso = Manifest.permission.POST_NOTIFICATIONS
+                                    if (Reminders.canNotify(ctx)) {
+                                        SalditoProfilePrefs.setWeeklyNotice(ctx, true)
+                                        weekNotice = true
+                                        WeeklyCloseWork.sync(ctx, true)
+                                    } else {
+                                        askWeekNotify.launch(permiso)
+                                    }
+                                }
+                            }) {
+                                Text(Res.s(if (weekNotice) R.string.saldito_semana_aviso_activo else R.string.saldito_semana_avisar))
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Arranque en frío: dos preguntas dan la primera lectura mientras no hay movimientos.
+            if (activation == null && l.s.txs.size < 5) {
+                BambuaCard(Modifier.padding(top = 16.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(Res.s(R.string.saldito_activacion_titulo), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            Res.s(R.string.saldito_activacion_texto),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                        OutlinedTextField(
+                            value = actIncome,
+                            onValueChange = { actIncome = it.filter(Char::isDigit).take(12) },
+                            label = { Text(Res.s(R.string.saldito_activacion_ingreso)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        )
+                        OutlinedTextField(
+                            value = actExpense,
+                            onValueChange = { actExpense = it.filter(Char::isDigit).take(12) },
+                            label = { Text(Res.s(R.string.saldito_activacion_gasto)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        )
+                        if (actProblem) {
+                            Text(
+                                Res.s(R.string.saldito_activacion_error),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                val income = actIncome.toLongOrNull()?.times(100)
+                                val expense = actExpense.toLongOrNull()?.times(100)
+                                if (income == null || income <= 0 || expense == null || expense < 0) {
+                                    actProblem = true
+                                } else {
+                                    SalditoProfilePrefs.saveActivation(ctx, income, expense)
+                                    activation = income to expense
+                                    actProblem = false
+                                }
+                            },
+                            modifier = Modifier.padding(top = 10.dp),
+                        ) { Text(Res.s(R.string.saldito_activacion_ver)) }
+                        Row {
+                            TextButton(onClick = { nav.go(Routes.import()) }) {
+                                Text(Res.s(R.string.saldito_activacion_importar))
+                            }
+                            TextButton(onClick = { nav.go(Routes.txNew()) }) {
+                                Text(Res.s(R.string.saldito_activacion_registrar))
+                            }
+                        }
+                    }
+                }
+            }
+            activation?.let { (income, expense) ->
+                if (l.s.txs.size < 5) {
+                    val left = income - expense
+                    BambuaCard(Modifier.padding(top = 16.dp)) {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(
+                                Res.s(
+                                    R.string.saldito_activacion_resultado,
+                                    Money.format(income),
+                                    Money.format(expense),
+                                    Money.format(left),
+                                    Money.format(left / 4),
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Row {
+                                TextButton(onClick = { nav.go(Routes.import()) }) {
+                                    Text(Res.s(R.string.saldito_activacion_importar))
+                                }
+                                TextButton(onClick = { nav.go(Routes.txNew()) }) {
+                                    Text(Res.s(R.string.saldito_activacion_registrar))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = intent,
                 onValueChange = { intent = it },
@@ -265,7 +479,20 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
             Row(
                 Modifier.fillMaxWidth().padding(top = 10.dp),
                 horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                IconButton(
+                    onClick = {
+                        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) ==
+                            PackageManager.PERMISSION_GRANTED
+                        ) {
+                            dictar()
+                        } else {
+                            askMic.launch(Manifest.permission.RECORD_AUDIO)
+                        }
+                    },
+                    enabled = !busy,
+                ) { Icon(Icons.Rounded.Mic, contentDescription = Res.s(R.string.saldito_voz)) }
                 Button(onClick = { enviar() }, enabled = intent.isNotBlank() && !busy) {
                     Text(Res.s(R.string.saldito_enviar))
                 }
@@ -307,6 +534,49 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp),
                         )
+                    }
+                }
+            }
+
+            // Trazabilidad: qué datos del teléfono sostienen lo que Saldito acaba de decir.
+            if (answer != null) {
+                TextButton(onClick = { why = !why }) {
+                    Text(Res.s(R.string.saldito_porque))
+                }
+                if (why) {
+                    BambuaCard {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(Res.s(R.string.saldito_porque_saldo, Money.format(l.totalBalance)), style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                Res.s(
+                                    R.string.saldito_porque_semana,
+                                    Money.format(week.incomeCents - week.expenseCents),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            Text(
+                                Res.s(R.string.saldito_porque_racha, week.streakDays),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            Text(
+                                Res.s(R.string.saldito_porque_colchon, metrics.runwayMonths.toInt()),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            Text(
+                                Res.s(
+                                    R.string.saldito_porque_perfil,
+                                    Res.s(
+                                        if (SalditoProfilePrefs.declared(ctx).isNotEmpty()) R.string.saldito_porque_perfil_declarado
+                                        else R.string.saldito_porque_perfil_sin,
+                                    ),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                            TextButton(onClick = { nav.go(Routes.SALDITO_PROFILE) }) {
+                                Text(Res.s(R.string.saldito_porque_corregir))
+                            }
+                        }
                     }
                 }
             }
@@ -358,6 +628,33 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                 }
             }
 
+            lastApplied?.let { out ->
+                if (out.appliedCount > 0) {
+                    BambuaCard(Modifier.padding(top = 16.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                Res.s(R.string.saldito_aplicado_deshacer, out.appliedCount),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (canUndo) {
+                                TextButton(onClick = {
+                                    c.launch {
+                                        val ok = SalditoUndo.undo(ctx, c.repo)
+                                        c.message(Res.s(if (ok) R.string.saldito_deshacer_hecho else R.string.saldito_deshacer_no))
+                                        lastApplied = null
+                                        canUndo = false
+                                    }
+                                }) { Text(Res.s(R.string.saldito_deshacer)) }
+                            }
+                        }
+                    }
+                }
+            }
+
             Spacer(Modifier.height(12.dp))
             Text(
                 Res.s(R.string.saldito_cupos_hoy, cupos.left, cupos.limit),
@@ -395,9 +692,14 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                     proposal = null
                     result = null
                     intent = ""
+                    lastApplied = out
+                    canUndo = out.appliedCount > 0 && SalditoApplyLog.last(ctx)?.undoable == true
                     c.message(
-                        if (out.appliedCount > 0) Res.s(R.string.saldito_dev_aplicada, out.appliedCount)
-                        else Res.s(R.string.saldito_dev_nada),
+                        when {
+                            out.alreadyApplied -> Res.s(R.string.saldito_ya_aplicada)
+                            out.appliedCount > 0 -> Res.s(R.string.saldito_dev_aplicada, out.appliedCount)
+                            else -> Res.s(R.string.saldito_dev_nada)
+                        },
                     )
                 },
             )
