@@ -19,9 +19,10 @@ import java.time.temporal.ChronoUnit
  * 3. `unknown` es el estado por defecto: un campo que no se puede medir viaja como `null`;
  * 4. el rasgo no se le dice al usuario, solo cambia lo que Saldito propone.
  *
- * Solo se infieren los rasgos con señal en los datos del teléfono. Los otros tres del contrato
- * (`moneyScript`, `cushionRule`, `riskGap`) necesitan datos que hoy la app no registra —el declarado por
- * el usuario y las pantallas que abre—, así que quedan en `null` en vez de inventarse.
+ * Solo se infieren los rasgos con señal en los datos del teléfono. Los que la conducta no puede medir
+ * (`moneyScript`, `cushionRule`) llegan **declarados** por el test corto del teléfono (decisión del
+ * operador, 2026-12-05) y se marcan con [`SalditoOrigin.DECLARED`]; `riskGap` sigue en `null` porque
+ * exige comparar lo declarado con una tolerancia medida que la app no registra.
  */
 /** Los seis campos del contrato, con la clave que viaja en el JSON. */
 enum class SalditoProfileField(val key: String) {
@@ -35,8 +36,11 @@ enum class SalditoProfileField(val key: String) {
 
 object SalditoProfileInference {
 
-    /** Versión del perfil que entiende el motor (el contrato la lleva en cada petición). */
-    const val VERSION = 1
+    /**
+     * Versión del perfil que entiende el motor. Sube a 2 cuando cada rasgo empieza a llevar su
+     * `origin` (declarado o inferido), que el contrato v1 ya acepta como campo aditivo.
+     */
+    const val VERSION = 2
 
     /** Ventana móvil de la conducta (R6 §4.2). */
     const val WINDOW_DAYS = 30L
@@ -69,17 +73,35 @@ object SalditoProfileInference {
         tone: SalditoTone = SalditoTone.NEUTRAL,
         /** Rasgos que el usuario apagó con «no soy así» (R6 §4.4): no se envían, aunque la conducta los marque. */
         muted: Set<SalditoProfileField> = emptySet(),
+        /** Rasgos que el usuario declaró en el test del teléfono. No los apaga «no soy así». */
+        declared: Map<SalditoProfileField, String> = emptyMap(),
     ): SalditoProfile? {
         val timeBias = timeBias(snapshot, today)?.takeUnless { SalditoProfileField.TIME_BIAS in muted }
         val debtAvoidance = debtAvoidance(snapshot, today)?.takeUnless { SalditoProfileField.DEBT_AVOIDANCE in muted }
         val abandonmentSignal = abandonmentSignal(snapshot, today)?.takeUnless { SalditoProfileField.ABANDONMENT_SIGNAL in muted }
-        if (timeBias == null && debtAvoidance == null && abandonmentSignal == null) return null
+        val moneyScript = declared[SalditoProfileField.MONEY_SCRIPT]?.takeIf { it.isNotBlank() }
+        val cushionRule = declared[SalditoProfileField.CUSHION_RULE]?.takeIf { it.isNotBlank() }
+        if (moneyScript == null && cushionRule == null &&
+            timeBias == null && debtAvoidance == null && abandonmentSignal == null
+        ) {
+            return null
+        }
+        val origins = buildMap {
+            moneyScript?.let { put(SalditoProfileField.MONEY_SCRIPT.key, SalditoOrigin.DECLARED.key) }
+            cushionRule?.let { put(SalditoProfileField.CUSHION_RULE.key, SalditoOrigin.DECLARED.key) }
+            timeBias?.let { put(SalditoProfileField.TIME_BIAS.key, SalditoOrigin.INFERRED.key) }
+            debtAvoidance?.let { put(SalditoProfileField.DEBT_AVOIDANCE.key, SalditoOrigin.INFERRED.key) }
+            abandonmentSignal?.let { put(SalditoProfileField.ABANDONMENT_SIGNAL.key, SalditoOrigin.INFERRED.key) }
+        }
         return SalditoProfile(
             profileVersion = VERSION,
             tone = tone,
+            moneyScript = moneyScript,
             timeBias = timeBias,
             debtAvoidance = debtAvoidance,
+            cushionRule = cushionRule,
             abandonmentSignal = abandonmentSignal,
+            origins = origins,
         )
     }
 

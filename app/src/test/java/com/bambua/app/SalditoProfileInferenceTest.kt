@@ -208,4 +208,18 @@ class SalditoProfileInferenceTest {
         assertNull(p.timeBias)
         assertEquals("selective", p.debtAvoidance)
     }
+
+    @Test fun `lo declarado en el test viaja marcado como declarado y no lo apaga el mute`() {
+        val s = Snapshot(txs = spread(delay = 4))
+        val p = SalditoProfileInference.infer(
+            s, today,
+            muted = setOf(SalditoProfileField.MONEY_SCRIPT),
+            declared = mapOf(SalditoProfileField.MONEY_SCRIPT to "vigilance"),
+        )!!
+        assertEquals("vigilance", p.moneyScript)
+        assertEquals("present", p.timeBias)
+        assertEquals("declared", p.origins["moneyScript"])
+        assertEquals("inferred", p.origins["timeBias"])
+        assertEquals("solo viaja el origen de lo que viaja", 2, p.origins.size)
+    }
 }

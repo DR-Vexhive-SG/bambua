@@ -68,6 +68,7 @@ import com.bambua.app.ui.components.LocalContainer
 import com.bambua.app.ui.components.LocalSettings
 import com.bambua.app.ui.components.QuickConfirmSheet
 import com.bambua.app.ui.components.motivoDeRechazo
+import com.bambua.app.ui.components.filaDeRechazo
 import com.bambua.app.ui.components.motivoLegible
 import com.bambua.app.ui.components.rememberLedger
 import com.bambua.app.ui.tx.LoadingBox
@@ -97,6 +98,9 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
     // el resumen y los datos del teléfono. Antes ese texto se tiraba y solo salía «nada que aplicar».
     var answer by remember { mutableStateOf<String?>(null) }
     var cupos by remember { mutableStateOf(SalditoSubscription.cupos(ctx)) }
+    // El test de Saldito es la puerta del perfilamiento (2026-12-05): sin consentimiento, la pantalla
+    // lo ofrece; el test es local y no gasta cupo.
+    var consentido by remember { mutableStateOf(SalditoProfilePrefs.consentAt(ctx) > 0) }
 
     // Al entrar, el teléfono se pone de acuerdo con Play: si la suscripción ya venció, el plan (y sus
     // cupos) vuelven al gratuito. Solo se consulta a Play cuando hay algo que consultar (este teléfono
@@ -150,7 +154,9 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                 // Perfil inferido de la conducta local (R6, D5 b): viaja efímero y es `null` mientras
                 // no haya datos suficientes. Nunca se inventa un rasgo para tener algo que mandar.
                 val perfil = SalditoProfileInference.infer(
-                    snap, l.today, tone, SalditoProfilePrefs.muted(ctx),
+                    snap, l.today, tone,
+                    muted = SalditoProfilePrefs.muted(ctx),
+                    declared = SalditoProfilePrefs.declared(ctx),
                 )
                 val p = gw.propose(
                     SalditoLocal.request(
@@ -262,7 +268,7 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                 // Si el validador descartó algo, el motivo se ve acá aunque la hoja se cierre.
                 result?.rejected?.forEach { r ->
                     Text(
-                        "${r.opId} · ${motivoDeRechazo(r)}",
+                        filaDeRechazo(r, p.ops),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 2.dp),
@@ -306,6 +312,27 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                                 modifier = Modifier.padding(top = 10.dp),
                             ) { Text(Res.s(R.string.saldito_plan_ver)) }
                         }
+                    }
+                }
+            }
+
+            if (!consentido) {
+                BambuaCard(Modifier.padding(top = 16.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(Res.s(R.string.saldito_activar_titulo), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            Res.s(R.string.saldito_activar_texto),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                        Button(
+                            onClick = {
+                                nav.go(Routes.SALDITO_TEST)
+                                consentido = true
+                            },
+                            modifier = Modifier.padding(top = 10.dp),
+                        ) { Text(Res.s(R.string.saldito_activar_boton)) }
                     }
                 }
             }

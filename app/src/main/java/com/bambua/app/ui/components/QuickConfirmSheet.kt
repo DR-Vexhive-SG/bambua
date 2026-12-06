@@ -60,6 +60,15 @@ fun motivoDeRechazo(r: Rejection): String =
     Res.s(R.string.saldito_confirmar_motivo, motivoLegible(r.reason))
 
 /**
+ * Una fila de rechazo en palabras: qué cambio era y por qué no se aplica. Antes se mostraba el
+ * `op_6de4e218-…` del motor (MEDIDO en el emulador, 2026-12-05), que no le dice nada a nadie.
+ */
+fun filaDeRechazo(r: Rejection, ops: List<SalditoOp>): String {
+    val descripcion = ops.firstOrNull { it.id == r.opId }?.description?.takeIf { it.isNotBlank() }
+    return listOfNotNull(descripcion, motivoDeRechazo(r)).joinToString(" · ")
+}
+
+/**
  * El motivo en palabras del usuario. Nunca el nombre del enum: hasta el 2026-12-05 la pantalla
  * mostraba «Motivo: MISSING_FIELD», que no le dice nada a nadie (MEDIDO en el emulador).
  */
@@ -161,7 +170,7 @@ fun QuickConfirmContent(
             )
             result.rejected.forEach { r ->
                 Text(
-                    "${r.opId} · ${motivoDeRechazo(r)}",
+                    filaDeRechazo(r, proposal.ops),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),

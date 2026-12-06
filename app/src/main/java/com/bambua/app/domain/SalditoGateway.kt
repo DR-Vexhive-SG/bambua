@@ -53,6 +53,13 @@ data class SalditoProfile(
     val cushionRule: String? = null,
     val abandonmentSignal: String? = null,
     val riskGap: String? = null,
+    /**
+     * Origen de cada rasgo que viaja: `moneyScript` → `declared`, `timeBias` → `inferred`…
+     * D22 (2026-12-05): el motor tiene que poder distinguir una intención que el usuario declaró de un
+     * hecho que la app observó, y por eso el origen viaja junto al valor. Solo códigos; nunca el texto
+     * de las respuestas del test.
+     */
+    val origins: Map<String, String> = emptyMap(),
 )
 
 data class SalditoCatalogEntry(val ref: Long, val label: String)

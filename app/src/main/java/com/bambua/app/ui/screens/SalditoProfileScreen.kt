@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Hanry Franco
-// Modificaciones © 2026 operador Bambua: el usuario ve el perfil que Saldito usa y puede apagar un rasgo.
+// Modificaciones © 2026 operador Bambua: el usuario ve el perfil que Saldito usa, distingue lo que declaró
+// de lo que la app midió, y puede apagar un rasgo inferido.
 package com.bambua.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -28,11 +29,11 @@ import androidx.compose.ui.unit.dp
 import com.bambua.app.R
 import com.bambua.app.data.SalditoProfilePrefs
 import com.bambua.app.domain.Res
-import com.bambua.app.domain.SalditoProfile
 import com.bambua.app.domain.SalditoProfileField
 import com.bambua.app.domain.SalditoProfileInference
 import com.bambua.app.domain.SalditoTone
 import com.bambua.app.ui.LocalNav
+import com.bambua.app.ui.Routes
 import com.bambua.app.ui.components.BambuaCard
 import com.bambua.app.ui.components.BambuaTopBar
 import com.bambua.app.ui.components.LocalSettings
@@ -40,12 +41,13 @@ import com.bambua.app.ui.components.rememberLedger
 import com.bambua.app.ui.tx.LoadingBox
 
 /**
- * «Tu perfil» (ARQUITECTURA-SALDITO §7.2 reglas 3 y 8): el usuario ve los rasgos que Saldito infiere de su
- * conducta y puede apagar cualquiera con «no soy así». Apagado, el rasgo vuelve a `unknown` y deja de viajar
- * en la propuesta, sin discutir y sin dejar de funcionar.
+ * «Tu perfil» (ARQUITECTURA-SALDITO §7.2 reglas 3 y 8): el usuario ve todo lo que Saldito usa para hablarle,
+ * separado por **origen**:
  *
- * No hay campos declarados: `moneyScript`, `cushionRule` y `riskGap` piden el instrumento TX-1 del Coach
- * (teoría R6 §8), que es una decisión de producto y no se improvisa desde acá.
+ * - lo que **dijo** en el test (`declared`): se cambia rehaciendo el test, no se apaga;
+ * - lo que la app **observó** (`inferred`): se apaga con «no soy así» y vuelve a `unknown`, sin discutir.
+ *
+ * La meta escrita en el test se muestra acá y **no** viaja al servidor: el contrato manda códigos.
  */
 @Composable
 fun SalditoProfileScreen() {
@@ -55,8 +57,11 @@ fun SalditoProfileScreen() {
     val l = rememberLedger() ?: return LoadingBox()
 
     var muted by remember { mutableStateOf(SalditoProfilePrefs.muted(ctx)) }
+    val declarado = remember { SalditoProfilePrefs.declared(ctx) }
+    val meta = remember { SalditoProfilePrefs.goalsNote(ctx) }
+    val hizoTest = SalditoProfilePrefs.hasTest(ctx)
     val tone = if (settings.colombianTone) SalditoTone.COLOMBIAN else SalditoTone.NEUTRAL
-    val perfil = SalditoProfileInference.infer(l.s, l.today, tone, muted)
+    val perfil = SalditoProfileInference.infer(l.s, l.today, tone, muted, declarado)
 
     Scaffold(
         topBar = { BambuaTopBar(Res.s(R.string.saldito_perfil_titulo), onBack = nav::back) },
@@ -67,6 +72,65 @@ fun SalditoProfileScreen() {
         ) {
             Text(Res.s(R.string.saldito_perfil_intro), style = MaterialTheme.typography.bodyMedium)
 
+            // ---- lo que el usuario declaró
+            Text(
+                Res.s(R.string.saldito_perfil_declarado),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 18.dp),
+            )
+            if (!hizoTest) {
+                Text(
+                    Res.s(R.string.saldito_perfil_declarado_vacio),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            } else {
+                Declarado(
+                    titulo = R.string.saldito_perfil_guion,
+                    valor = when (declarado[SalditoProfileField.MONEY_SCRIPT]) {
+                        "worship" -> R.string.saldito_perfil_guion_worship
+                        "freedom" -> R.string.saldito_perfil_guion_freedom
+                        "vigilance" -> R.string.saldito_perfil_guion_vigilance
+                        "status" -> R.string.saldito_perfil_guion_status
+                        "avoidance" -> R.string.saldito_perfil_guion_avoidance
+                        else -> null
+                    },
+                )
+                Declarado(
+                    titulo = R.string.saldito_perfil_colchon,
+                    valor = when (declarado[SalditoProfileField.CUSHION_RULE]) {
+                        "capture_first" -> R.string.saldito_perfil_colchon_si
+                        "none" -> R.string.saldito_perfil_colchon_no
+                        else -> null
+                    },
+                )
+            }
+
+            if (meta.isNotBlank()) {
+                BambuaCard(Modifier.padding(top = 14.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(Res.s(R.string.saldito_perfil_meta), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            meta,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+            }
+
+            TextButton(onClick = { nav.go(Routes.SALDITO_TEST) }, modifier = Modifier.padding(top = 2.dp)) {
+                Text(Res.s(if (hizoTest) R.string.saldito_perfil_rehacer_test else R.string.saldito_perfil_hacer_test))
+            }
+
+            // ---- lo que la app observó
+            Text(
+                Res.s(R.string.saldito_perfil_inferido),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 18.dp),
+            )
             Rasgo(
                 titulo = R.string.saldito_perfil_time_bias,
                 perfil = perfil, campo = SalditoProfileField.TIME_BIAS, muted = muted,
@@ -100,7 +164,7 @@ fun SalditoProfileScreen() {
 
             if (muted.isNotEmpty()) {
                 TextButton(onClick = {
-                    SalditoProfilePrefs.clear(ctx)
+                    SalditoProfilePrefs.clearMuted(ctx)
                     muted = emptySet()
                 }) { Text(Res.s(R.string.saldito_perfil_recalcular)) }
             }
@@ -115,10 +179,26 @@ fun SalditoProfileScreen() {
     }
 }
 
+/** Un rasgo declarado en el test: se muestra sin botón de apagar (se cambia rehaciendo el test). */
+@Composable
+private fun Declarado(titulo: Int, valor: Int?) {
+    BambuaCard(Modifier.padding(top = 14.dp)) {
+        Column(Modifier.padding(14.dp)) {
+            Text(Res.s(titulo), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = if (valor != null) Res.s(valor) else Res.s(R.string.saldito_perfil_desconocido),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
+}
+
 @Composable
 private fun Rasgo(
     titulo: Int,
-    perfil: SalditoProfile?,
+    perfil: com.bambua.app.domain.SalditoProfile?,
     campo: SalditoProfileField,
     muted: Set<SalditoProfileField>,
     valor: Int?,

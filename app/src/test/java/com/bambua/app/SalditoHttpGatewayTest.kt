@@ -24,6 +24,7 @@ import com.bambua.app.domain.SalditoCatalog
 import com.bambua.app.domain.SalditoCatalogEntry
 import com.bambua.app.domain.SalditoChannel
 import com.bambua.app.domain.SalditoProbe
+import com.bambua.app.domain.SalditoProfile
 import com.bambua.app.domain.SalditoProposeRequest
 import com.bambua.app.domain.SalditoPurchase
 import com.bambua.app.domain.SalditoTone
@@ -112,6 +113,26 @@ class SalditoBackendGatewayTest {
         assertTrue("el token es el del backend, no el de un proveedor", http.bodies.none { it.contains("sk-") })
         assertTrue(http.bodies.last().contains("\"intent\""))
         assertEquals("dev-123", http.lastDevice)
+    }
+
+    @Test fun elPerfilViajaConSuOrigenYSinLaMetaEscrita() = runBlocking {
+        http.routes["/v1/propose"] = 200 to """{"proposal":{"proposalId":"p-org","ops":[]}}"""
+        val perfil = SalditoProfile(
+            profileVersion = 2,
+            moneyScript = "vigilance",
+            timeBias = "present",
+            origins = mapOf("moneyScript" to "declared", "timeBias" to "inferred"),
+        )
+        gateway().propose(request().copy(profile = perfil))
+
+        val cuerpo = http.bodies.last()
+        val enviado = JSONObject(cuerpo).getJSONObject("profile")
+        assertEquals("vigilance", enviado.getString("moneyScript"))
+        assertEquals("declared", enviado.getJSONObject("origin").getString("moneyScript"))
+        assertEquals("inferred", enviado.getJSONObject("origin").getString("timeBias"))
+        assertEquals("el origen solo de lo que viaja", 2, enviado.getJSONObject("origin").length())
+        // D23: la meta que escribió la persona se queda en el teléfono, no viaja.
+        assertFalse("la meta escrita no viaja", cuerpo.contains("goalsNote") || cuerpo.contains("meta"))
     }
 
     @Test fun laSesionEsAnonimaYNoLlevaClave() = runBlocking {

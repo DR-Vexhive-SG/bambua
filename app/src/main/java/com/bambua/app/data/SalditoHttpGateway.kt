@@ -249,6 +249,8 @@ internal object SalditoProtocol {
             p.cushionRule?.let { put("cushionRule", it) }
             p.abandonmentSignal?.let { put("abandonmentSignal", it) }
             p.riskGap?.let { put("riskGap", it) }
+            // D22: el origen dice si el valor lo declaró la persona o lo midió la app. Solo códigos.
+            if (p.origins.isNotEmpty()) put("origin", JSONObject(p.origins as Map<*, *>))
         }
 
     fun catalogJson(c: SalditoCatalog): JSONObject = JSONObject()
