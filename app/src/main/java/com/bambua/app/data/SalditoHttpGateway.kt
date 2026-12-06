@@ -206,8 +206,23 @@ class SalditoBackendGateway(
         return sessionOf(reply)
     }
 
+    /**
+     * Worker: primero se pide un desafío de un solo uso atado a este `device_id`; sin él, el registro
+     * responde `426 upgrade_required`. La clave de arranque solo existe en la compilación debug.
+     */
     private suspend fun register(): String {
-        val reply = post("/v1/register", JSONObject(), token = null, bootstrapKey = bootstrapKey)
+        val challenge = post(
+            "/v1/register/challenge",
+            JSONObject().put("device_id", deviceId),
+            token = null,
+        )
+        val nonce = challenge.optString("nonce").takeIf { it.isNotBlank() }
+            ?: throw SalditoException(null, "el servidor no emitió el desafío")
+        val body = JSONObject()
+            .put("device_id", deviceId)
+            .put("bootstrap_key", bootstrapKey)
+            .put("nonce", nonce)
+        val reply = post("/v1/register", body, token = null)
         val secret = reply.optString("device_secret").takeIf { it.isNotBlank() }
             ?: throw SalditoException(null, "el servidor no registró el dispositivo")
         deviceSecret = secret
@@ -234,7 +249,6 @@ class SalditoBackendGateway(
         token: String?,
         readTimeoutMs: Int = 60_000,
         nonce: String? = null,
-        bootstrapKey: String? = null,
     ): JSONObject =
         withContext(Dispatchers.IO) {
             val url = SalditoProtocol.https(base()) { it + path }
@@ -249,7 +263,6 @@ class SalditoBackendGateway(
                 setRequestProperty("X-Device-Id", deviceId)
                 if (token != null) setRequestProperty("Authorization", "Bearer $token")
                 if (nonce != null) setRequestProperty("X-Session-Nonce", nonce)
-                if (bootstrapKey != null) setRequestProperty("X-Bootstrap-Key", bootstrapKey)
             }
             try {
                 conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
