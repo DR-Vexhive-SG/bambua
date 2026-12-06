@@ -212,3 +212,26 @@ data class DebtAdjustment(
     val amount: Long,
     val note: String = "",
 )
+
+/**
+ * Marca de una propuesta ya aplicada. Vive en la **misma base Room** que los asientos: la escritura
+ * de las ops y esta fila entran en una sola transacción, así un kill en el medio no deja asientos
+ * sin marca (lo que permitiría aplicarlos dos veces al reabrir la app).
+ */
+@Entity(tableName = "saldito_applies")
+data class SalditoApply(
+    @PrimaryKey val proposalId: String,
+    /** Ids de movimientos creados, separados por coma (para deshacer la tanda). */
+    val txIds: String,
+    val undoable: Boolean,
+    /** Ya se consumió el «Deshacer»: no hay una pila que pueda revertir una tanda anterior. */
+    val consumed: Boolean = false,
+    val appliedAt: Long,
+)
+
+/** Clave de idempotencia por op (`op.id`) y la propuesta que la escribió. */
+@Entity(tableName = "saldito_applied_ops", indices = [Index("proposalId")])
+data class SalditoAppliedOp(
+    @PrimaryKey val opId: String,
+    val proposalId: String,
+)

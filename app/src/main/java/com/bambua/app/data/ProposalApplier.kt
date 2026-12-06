@@ -68,6 +68,8 @@ class ProposalApplier(
         val proposalRejected: RejectReason? = null,
         /** La misma propuesta ya se había aplicado en este teléfono: no se escribió nada. */
         val alreadyApplied: Boolean = false,
+        /** La tanda se puede deshacer con [SalditoUndo]. */
+        val undoable: Boolean = false,
     ) {
         val appliedCount: Int get() = applied.size
         val didWrite: Boolean get() = applied.isNotEmpty()
@@ -77,7 +79,7 @@ class ProposalApplier(
 
     private suspend fun applyLocked(proposal: Proposal): Outcome {
         // Idempotencia: un reintento o un doble toque que llegue hasta acá no duplica el gasto.
-        if (ctx != null && SalditoApplyLog.wasApplied(ctx, proposal.proposalId)) {
+        if (ctx != null && repo.wasSalditoApplied(proposal.proposalId)) {
             return Outcome(proposal.proposalId, emptyList(), emptyMap(), emptyList(), alreadyApplied = true)
         }
         // La propuesta tiene que ser de la sesión activa y su nonce no puede estar vencido. El servidor
@@ -98,35 +100,34 @@ class ProposalApplier(
             return Outcome(proposal.proposalId, emptyList(), emptyMap(), result.rejected)
         }
         // Idempotencia por op: si otra propuesta repite una op ya escrita, esa op no se escribe otra vez.
-        val pending = result.accepted.filterNot { ctx != null && SalditoApplyLog.wasAppliedOp(ctx, it.id) }
+        val pending = result.accepted.filterNot { ctx != null && repo.wasSalditoOpApplied(it.id) }
         if (pending.isEmpty()) {
             return Outcome(proposal.proposalId, emptyList(), emptyMap(), result.rejected, alreadyApplied = true)
         }
 
         val applied = ArrayList<String>(pending.size)
         val written = LinkedHashMap<String, Long>()
+        var undoable = false
         repo.inTransaction {
             for (op in pending) {
                 val id = write(op, snapshot, today)
                 applied += op.id
                 if (id != null) written[op.id] = id
             }
-        }
-        if (ctx != null) {
-            // Solo es reversible una tanda que creó movimientos: editar, borrar, presupuestar o pagar
-            // tarjeta no se deshace borrando filas.
-            val soloAltas = pending.all {
-                it is OpAddTransaction || it is OpTransfer || it is OpGoalContribution
+            if (ctx != null) {
+                // Solo es reversible una tanda que creó movimientos: editar, borrar, presupuestar o pagar
+                // tarjeta no se deshace borrando filas.
+                undoable = pending.all {
+                    it is OpAddTransaction || it is OpTransfer || it is OpGoalContribution
+                } && written.size == applied.size
+                // Misma transacción que los asientos: si el proceso muere antes de confirmar, no queda
+                // ni el asiento ni la marca; si confirma, quedan los dos. Nunca uno sin el otro.
+                repo.recordSalditoApply(
+                    proposal.proposalId, applied, written.values.toList(), undoable,
+                )
             }
-            SalditoApplyLog.record(
-                ctx,
-                proposal.proposalId,
-                applied,
-                written.values.toList(),
-                undoable = soloAltas && written.size == applied.size,
-            )
         }
-        return Outcome(proposal.proposalId, applied, written, result.rejected)
+        return Outcome(proposal.proposalId, applied, written, result.rejected, undoable = undoable)
     }
 
     /** Nonce ausente, vencido o de otra sesión: `null` sólo si la propuesta es aplicable. */

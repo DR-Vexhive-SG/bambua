@@ -6,7 +6,6 @@ package com.bambua.app
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.bambua.app.data.ProposalApplier
-import com.bambua.app.data.SalditoApplyLog
 import com.bambua.app.data.SalditoUndo
 import com.bambua.app.data.SalditoSessionStore
 import com.bambua.app.data.db.Account
@@ -31,6 +30,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,10 +60,10 @@ class SalditoApplyLogTest {
     private var viaje = 0L
 
     @Before fun setUp() {
-        SalditoApplyLog.clear(ctx)
         SalditoSessionStore.remember(ctx, "session-test", "nonce-test", Long.MAX_VALUE)
         runBlocking {
             c = AppContainer(ApplicationProvider.getApplicationContext())
+            c.repo.clearSalditoApplyLog()
             c.repo.ensureSeeded()
             acc = c.repo.saveAccount(Account(name = "Efectivo", initialBalance = 500_000, color = 0))
             banco = c.repo.saveAccount(Account(name = "Banco", initialBalance = 100_000, color = 0))
@@ -112,6 +112,39 @@ class SalditoApplyLogTest {
         assertEquals(1, snap().txs.count { it.amount == 23_000L })
     }
 
+    @Test fun replayTrasRecrearElProcesoNoDuplica() = runBlocking {
+        val p = prop("prop-reinicio-1", listOf(alta(id = "op-reinicio-1")))
+        applier().apply(p)
+        val trasPrimera = snap()
+
+        // Simula el corte entre aplicar y registrar: se tira el proceso y también el viejo registro
+        // en SharedPreferences. La marca tiene que sobrevivir porque está en la misma transacción de Room.
+        ctx.getSharedPreferences("bambua_saldito_apply", Context.MODE_PRIVATE).edit().clear().commit()
+        c.appScope.cancel()
+        c.db.close()
+        c = AppContainer(ApplicationProvider.getApplicationContext())
+        c.repo.ensureSeeded()
+
+        val replay = ProposalApplier(c.repo, { today }, ctx).apply(p)
+        assertTrue("el proceso nuevo reconoce la propuesta", replay.alreadyApplied)
+        assertEquals(0, replay.appliedCount)
+        assertEquals("saldo, movimientos y refs idénticos", trasPrimera, snap())
+        assertTrue(c.repo.wasSalditoApplied(p.proposalId))
+    }
+
+    @Test fun deshacerTrasRecrearElProcesoSigueSiendoAtomico() = runBlocking {
+        val antes = snap()
+        applier().apply(prop("prop-reinicio-undo", listOf(alta(id = "op-reinicio-undo"))))
+        c.appScope.cancel()
+        c.db.close()
+        c = AppContainer(ApplicationProvider.getApplicationContext())
+        c.repo.ensureSeeded()
+
+        assertTrue(SalditoUndo.undo(c.repo))
+        assertEquals(antes, snap())
+        assertFalse(SalditoUndo.undo(c.repo))
+    }
+
     @Test fun dosToquesConcurrentesEscribenUnaSolaVez() = runBlocking {
         val p = prop("prop-concurrente-1", listOf(alta(id = "op-concurrente-1")))
         val outcomes = coroutineScope {
@@ -150,10 +183,10 @@ class SalditoApplyLogTest {
         applier().apply(prop("prop-undo-0001", listOf(alta())))
         assertTrue(Ledger(snap(), today).balance(acc) < antes)
 
-        assertTrue(SalditoUndo.undo(ctx, c.repo))
+        assertTrue(SalditoUndo.undo(c.repo))
         assertEquals(antes, Ledger(snap(), today).balance(acc))
-        assertNull("ya no se ofrece deshacer", SalditoApplyLog.last(ctx))
-        assertFalse("la propuesta puede volver a pedirse", SalditoApplyLog.wasApplied(ctx, "prop-undo-0001"))
+        assertNull("ya no se ofrece deshacer", c.repo.lastSalditoApply())
+        assertFalse("la propuesta puede volver a pedirse", c.repo.wasSalditoApplied("prop-undo-0001"))
     }
 
     @Test fun deshacerRevierteSoloElUltimoLoteYDejaElRestoIntacto() = runBlocking {
@@ -180,7 +213,7 @@ class SalditoApplyLogTest {
         val conTodo = snap()
         assertEquals(4, conTodo.txs.size)
 
-        assertTrue(SalditoUndo.undo(ctx, c.repo))
+        assertTrue(SalditoUndo.undo(c.repo))
         val despues = snap()
 
         assertEquals("quedan sólo el anterior y el posterior", 2, despues.txs.size)
@@ -202,12 +235,12 @@ class SalditoApplyLogTest {
         val trasA = snap()
         applier().apply(prop("prop-lote-b", listOf(alta(id = "op-lote-b", amount = 31_000))))
 
-        assertTrue(SalditoUndo.undo(ctx, c.repo))
+        assertTrue(SalditoUndo.undo(c.repo))
         assertEquals("vuelve exactamente al estado previo al último lote", trasA, snap())
-        assertFalse("un segundo undo no revierte el lote A", SalditoUndo.undo(ctx, c.repo))
+        assertFalse("un segundo undo no revierte el lote A", SalditoUndo.undo(c.repo))
         assertEquals(trasA, snap())
-        assertTrue("A sigue aplicado", SalditoApplyLog.wasApplied(ctx, "prop-lote-a"))
-        assertFalse("B ya no está aplicado", SalditoApplyLog.wasApplied(ctx, "prop-lote-b"))
+        assertTrue("A sigue aplicado", c.repo.wasSalditoApplied("prop-lote-a"))
+        assertFalse("B ya no está aplicado", c.repo.wasSalditoApplied("prop-lote-b"))
     }
 
     @Test fun deshacerUnaCompraEnCuotasBorraTodoElGrupo() = runBlocking {
@@ -222,7 +255,7 @@ class SalditoApplyLogTest {
         )
         applier().apply(p)
         assertEquals(3, snap().txs.count { it.installmentGroup != null })
-        assertTrue(SalditoUndo.undo(ctx, c.repo))
+        assertTrue(SalditoUndo.undo(c.repo))
         assertEquals(0, snap().txs.count { it.installmentGroup != null })
         assertEquals(0L, Ledger(snap(), today).cardOutstanding(visa))
     }
@@ -243,7 +276,7 @@ class SalditoApplyLogTest {
             ),
         )
         applier().apply(p)
-        assertTrue(SalditoUndo.undo(ctx, c.repo))
+        assertTrue(SalditoUndo.undo(c.repo))
         assertEquals("saldos, movimientos y refs vuelven al estado previo", antes, snap())
     }
 
@@ -254,12 +287,12 @@ class SalditoApplyLogTest {
                 listOf(OpSetBudget(id = "op-bud-0001", description = "Comida", categoryId = comida, limitCents = 300_000)),
             ),
         )
-        val last = SalditoApplyLog.last(ctx)
+        val last = c.repo.lastSalditoApply()
         assertTrue(last != null && !last.undoable)
-        assertFalse(SalditoUndo.undo(ctx, c.repo))
+        assertFalse(SalditoUndo.undo(c.repo))
     }
 
     @Test fun sinNadaAplicadoDeshacerNoHaceNada() = runBlocking {
-        assertFalse(SalditoUndo.undo(ctx, c.repo))
+        assertFalse(SalditoUndo.undo(c.repo))
     }
 }

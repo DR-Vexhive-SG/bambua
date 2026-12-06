@@ -24,6 +24,8 @@ import com.bambua.app.data.db.DebtAdjustment
 import com.bambua.app.data.db.Goal
 import com.bambua.app.data.db.Investment
 import com.bambua.app.data.db.InvestmentYield
+import com.bambua.app.data.db.SalditoApply
+import com.bambua.app.data.db.SalditoAppliedOp
 import com.bambua.app.data.db.Tx
 import com.bambua.app.data.db.TxType
 import com.bambua.app.domain.CardMath
@@ -172,6 +174,13 @@ private data class Part2(
 /** O que foi gravado numa ação, para o botão "Desfazer". */
 data class Undo(val txs: List<Tx> = emptyList(), val adjustments: List<DebtAdjustment> = emptyList())
 
+/** Última tanda aplicada por Saldito, leída de la misma base que los asientos. */
+data class SalditoLastApply(
+    val proposalId: String,
+    val txIds: List<Long>,
+    val undoable: Boolean,
+)
+
 class FinanceRepository(private val db: BambuaDatabase, scope: CoroutineScope, private val onGoalAchieved: (suspend () -> Unit)? = null) {
     private val dao = db.dao()
 
@@ -258,6 +267,56 @@ class FinanceRepository(private val db: BambuaDatabase, scope: CoroutineScope, p
     suspend fun restore(txs: List<Tx>) = dao.putTxs(txs)
 
     suspend fun txById(id: Long): Tx? = dao.txById(id)
+
+    /* ------------------------ idempotencia de Saldito ------------------------ */
+
+    suspend fun wasSalditoApplied(proposalId: String): Boolean =
+        dao.appliedProposal(proposalId) != null
+
+    suspend fun wasSalditoOpApplied(opId: String): Boolean = dao.appliedOp(opId) != null
+
+    /**
+     * Marca la propuesta y sus ops como aplicadas. **Debe llamarse dentro de `inTransaction`**, junto
+     * con las escrituras: así la marca y los asientos se confirman o se revierten juntos.
+     */
+    suspend fun recordSalditoApply(
+        proposalId: String,
+        opIds: List<String>,
+        txIds: List<Long>,
+        undoable: Boolean,
+        at: Long = System.currentTimeMillis(),
+    ) {
+        dao.putApply(
+            SalditoApply(
+                proposalId = proposalId,
+                txIds = txIds.joinToString(","),
+                undoable = undoable,
+                appliedAt = at,
+            ),
+        )
+        if (opIds.isNotEmpty()) dao.putAppliedOps(opIds.map { SalditoAppliedOp(it, proposalId) })
+    }
+
+    suspend fun lastSalditoApply(): SalditoLastApply? = dao.lastApply()?.let { row ->
+        SalditoLastApply(
+            proposalId = row.proposalId,
+            txIds = row.txIds.split(',').mapNotNull { it.toLongOrNull() },
+            undoable = row.undoable,
+        )
+    }
+
+    /** Borra la marca de la última tanda; se llama dentro de la misma transacción que la reversión. */
+    suspend fun markSalditoUndone(proposalId: String) {
+        dao.deleteAppliedOps(proposalId)
+        dao.deleteApply(proposalId)
+        // No hay pila: la siguiente tanda aplicada podrá deshacerse, pero una anterior no.
+        dao.consumeUndo()
+    }
+
+    suspend fun clearSalditoApplyLog() {
+        dao.clearAppliedOps()
+        dao.clearApplies()
+    }
 
     /** Aviso de orçamento depois de registrar um gasto (80% e 100%). */
     suspend fun budgetAlert(categoryId: Long?, date: LocalDate, added: Long): String? {
@@ -483,5 +542,6 @@ class FinanceRepository(private val db: BambuaDatabase, scope: CoroutineScope, p
         dao.clearTxs(); dao.clearAccounts(); dao.clearCards(); dao.clearCategories(); dao.clearInvestments()
         dao.clearYields(); dao.clearGoals(); dao.clearBills(); dao.clearBudgets(); dao.clearDebts()
         dao.clearDebtAdjustments()
+        dao.clearAppliedOps(); dao.clearApplies()
     }
 }

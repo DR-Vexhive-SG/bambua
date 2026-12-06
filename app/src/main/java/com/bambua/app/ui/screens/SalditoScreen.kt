@@ -53,7 +53,6 @@ import com.bambua.app.data.SalditoConfig
 import com.bambua.app.data.SalditoException
 import com.bambua.app.data.PlayBilling
 import com.bambua.app.data.ProposalApplier
-import com.bambua.app.data.SalditoApplyLog
 import com.bambua.app.data.SalditoUndo
 import com.bambua.app.data.SalditoLocal
 import com.bambua.app.data.SalditoPlanSync
@@ -647,7 +646,7 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                             if (canUndo) {
                                 TextButton(onClick = {
                                     c.launch {
-                                        val ok = SalditoUndo.undo(ctx, c.repo)
+                                        val ok = SalditoUndo.undo(c.repo)
                                         c.message(Res.s(if (ok) R.string.saldito_deshacer_hecho else R.string.saldito_deshacer_no))
                                         lastApplied = null
                                         canUndo = false
@@ -697,7 +696,7 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                     result = null
                     intent = ""
                     lastApplied = out
-                    canUndo = out.appliedCount > 0 && SalditoApplyLog.last(ctx)?.undoable == true
+                    canUndo = out.undoable
                     c.message(
                         when {
                             out.alreadyApplied -> Res.s(R.string.saldito_ya_aplicada)

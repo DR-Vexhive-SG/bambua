@@ -79,6 +79,18 @@ interface BambuaDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putDebtAdjustment(a: DebtAdjustment): Long
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putDebtAdjustments(a: List<DebtAdjustment>)
 
+    // ---------- idempotencia de Saldito (misma transacción que los asientos) ----------
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putApply(a: SalditoApply)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun putAppliedOps(ops: List<SalditoAppliedOp>)
+    @Query("SELECT proposalId FROM saldito_applies WHERE proposalId = :id") suspend fun appliedProposal(id: String): String?
+    @Query("SELECT opId FROM saldito_applied_ops WHERE opId = :id LIMIT 1") suspend fun appliedOp(id: String): String?
+    @Query("SELECT * FROM saldito_applies WHERE consumed = 0 ORDER BY appliedAt DESC, proposalId DESC LIMIT 1") suspend fun lastApply(): SalditoApply?
+    @Query("UPDATE saldito_applies SET consumed = 1 WHERE consumed = 0") suspend fun consumeUndo()
+    @Query("DELETE FROM saldito_applied_ops WHERE proposalId = :id") suspend fun deleteAppliedOps(id: String)
+    @Query("DELETE FROM saldito_applies WHERE proposalId = :id") suspend fun deleteApply(id: String)
+    @Query("DELETE FROM saldito_applied_ops") suspend fun clearAppliedOps()
+    @Query("DELETE FROM saldito_applies") suspend fun clearApplies()
+
     // ---------- exclusão ----------
     @Query("DELETE FROM transactions WHERE id = :id") suspend fun deleteTx(id: Long)
     @Query("DELETE FROM transactions WHERE id IN (:ids)") suspend fun deleteTxs(ids: List<Long>)
@@ -166,13 +178,16 @@ object DebtCategorySeed {
     entities = [
         Account::class, CreditCard::class, Category::class, Tx::class, Investment::class,
         InvestmentYield::class, Goal::class, Bill::class, Budget::class, Debt::class, DebtAdjustment::class,
+        SalditoApply::class, SalditoAppliedOp::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = Migration1To2::class),
         // Versão 2 → 3 (Bambua 1.3): coluna importKey nas movimentações (importação de extratos).
         AutoMigration(from = 2, to = 3),
+        // Versão 3 → 4 (Bambua 1.4): marcas de idempotência de Saldito na mesma base dos asientos.
+        AutoMigration(from = 3, to = 4),
     ],
 )
 @TypeConverters(Converters::class)

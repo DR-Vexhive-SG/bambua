@@ -3,7 +3,6 @@
 // Modificaciones © 2026 operador Bambua: deshacer la última tanda aplicada por Saldito.
 package com.bambua.app.data
 
-import android.content.Context
 import kotlinx.coroutines.sync.withLock
 
 /**
@@ -17,15 +16,18 @@ import kotlinx.coroutines.sync.withLock
  */
 object SalditoUndo {
 
-    suspend fun undo(ctx: Context, repo: FinanceRepository): Boolean = SalditoApplyMutex.withLock {
-        val last = SalditoApplyLog.last(ctx) ?: return false
-        if (!last.undoable || last.txIds.isEmpty()) return false
+    suspend fun undo(repo: FinanceRepository): Boolean = SalditoApplyMutex.withLock {
+        // Leer la última tanda, borrar sus asientos y borrar la marca ocurre en **una sola**
+        // transacción de Room: un kill después de borrar no deja la marca viva apuntando a una tanda
+        // que ya no existe, y un kill antes no borra nada.
         repo.inTransaction {
+            val last = repo.lastSalditoApply() ?: return@inTransaction false
+            if (!last.undoable || last.txIds.isEmpty()) return@inTransaction false
             // `wholeGroup`: una compra en cuotas creó varias filas y hay que borrarlas todas, no solo
             // la primera. Si el id ya no existe, no hay nada que borrar.
             for (id in last.txIds) repo.txById(id)?.let { repo.deleteTx(it, wholeGroup = true) }
+            repo.markSalditoUndone(last.proposalId)
+            true
         }
-        SalditoApplyLog.markUndone(ctx)
-        return true
     }
 }
