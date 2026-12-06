@@ -1689,4 +1689,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">Propenso al rischio</string>
     <string name="saldito_perfil_riesgo_balanced">Equilibrato</string>
     <string name="saldito_perfil_riesgo_conservative">Prudente</string>
+    <string name="saldito_local_saldo">Il saldo dei tuoi conti è %1$s.</string>
+    <string name="saldito_local_racha">Serie: %1$d giorni.</string>
+    <string name="saldito_local_fin_mes">Al ritmo attuale, il mese chiude a %1$s.</string>
+    <string name="saldito_test_copia_titulo">Salva un backup</string>
+    <string name="saldito_test_copia_texto">Il profilo e i movimenti vivono solo su questo telefono. Un backup li riporta se cambi dispositivo.</string>
+    <string name="saldito_test_copia_boton">Apri il backup</string>
+    <string name="saldito_tx1_opcion">Risposta %1$d di 5</string>
+    <string name="saldito_tx1_bloques">Vai a un blocco</string>
+    <string name="saldito_test_importar">Hai già movimenti? Importa un estratto conto</string>
 </resources>

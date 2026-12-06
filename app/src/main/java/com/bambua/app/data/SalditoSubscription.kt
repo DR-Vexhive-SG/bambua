@@ -77,15 +77,32 @@ object SalditoSubscription {
         prefs(ctx).edit().putString(KEY_PLAN, SalditoPlan.FREE.name).putLong(KEY_UNTIL, 0).apply()
     }
 
-    /** Estado del día; si cambió la fecha, el contador arranca de cero. */
+    /**
+     * Estado del día. Si el servidor ya dijo a qué día pertenecen los cupos, ese día manda: el teléfono
+     * puede ir un día atrás (medido 2026-12-05) y antes se agotaba solo antes de llamar.
+     */
     fun cupos(ctx: Context, today: LocalDate = LocalDate.now()): SalditoCupos {
         val p = prefs(ctx)
-        val day = p.getString(KEY_DAY, null)
-        val used = if (day == today.toString()) p.getInt(KEY_USED, 0) else 0
-        if (day != today.toString()) {
-            p.edit().putString(KEY_DAY, today.toString()).putInt(KEY_USED, 0).apply()
+        val stored = p.getString(KEY_DAY, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        // Si el reloj del teléfono pasó el día guardado, el día nuevo empieza en cero. Si el guardado
+        // va adelante (lo dijo el servidor), se respeta: el teléfono no le gana al servidor.
+        val day = when {
+            stored == null -> today
+            today.isAfter(stored) -> today
+            else -> stored
         }
-        return SalditoCupos(plan(ctx), today, used)
+        val used = if (day == stored) p.getInt(KEY_USED, 0) else 0
+        if (day != stored) {
+            p.edit().putString(KEY_DAY, day.toString()).putInt(KEY_USED, 0).apply()
+        }
+        return SalditoCupos(plan(ctx), day, used)
+    }
+
+    /** Copia el cupo que devolvió el servidor: su día y su contador reemplazan al local. */
+    fun adoptServer(ctx: Context, day: String?, used: Int) {
+        val d = day?.takeIf { it.isNotBlank() }
+            ?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return
+        prefs(ctx).edit().putString(KEY_DAY, d.toString()).putInt(KEY_USED, used.coerceAtLeast(0)).apply()
     }
 
     /** Gasta un cupo. `null` si ya no quedaban: la pantalla lo explica, no se llama al motor. */
@@ -93,7 +110,7 @@ object SalditoSubscription {
         val actual = cupos(ctx, today)
         if (actual.exhausted) return null
         val nuevo = actual.used + 1
-        prefs(ctx).edit().putString(KEY_DAY, today.toString()).putInt(KEY_USED, nuevo).apply()
+        prefs(ctx).edit().putString(KEY_DAY, actual.day.toString()).putInt(KEY_USED, nuevo).apply()
         return actual.copy(used = nuevo)
     }
 

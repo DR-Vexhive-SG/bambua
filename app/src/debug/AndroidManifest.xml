@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Solo para builds de debug: permite HTTP sin TLS para probar contra el docker de Saldito en la
-    máquina del desarrollador (10.0.2.2:8080 desde el emulador). La release no lleva este archivo: sigue
-    exigiendo HTTPS, y el gateway rechaza `http` fuera de loopback/emulador.
--->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:usesCleartextTraffic="true" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:icon="@drawable/ic_launcher_debug"
+        tools:replace="android:icon" />
 </manifest>

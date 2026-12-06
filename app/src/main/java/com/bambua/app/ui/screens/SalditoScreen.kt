@@ -46,13 +46,17 @@ import com.bambua.app.data.SalditoProfilePrefs
 import com.bambua.app.data.findActivity
 import com.bambua.app.data.SalditoSubscription
 import com.bambua.app.data.SalditoTimeoutException
+import com.bambua.app.domain.HabitStreak
 import com.bambua.app.domain.Ledger
+import com.bambua.app.domain.LocalAsk
+import com.bambua.app.domain.Money
 import com.bambua.app.domain.Proposal
 import com.bambua.app.domain.ProposalValidator
 import com.bambua.app.domain.RejectReason
 import com.bambua.app.domain.Res
 import com.bambua.app.domain.SalditoBilling
 import com.bambua.app.domain.SalditoGateway
+import com.bambua.app.domain.SalditoLocalAnswer
 import com.bambua.app.domain.SalditoMetricsCalculator
 import com.bambua.app.domain.SalditoProfileInference
 import com.bambua.app.domain.SalditoState
@@ -60,6 +64,7 @@ import com.bambua.app.domain.SalditoStateEvaluator
 import com.bambua.app.domain.SalditoTone
 import com.bambua.app.domain.ValidationResult
 import com.bambua.app.domain.conCuentaPorDefecto
+import com.bambua.app.domain.forecast
 import com.bambua.app.ui.LocalNav
 import com.bambua.app.ui.Routes
 import com.bambua.app.ui.components.BambuaCard
@@ -125,6 +130,23 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
     fun enviar() {
         val texto = intent.trim()
         if (texto.isEmpty() || busy) return
+        // Preguntas triviales (saldo, racha, fin de mes): las contesta el teléfono, sin red y sin
+        // gastar una de las dos consultas del día. Medido 2026-12-05: «¿cuánto tengo?» gastaba cupo.
+        SalditoLocalAnswer.of(texto)?.let { local ->
+            answer = when (local) {
+                LocalAsk.BALANCE -> Res.s(R.string.saldito_local_saldo, Money.format(l.totalBalance))
+                LocalAsk.STREAK -> Res.s(
+                    R.string.saldito_local_racha,
+                    HabitStreak.streakOf(l.s.txs, l.today),
+                )
+                LocalAsk.END_OF_MONTH -> Res.s(R.string.saldito_local_fin_mes, Money.format(l.forecast().projectedResult))
+            }
+            problem = null
+            proposal = null
+            result = null
+            intent = ""
+            return
+        }
         // Compuerta explícita: sin clave guardada en este teléfono no se llama al motor.
         if (!SalditoConfig.isConfigured(ctx)) {
             problem = SalditoProblem.NO_KEY
@@ -135,11 +157,8 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
             problem = SalditoProblem.NO_KEY
             return
         }
-        // Cupos del día: 2 gratis / 10 Pro. Se revisa antes de gastar una llamada al motor.
-        if (cupos.exhausted) {
-            problem = SalditoProblem.QUOTA
-            return
-        }
+        // El cupo lo decide el servidor: no se bloquea con el contador local (que puede estar en otro
+        // día). Si no queda, el servidor responde 429 y la pantalla lo explica.
         busy = true
         problem = null
         proposal = null
@@ -167,12 +186,14 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                         profile = perfil,
                     ),
                 ).conCuentaPorDefecto(SalditoLocal.defaultAccountId(snap, settings.defaultAccountId))
-                val restante = SalditoSubscription.consumir(ctx)
-                if (restante == null) {
-                    problem = SalditoProblem.QUOTA
-                    return@launch
+                val quota = p.serverQuota
+                if (quota != null) {
+                    SalditoSubscription.adoptServer(ctx, quota.day, quota.used)
+                    cupos = SalditoSubscription.cupos(ctx)
+                } else {
+                    // Servidor viejo sin `cupos` en la respuesta: se cuenta local, pero no se bloquea.
+                    SalditoSubscription.consumir(ctx)?.let { cupos = it }
                 }
-                cupos = restante
                 val validado = ProposalValidator(ledger).validate(p)
                 // Una pregunta no trae ops: el motor la contesta en `summary` con los datos del
                 // teléfono. Eso no es una propuesta descartada y no se muestra como error.

@@ -37,6 +37,17 @@ data class SalditoContext(
     val consentVersion: String? = null,
 )
 
+/**
+ * Cupos que devuelve el servidor. `day` es el día UTC con el que el servidor contó: el teléfono puede
+ * ir un día atrás (medido 2026-12-05) y no debe decidir el día por su cuenta.
+ */
+data class SalditoServerQuota(
+    val limit: Int,
+    val used: Int,
+    val left: Int,
+    val day: String? = null,
+)
+
 data class SalditoContextReceipt(
     val contextVersion: String,
     val profileVersion: Int? = null,

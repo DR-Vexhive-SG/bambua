@@ -1689,4 +1689,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">Risk-taking</string>
     <string name="saldito_perfil_riesgo_balanced">Balanced</string>
     <string name="saldito_perfil_riesgo_conservative">Conservative</string>
+    <string name="saldito_local_saldo">Your account balance is %1$s.</string>
+    <string name="saldito_local_racha">Streak: %1$d days.</string>
+    <string name="saldito_local_fin_mes">At the current pace, this month ends at %1$s.</string>
+    <string name="saldito_test_copia_titulo">Save a backup</string>
+    <string name="saldito_test_copia_texto">Your profile and transactions live only on this phone. A backup brings them back if you change phones.</string>
+    <string name="saldito_test_copia_boton">Open backup</string>
+    <string name="saldito_tx1_opcion">Answer %1$d of 5</string>
+    <string name="saldito_tx1_bloques">Jump to a block</string>
+    <string name="saldito_test_importar">Already have transactions? Import a statement</string>
 </resources>

@@ -51,14 +51,41 @@ object LocaleSettings {
     fun effective(ctx: Context, system: Locale): Effective {
         val language = chosenLanguage(ctx) ?: AppLanguage.forLocale(system)
         val sameLanguage = system.language == language.code
-        val locale = if (sameLanguage) system else language.locale
+        val chip = simCountry(ctx)
+        val chosen = chosenCurrency(ctx)
+        val currency = chosen ?: defaultCurrencyFor(system, language, chip)
+        // Medido 2026-12-05: es-US + chip colombiano mostraba «$800,000» (formato de EE. UU.) para COP.
+        // Si la moneda sale del país del chip, los números también: un importe en COP se lee «$800.000».
+        val region = if (chosen == null && !chip.isNullOrBlank() && chip != system.country) chip else system.country
+        val locale = if (sameLanguage) {
+            if (region.isNotBlank()) Locale(system.language, region) else system
+        } else {
+            language.locale
+        }
         val resources = when (language) {
             AppLanguage.PT_BR -> if (sameLanguage) system else language.locale
             AppLanguage.ZH -> language.locale
             else -> locale
         }
-        val currency = chosenCurrency(ctx) ?: defaultCurrencyFor(system, language)
         return Effective(language, locale, currency, resources)
+    }
+
+    /**
+     * País do chip (o de la red si no hay SIM). Es la región que el usuario siente como “su” país:
+     * un teléfono en es-US con chip colombiano arranca en COP y no en USD (medido 2026-12-05).
+     * `simCountryIso` no pide permiso; si el servicio no existe o falla, se usa el locale.
+     */
+    private fun simCountry(ctx: Context): String? {
+        // En un contexto de configuración (createConfigurationContext) Samsung lanza NPE al construir
+        // TelephonyManager; el contexto de la aplicación sí sirve.
+        val app = runCatching { ctx.applicationContext ?: ctx }.getOrNull() ?: return null
+        val tm = runCatching {
+            app.getSystemService(Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
+        }.getOrNull() ?: return null
+        // Cada consulta por su lado: si el chip falla (permiso u OEM), la red todavía puede decir el país.
+        val sim = runCatching { tm.simCountryIso }.getOrNull()
+        val net = runCatching { tm.networkCountryIso }.getOrNull()
+        return (sim?.takeIf { it.isNotBlank() } ?: net?.takeIf { it.isNotBlank() })?.uppercase()
     }
 
     /** O locale do celular, como o Android entrega neste contexto (antes de o Bambua trocar a língua). */

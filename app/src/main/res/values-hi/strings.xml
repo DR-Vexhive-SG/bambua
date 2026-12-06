@@ -1689,4 +1689,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">जोखिम लेने वाला</string>
     <string name="saldito_perfil_riesgo_balanced">संतुलित</string>
     <string name="saldito_perfil_riesgo_conservative">रूढ़िवादी</string>
+    <string name="saldito_local_saldo">आपके खातों का बैलेंस %1$s है।</string>
+    <string name="saldito_local_racha">लगातार: %1$d दिन</string>
+    <string name="saldito_local_fin_mes">मौजूदा रफ़्तार से यह महीना %1$s पर खत्म होगा।</string>
+    <string name="saldito_test_copia_titulo">बैकअप सहेजें</string>
+    <string name="saldito_test_copia_texto">प्रोफ़ाइल और लेन-देन सिर्फ़ इस फ़ोन में हैं। फ़ोन बदलने पर बैकअप उन्हें वापस लाता है।</string>
+    <string name="saldito_test_copia_boton">बैकअप खोलें</string>
+    <string name="saldito_tx1_opcion">जवाब %1$d / 5</string>
+    <string name="saldito_tx1_bloques">किसी हिस्से पर जाएँ</string>
+    <string name="saldito_test_importar">पहले से लेन-देन हैं? स्टेटमेंट आयात करें</string>
 </resources>

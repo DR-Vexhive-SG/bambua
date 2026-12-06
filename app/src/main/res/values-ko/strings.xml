@@ -1662,4 +1662,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">도전형</string>
     <string name="saldito_perfil_riesgo_balanced">균형형</string>
     <string name="saldito_perfil_riesgo_conservative">신중함</string>
+    <string name="saldito_local_saldo">계좌 잔액은 %1$s입니다.</string>
+    <string name="saldito_local_racha">연속 기록: %1$d일</string>
+    <string name="saldito_local_fin_mes">현재 속도라면 이번 달은 %1$s로 끝납니다.</string>
+    <string name="saldito_test_copia_titulo">백업 저장</string>
+    <string name="saldito_test_copia_texto">프로필과 거래는 이 휴대폰에만 있습니다. 기기를 바꾸면 백업으로 되돌릴 수 있습니다.</string>
+    <string name="saldito_test_copia_boton">백업 열기</string>
+    <string name="saldito_tx1_opcion">응답 %1$d / 5</string>
+    <string name="saldito_tx1_bloques">블록으로 이동</string>
+    <string name="saldito_test_importar">이미 거래가 있나요? 명세서 가져오기</string>
 </resources>

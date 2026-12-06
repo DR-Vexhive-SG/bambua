@@ -1689,4 +1689,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">Risikofreudig</string>
     <string name="saldito_perfil_riesgo_balanced">Ausgewogen</string>
     <string name="saldito_perfil_riesgo_conservative">Vorsichtig</string>
+    <string name="saldito_local_saldo">Dein Kontostand ist %1$s.</string>
+    <string name="saldito_local_racha">Serie: %1$d Tage.</string>
+    <string name="saldito_local_fin_mes">Beim aktuellen Tempo endet der Monat bei %1$s.</string>
+    <string name="saldito_test_copia_titulo">Sicherung erstellen</string>
+    <string name="saldito_test_copia_texto">Profil und Bewegungen leben nur auf diesem Telefon. Eine Sicherung bringt sie zurück, wenn du das Gerät wechselst.</string>
+    <string name="saldito_test_copia_boton">Sicherung öffnen</string>
+    <string name="saldito_tx1_opcion">Antwort %1$d von 5</string>
+    <string name="saldito_tx1_bloques">Zu einem Block springen</string>
+    <string name="saldito_test_importar">Schon Bewegungen? Importiere einen Auszug</string>
 </resources>

@@ -40,12 +40,18 @@ val SupportedCurrencies: List<String> = listOf(
 )
 
 /**
- * Moeda padrão (RF-MOE-02): a do país do celular, se estiver na lista; senão, a do país principal da língua do app.
+ * Moeda padrão (RF-MOE-02): a do país do **chip** (o telefone pode estar com es-US y el chip en
+ * Colombia, que es el caso medido 2026-12-05); se não houver chip, a do país do locale; e por último a
+ * do país principal da língua do app.
  * Ex.: inglês nos EUA → dólar; no Reino Unido → libra; espanhol no México → peso; na Espanha → euro.
  */
-fun defaultCurrencyFor(device: Locale, language: AppLanguage): String {
-    val byCountry = device.country.takeIf { it.length == 2 }?.let { runCatching { Currency.getInstance(Locale("", it)).currencyCode }.getOrNull() }
-    return byCountry?.takeIf { it in SupportedCurrencies } ?: language.defaultCurrency
+fun defaultCurrencyFor(device: Locale, language: AppLanguage, simCountry: String? = null): String {
+    fun currencyOf(code: String?): String? = code
+        ?.takeIf { it.length == 2 }
+        ?.let { runCatching { Currency.getInstance(Locale("", it)).currencyCode }.getOrNull() }
+    val bySim = currencyOf(simCountry?.uppercase())
+    val byLocale = currencyOf(device.country)
+    return (bySim ?: byLocale)?.takeIf { it in SupportedCurrencies } ?: language.defaultCurrency
 }
 
 object AppLocale {

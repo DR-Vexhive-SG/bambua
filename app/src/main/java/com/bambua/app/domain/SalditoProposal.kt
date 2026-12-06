@@ -214,6 +214,8 @@ data class Proposal(
     val intentText: String? = null,
     /** Cifras del contexto local que el motor recibió (hechos agregados), en centavos. */
     val factsCents: List<Long> = emptyList(),
+    /** Cupos que devolvió el servidor en esta misma respuesta (el día lo decide él). */
+    val serverQuota: SalditoServerQuota? = null,
 )
 
 /**

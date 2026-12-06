@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El build debug se llama distinto: dos iconos «Bambua» idénticos fueron la causa de «no veo la app». -->
+<resources>
+    <string name="app_name" translatable="false">Bambua prueba</string>
+</resources>

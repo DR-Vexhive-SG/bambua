@@ -25,6 +25,7 @@ import com.bambua.app.domain.SalditoCatalog
 import com.bambua.app.domain.SalditoChannel
 import com.bambua.app.domain.SalditoEntitlement
 import com.bambua.app.domain.SalditoPurchase
+import com.bambua.app.domain.SalditoServerQuota
 import com.bambua.app.domain.SalditoChatReply
 import com.bambua.app.domain.SalditoChatRequest
 import com.bambua.app.domain.SalditoContext
@@ -93,6 +94,16 @@ class SalditoBackendGateway(
         return SalditoProtocol.parseProposal(raw, request.catalog).copy(
             intentText = request.intent,
             factsCents = request.facts?.let { listOf(it.weeklyBalanceCents, it.weeklyIncomeCents) }.orEmpty(),
+            // El servidor dice qué día y cuántas consultas lleva: es la verdad del cupo, no el reloj
+            // del teléfono (que puede ir un día atrás).
+            serverQuota = reply.optJSONObject("cupos")?.let {
+                SalditoServerQuota(
+                    limit = it.optInt("limit"),
+                    used = it.optInt("used"),
+                    left = it.optInt("left"),
+                    day = it.optString("day").ifBlank { null },
+                )
+            },
         )
     }
 

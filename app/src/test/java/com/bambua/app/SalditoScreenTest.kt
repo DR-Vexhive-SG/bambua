@@ -235,22 +235,18 @@ class SalditoScreenTest {
         }
     }
 
-    @Test fun sinCuposNoSeLlamaAlMotorYSeExplica() {
+    @Test fun elCupoLocalViejoNoBloqueaYElServidorDecide() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        // El teléfono puede ir un día atrás: su contador local agotado no debe impedir preguntar.
         repeat(SalditoSubscription.FREE_PER_DAY) { SalditoSubscription.consumir(ctx) }
         var llamadas = 0
-        Wrap(
-            gateway {
-                llamadas++
-                Proposal("prop-quota", emptyList(), intentText = it.intent)
-            },
-        )
+        Wrap(gateway { llamadas++; throw SalditoException(429, "sin cupo") })
         peticionEnviada("gasté 23.000 en transporte")
+        assertEquals("se pregunta igual: el cupo lo decide el servidor", 1, llamadas)
         compose.onNodeWithText(
-            Res.s(R.string.saldito_cupos_agotados, SalditoSubscription.FREE_PER_DAY),
+            Res.s(R.string.saldito_cupos_servidor),
             useUnmergedTree = true,
         ).assertExists()
-        assertEquals("el motor no se llamó", 0, llamadas)
     }
 
     @Test fun propuestaSinConfirmacionSeExplicaYNoAbreLaHoja() {

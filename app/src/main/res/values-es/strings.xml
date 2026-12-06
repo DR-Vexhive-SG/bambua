@@ -1689,4 +1689,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">Arriesgado</string>
     <string name="saldito_perfil_riesgo_balanced">Equilibrado</string>
     <string name="saldito_perfil_riesgo_conservative">Conservador</string>
+    <string name="saldito_local_saldo">Tu saldo en cuentas es %1$s.</string>
+    <string name="saldito_local_racha">Racha: %1$d días.</string>
+    <string name="saldito_local_fin_mes">Al ritmo actual, este mes cierra en %1$s.</string>
+    <string name="saldito_test_copia_titulo">Guardá una copia</string>
+    <string name="saldito_test_copia_texto">El perfil y tus movimientos viven solo en este teléfono. Una copia te los devuelve si cambiás de teléfono.</string>
+    <string name="saldito_test_copia_boton">Abrir copia de seguridad</string>
+    <string name="saldito_tx1_opcion">Respuesta %1$d de 5</string>
+    <string name="saldito_tx1_bloques">Ir a un bloque</string>
+    <string name="saldito_test_importar">¿Ya tenés movimientos? Importá un extracto</string>
 </resources>

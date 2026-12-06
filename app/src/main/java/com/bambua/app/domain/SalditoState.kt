@@ -111,8 +111,10 @@ object SalditoMetricsCalculator {
             if (b < 0) streak++ else break
         }
 
-        // Runway: saldo total de cuentas contra el gasto mensual (promedio de los últimos 30 días si no viene dado).
-        val totalBalance = s.accounts.filter { !it.archived && it.includeInTotal }.sumOf { it.initialBalance }
+        // Runway: saldo **actual** de las cuentas contra el gasto mensual (promedio de los últimos 30 días
+        // si no viene dado). MEDIDO 2026-12-05: con sólo `initialBalance`, una instalación con ingreso de
+        // 1.000.000 y gastos de 200.000 daba runway 0 y estado CRISIS aunque la semana cerrara en +800.000.
+        val totalBalance = Ledger(s, today).totalBalance
         val expenseWindow = moneyTxs.filter {
             !it.date.isBefore(today.minusDays(30)) && it.type in EXPENSE_LIKE
         }.sumOf { it.amount }

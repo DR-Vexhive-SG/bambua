@@ -29,6 +29,8 @@ object SalditoProfilePrefs {
     private const val KEY_CONSENT_AT = "consent_at"
     private const val KEY_DECLARED_AT = "declared_at"
     private const val KEY_GOALS = "goals_note"
+    private const val KEY_DRAFT = "draft_answers"
+    private const val KEY_DRAFT_BLOCK = "draft_block"
 
     private fun declaredKey(field: SalditoProfileField) = "declared_" + field.key
 
@@ -76,6 +78,33 @@ object SalditoProfilePrefs {
         return SalditoPersonalTest.fields.mapNotNull { field ->
             p.getString(declaredKey(field), null)?.takeIf { it.isNotBlank() }?.let { field to it }
         }.toMap()
+    }
+
+    /**
+     * Borrador del test: lo contestado y el último bloque, para poder retomarlo. 43 ítems en un solo
+     * scroll que se pierden al salir es la forma más fácil de que nadie termine el TX-1.
+     */
+    fun draft(ctx: Context): Map<Int, Int> = runCatching {
+        val o = org.json.JSONObject(prefs(ctx).getString(KEY_DRAFT, "{}") ?: "{}")
+        o.keys().asSequence().mapNotNull { k ->
+            val id = k.toIntOrNull()
+            val v = o.optInt(k, 0)
+            if (id != null && v in 1..5) id to v else null
+        }.toMap()
+    }.getOrDefault(emptyMap())
+
+    fun saveDraft(ctx: Context, answers: Map<Int, Int>, block: Char? = null) {
+        val o = org.json.JSONObject()
+        answers.forEach { (k, v) -> o.put(k.toString(), v) }
+        val e = prefs(ctx).edit().putString(KEY_DRAFT, o.toString())
+        if (block != null) e.putString(KEY_DRAFT_BLOCK, block.toString())
+        e.apply()
+    }
+
+    fun draftBlock(ctx: Context): Char? = prefs(ctx).getString(KEY_DRAFT_BLOCK, null)?.firstOrNull()
+
+    fun clearDraft(ctx: Context) {
+        prefs(ctx).edit().remove(KEY_DRAFT).remove(KEY_DRAFT_BLOCK).apply()
     }
 
     /** La meta en palabras del usuario (solo en el teléfono; no viaja). */

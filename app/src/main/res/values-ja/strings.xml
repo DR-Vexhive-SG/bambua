@@ -1662,4 +1662,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">挑戦型</string>
     <string name="saldito_perfil_riesgo_balanced">バランス型</string>
     <string name="saldito_perfil_riesgo_conservative">慎重</string>
+    <string name="saldito_local_saldo">口座残高は%1$sです。</string>
+    <string name="saldito_local_racha">連続記録：%1$d日</string>
+    <string name="saldito_local_fin_mes">このペースだと、今月は%1$sで終わります。</string>
+    <string name="saldito_test_copia_titulo">バックアップを保存</string>
+    <string name="saldito_test_copia_texto">プロフィールと取引はこの端末だけにあります。機種変更のときはバックアップで戻せます。</string>
+    <string name="saldito_test_copia_boton">バックアップを開く</string>
+    <string name="saldito_tx1_opcion">回答 %1$d / 5</string>
+    <string name="saldito_tx1_bloques">ブロックへ移動</string>
+    <string name="saldito_test_importar">すでに取引がありますか？明細を読み込む</string>
 </resources>

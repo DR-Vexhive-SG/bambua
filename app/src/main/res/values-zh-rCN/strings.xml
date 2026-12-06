@@ -1662,4 +1662,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">进取</string>
     <string name="saldito_perfil_riesgo_balanced">平衡</string>
     <string name="saldito_perfil_riesgo_conservative">保守</string>
+    <string name="saldito_local_saldo">你的账户余额是%1$s。</string>
+    <string name="saldito_local_racha">连续记录：%1$d 天</string>
+    <string name="saldito_local_fin_mes">按目前的速度，本月将以%1$s收尾。</string>
+    <string name="saldito_test_copia_titulo">保存备份</string>
+    <string name="saldito_test_copia_texto">个人资料和交易只在这部手机上。换手机时用备份恢复。</string>
+    <string name="saldito_test_copia_boton">打开备份</string>
+    <string name="saldito_tx1_opcion">第 %1$d 个回答，共 5 个</string>
+    <string name="saldito_tx1_bloques">跳到某个部分</string>
+    <string name="saldito_test_importar">已有交易？导入账单</string>
 </resources>

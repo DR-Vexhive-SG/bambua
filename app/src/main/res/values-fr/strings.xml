@@ -1689,4 +1689,13 @@
     <string name="saldito_perfil_riesgo_risk_taking">Aventureux</string>
     <string name="saldito_perfil_riesgo_balanced">Équilibré</string>
     <string name="saldito_perfil_riesgo_conservative">Prudent</string>
+    <string name="saldito_local_saldo">Le solde de vos comptes est %1$s.</string>
+    <string name="saldito_local_racha">Série : %1$d jours.</string>
+    <string name="saldito_local_fin_mes">Au rythme actuel, le mois se termine à %1$s.</string>
+    <string name="saldito_test_copia_titulo">Enregistrer une sauvegarde</string>
+    <string name="saldito_test_copia_texto">Le profil et vos mouvements ne vivent que sur ce téléphone. Une sauvegarde les restaure si vous changez d\'appareil.</string>
+    <string name="saldito_test_copia_boton">Ouvrir la sauvegarde</string>
+    <string name="saldito_tx1_opcion">Réponse %1$d sur 5</string>
+    <string name="saldito_tx1_bloques">Aller à un bloc</string>
+    <string name="saldito_test_importar">Vous avez déjà des mouvements ? Importez un relevé</string>
 </resources>
