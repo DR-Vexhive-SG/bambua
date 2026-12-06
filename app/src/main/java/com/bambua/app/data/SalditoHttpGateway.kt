@@ -240,7 +240,8 @@ internal object SalditoProtocol {
         .put("streakDays", f.streakDays)
 
     fun profileJson(p: SalditoProfile): JSONObject = JSONObject()
-        .put("version", p.profileVersion)
+        // El contrato exige `profileVersion` (Profile.required); `version` era un desajuste del cliente.
+        .put("profileVersion", p.profileVersion)
         .put("tone", p.tone.name.lowercase())
         .apply {
             p.moneyScript?.let { put("moneyScript", it) }

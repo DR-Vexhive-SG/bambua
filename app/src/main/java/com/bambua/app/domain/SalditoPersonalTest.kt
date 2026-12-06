@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Hanry Franco
-// Modificaciones © 2026 operador Bambua: instrumento TX-1 de perfil declarado (43 ítems, 12 escalas).
+// Modificaciones © 2026 operador Bambua: instrumento TX-1 de perfil declarado (43 ítems, 14 escalas).
 package com.bambua.app.domain
 
 import kotlin.math.round
@@ -22,7 +22,7 @@ enum class SalditoOrigin(val key: String) {
 
 /**
  * Instrumento **TX-1** de perfil declarado (`TX-1-INSTRUMENTO.md`, versión 2 del anexo): 43 ítems
- * Likert 1–5, 12 escalas con ítems invertidos, y el mapeo a los campos del contrato.
+ * Likert 1–5, 14 escalas con ítems invertidos, y el mapeo a los campos del contrato.
  *
  * Lo que declara y lo que no (TX-1 §6), y por qué:
  * - **Declara** `moneyScript` (mayor de las cuatro escalas de guion; `freedom` si la mayor < 3.0),
@@ -69,7 +69,7 @@ object SalditoPersonalTest {
     const val RISK_GAP_UNDER = 0.15
     const val RISK_GAP_WINDOW_DAYS = 30L
 
-    /** Las 12 escalas del anexo, con sus ítems y los invertidos (se recodifican como `6 − x`). */
+    /** Las 14 escalas del anexo, con sus ítems y los invertidos (se recodifican como `6 − x`). */
     enum class Scale(val key: String, val items: List<Int>, val inverted: Set<Int>) {
         A_AV("A-av", listOf(1, 2, 3), emptySet()),
         A_WO("A-wo", listOf(4, 5, 6), emptySet()),

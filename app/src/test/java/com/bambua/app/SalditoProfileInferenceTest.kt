@@ -209,6 +209,36 @@ class SalditoProfileInferenceTest {
         assertEquals("selective", p.debtAvoidance)
     }
 
+    @Test fun `la brecha de riesgo cuenta solo ingreso y gasto variable`() {
+        val income = tx(1, today.minusDays(5), type = TxType.INCOME).copy(amount = 100_000)
+        val variable = (2..5).map {
+            tx(it.toLong(), today.minusDays(it.toLong()), type = TxType.EXPENSE).copy(amount = 10_000)
+        }
+        val internos = (10..14).map { tx(it.toLong(), today.minusDays(3), type = TxType.TRANSFER) }
+        val p = SalditoProfileInference.infer(
+            Snapshot(txs = listOf(income) + variable + internos), today,
+            declared = mapOf(SalditoProfileField.RISK_TOLERANCE to "balanced"),
+        )!!
+        // 40.000 de gasto variable sobre 100.000 de ingreso = 40 %, con balanced es `over`.
+        assertEquals("over", p.riskGap)
+        assertEquals("declared", p.origins["riskTolerance"])
+        assertEquals("inferred", p.origins["riskGap"])
+    }
+
+    @Test fun `los traspasos no rellenan el minimo de cinco registros`() {
+        val income = tx(1, today.minusDays(5), type = TxType.INCOME).copy(amount = 100_000)
+        val variable = (2..3).map {
+            tx(it.toLong(), today.minusDays(4), type = TxType.EXPENSE).copy(amount = 40_000)
+        }
+        val internos = (10..16).map { tx(it.toLong(), today.minusDays(2), type = TxType.TRANSFER) }
+        val p = SalditoProfileInference.infer(
+            Snapshot(txs = listOf(income) + variable + internos), today,
+            declared = mapOf(SalditoProfileField.RISK_TOLERANCE to "balanced"),
+        )!!
+        assertEquals("tres registros reales no bastan", null, p.riskGap)
+        assertEquals("balanced", p.riskTolerance)
+    }
+
     @Test fun `lo declarado en el test viaja marcado como declarado y no lo apaga el mute`() {
         val s = Snapshot(txs = spread(delay = 4))
         val p = SalditoProfileInference.infer(

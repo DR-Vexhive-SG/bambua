@@ -122,14 +122,20 @@ object SalditoProfileInference {
      * El proxy usa `billId`: un gasto ligado a una cuenta fija mensual es recurrente; el resto es
      * variable. Es el marcador que la app ya tiene, no una categoría inventada. El resultado se usa
      * como pregunta, nunca como etiqueta.
+     *
+     * El mínimo de registros cuenta solo los movimientos que alimentan la razón (ingreso y gasto
+     * variable). Traspasos, inversiones, pagos de tarjeta, deudas y aportes a metas no son consumo
+     * variable: contarlos permitiría declarar una brecha con dos datos reales y cinco movimientos
+     * internos.
      */
     fun riskGap(snapshot: Snapshot, today: LocalDate, tolerance: String?): String? {
         val from = today.minusDays(WINDOW_DAYS)
-        val recent = snapshot.txs.filter { !it.date.isBefore(from) && !it.date.isAfter(today) }
+        val recent = snapshot.txs.filter {
+            !it.date.isBefore(from) && !it.date.isAfter(today) &&
+                (it.type == TxType.INCOME || (it.type == TxType.EXPENSE && it.billId == null))
+        }
         val income = recent.filter { it.type == TxType.INCOME }.sumOf { it.amount }
-        val variable = recent
-            .filter { it.type == TxType.EXPENSE && it.billId == null }
-            .sumOf { it.amount }
+        val variable = recent.filter { it.type == TxType.EXPENSE }.sumOf { it.amount }
         return SalditoPersonalTest.riskGap(tolerance, variable, income, recent.size)
     }
 

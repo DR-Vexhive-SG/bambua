@@ -128,6 +128,9 @@ class SalditoBackendGatewayTest {
         val cuerpo = http.bodies.last()
         val enviado = JSONObject(cuerpo).getJSONObject("profile")
         assertEquals("vigilance", enviado.getString("moneyScript"))
+        // El contrato exige `profileVersion`; `version` era el desajuste del cliente.
+        assertEquals(2, enviado.getInt("profileVersion"))
+        assertFalse("el contrato no tiene `version`", enviado.has("version"))
         assertEquals("declared", enviado.getJSONObject("origin").getString("moneyScript"))
         assertEquals("inferred", enviado.getJSONObject("origin").getString("timeBias"))
         assertEquals("el origen solo de lo que viaja", 2, enviado.getJSONObject("origin").length())
