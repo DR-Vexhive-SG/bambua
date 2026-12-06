@@ -20,9 +20,10 @@ import java.time.temporal.ChronoUnit
  * 4. el rasgo no se le dice al usuario, solo cambia lo que Saldito propone.
  *
  * Solo se infieren los rasgos con señal en los datos del teléfono. Los que la conducta no puede medir
- * (`moneyScript`, `cushionRule`) llegan **declarados** por el test corto del teléfono (decisión del
- * operador, 2026-12-05) y se marcan con [`SalditoOrigin.DECLARED`]; `riskGap` sigue en `null` porque
- * exige comparar lo declarado con una tolerancia medida que la app no registra.
+ * (`moneyScript`, `cushionRule`, `riskTolerance`) llegan **declarados** por el instrumento TX-1 del
+ * teléfono (decisión del operador, 2026-12-05) y se marcan con [`SalditoOrigin.DECLARED`]. `riskGap`
+ * es un cálculo —tolerancia declarada contra el proxy conductual de TX-1 §7—, así que lleva
+ * [`SalditoOrigin.INFERRED`].
  */
 /** Los seis campos del contrato, con la clave que viaja en el JSON. */
 enum class SalditoProfileField(val key: String) {
@@ -31,6 +32,7 @@ enum class SalditoProfileField(val key: String) {
     DEBT_AVOIDANCE("debtAvoidance"),
     CUSHION_RULE("cushionRule"),
     ABANDONMENT_SIGNAL("abandonmentSignal"),
+    RISK_TOLERANCE("riskTolerance"),
     RISK_GAP("riskGap"),
 }
 
@@ -38,9 +40,10 @@ object SalditoProfileInference {
 
     /**
      * Versión del perfil que entiende el motor. Sube a 2 cuando cada rasgo empieza a llevar su
-     * `origin` (declarado o inferido), que el contrato v1 ya acepta como campo aditivo.
+     * `origin` (declarado o inferido); a 3 con `riskTolerance`, el campo que declara TX-1. El
+     * contrato v1 ya acepta los dos como campos aditivos.
      */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** Ventana móvil de la conducta (R6 §4.2). */
     const val WINDOW_DAYS = 30L
@@ -81,14 +84,19 @@ object SalditoProfileInference {
         val abandonmentSignal = abandonmentSignal(snapshot, today)?.takeUnless { SalditoProfileField.ABANDONMENT_SIGNAL in muted }
         val moneyScript = declared[SalditoProfileField.MONEY_SCRIPT]?.takeIf { it.isNotBlank() }
         val cushionRule = declared[SalditoProfileField.CUSHION_RULE]?.takeIf { it.isNotBlank() }
-        if (moneyScript == null && cushionRule == null &&
-            timeBias == null && debtAvoidance == null && abandonmentSignal == null
+        val riskTolerance = declared[SalditoProfileField.RISK_TOLERANCE]?.takeIf { it.isNotBlank() }
+        // La brecha se calcula, no se contesta: necesita las dos capas (TX-1 §7).
+        val gap = riskGap(snapshot, today, riskTolerance)
+        if (moneyScript == null && cushionRule == null && riskTolerance == null &&
+            timeBias == null && debtAvoidance == null && abandonmentSignal == null && gap == null
         ) {
             return null
         }
         val origins = buildMap {
             moneyScript?.let { put(SalditoProfileField.MONEY_SCRIPT.key, SalditoOrigin.DECLARED.key) }
             cushionRule?.let { put(SalditoProfileField.CUSHION_RULE.key, SalditoOrigin.DECLARED.key) }
+            riskTolerance?.let { put(SalditoProfileField.RISK_TOLERANCE.key, SalditoOrigin.DECLARED.key) }
+            gap?.let { put(SalditoProfileField.RISK_GAP.key, SalditoOrigin.INFERRED.key) }
             timeBias?.let { put(SalditoProfileField.TIME_BIAS.key, SalditoOrigin.INFERRED.key) }
             debtAvoidance?.let { put(SalditoProfileField.DEBT_AVOIDANCE.key, SalditoOrigin.INFERRED.key) }
             abandonmentSignal?.let { put(SalditoProfileField.ABANDONMENT_SIGNAL.key, SalditoOrigin.INFERRED.key) }
@@ -101,8 +109,28 @@ object SalditoProfileInference {
             debtAvoidance = debtAvoidance,
             cushionRule = cushionRule,
             abandonmentSignal = abandonmentSignal,
+            riskTolerance = riskTolerance,
+            riskGap = gap,
             origins = origins,
         )
+    }
+
+    /**
+     * `riskGap` medido en el teléfono (TX-1 §7): proporción del ingreso de los últimos 30 días que se
+     * fue en gasto **variable no recurrente**.
+     *
+     * El proxy usa `billId`: un gasto ligado a una cuenta fija mensual es recurrente; el resto es
+     * variable. Es el marcador que la app ya tiene, no una categoría inventada. El resultado se usa
+     * como pregunta, nunca como etiqueta.
+     */
+    fun riskGap(snapshot: Snapshot, today: LocalDate, tolerance: String?): String? {
+        val from = today.minusDays(WINDOW_DAYS)
+        val recent = snapshot.txs.filter { !it.date.isBefore(from) && !it.date.isAfter(today) }
+        val income = recent.filter { it.type == TxType.INCOME }.sumOf { it.amount }
+        val variable = recent
+            .filter { it.type == TxType.EXPENSE && it.billId == null }
+            .sumOf { it.amount }
+        return SalditoPersonalTest.riskGap(tolerance, variable, income, recent.size)
     }
 
     /**

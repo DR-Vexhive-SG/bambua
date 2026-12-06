@@ -52,6 +52,8 @@ data class SalditoProfile(
     val debtAvoidance: String? = null,
     val cushionRule: String? = null,
     val abandonmentSignal: String? = null,
+    /** Tolerancia declarada al riesgo (TX-1, escala `G-riesgo`). */
+    val riskTolerance: String? = null,
     val riskGap: String? = null,
     /**
      * Origen de cada rasgo que viaja: `moneyScript` → `declared`, `timeBias` → `inferred`…

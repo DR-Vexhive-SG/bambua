@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Hanry Franco
-// Modificaciones © 2026 operador Bambua: test corto de perfil declarado y meta inicial.
+// Modificaciones © 2026 operador Bambua: instrumento TX-1 (43 ítems) y meta inicial.
 package com.bambua.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +17,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,110 +34,59 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bambua.app.R
 import com.bambua.app.data.SalditoProfilePrefs
 import com.bambua.app.domain.Res
 import com.bambua.app.domain.SalditoPersonalTest
-import com.bambua.app.domain.SalditoPersonalTest.TestOption
-import com.bambua.app.domain.SalditoProfileField
+import com.bambua.app.domain.SalditoPersonalTest.Item
 import com.bambua.app.ui.LocalNav
 import com.bambua.app.ui.components.BambuaCard
 import com.bambua.app.ui.components.BambuaTopBar
 
-private data class Pregunta(val id: String, val texto: Int, val opciones: List<Int>, val votos: List<TestOption>)
-
 /**
- * Las seis preguntas del instrumento corto. Los textos viven acá (no en `domain/`) porque son recursos de
- * interfaz; `domain/SalditoPersonalTest` solo cuenta los votos.
- *
- * Cuando el Coach entregue el TX-1 (R6 §8) esta lista se cambia por la suya y sube
- * [SalditoPersonalTest.VERSION].
+ * Texto de cada ítem, en el orden del anexo (id 1 → índice 0). Los textos viven acá y no en `domain/`
+ * porque son recursos de interfaz; el dominio solo conoce ids, escalas e inversiones.
  */
-private val preguntas: List<Pregunta> = listOf(
-    Pregunta(
-        "entrada", R.string.saldito_test_q1,
-        listOf(
-            R.string.saldito_test_q1_a, R.string.saldito_test_q1_b, R.string.saldito_test_q1_c,
-            R.string.saldito_test_q1_d, R.string.saldito_test_q1_e,
-        ),
-        listOf(
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "vigilance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "freedom"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "vigilance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "status"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "avoidance"),
-        ),
-    ),
-    Pregunta(
-        "fin-de-mes", R.string.saldito_test_q2,
-        listOf(
-            R.string.saldito_test_q2_a, R.string.saldito_test_q2_b, R.string.saldito_test_q2_c,
-            R.string.saldito_test_q2_d, R.string.saldito_test_q2_e,
-        ),
-        listOf(
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "vigilance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "worship"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "vigilance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "status"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "avoidance"),
-        ),
-    ),
-    Pregunta(
-        "compra-grande", R.string.saldito_test_q3,
-        listOf(
-            R.string.saldito_test_q3_a, R.string.saldito_test_q3_b, R.string.saldito_test_q3_c,
-            R.string.saldito_test_q3_d, R.string.saldito_test_q3_e,
-        ),
-        listOf(
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "vigilance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "worship"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "vigilance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "status"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "avoidance"),
-        ),
-    ),
-    Pregunta(
-        "hablar-de-plata", R.string.saldito_test_q4,
-        listOf(
-            R.string.saldito_test_q4_a, R.string.saldito_test_q4_b, R.string.saldito_test_q4_c,
-            R.string.saldito_test_q4_d, R.string.saldito_test_q4_e,
-        ),
-        listOf(
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "vigilance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "freedom"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "avoidance"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "status"),
-            TestOption(SalditoProfileField.MONEY_SCRIPT, "avoidance"),
-        ),
-    ),
-    Pregunta(
-        "apartar", R.string.saldito_test_q5,
-        listOf(R.string.saldito_test_q5_a, R.string.saldito_test_q5_b),
-        listOf(
-            TestOption(SalditoProfileField.CUSHION_RULE, "capture_first"),
-            TestOption(SalditoProfileField.CUSHION_RULE, "none"),
-        ),
-    ),
-    Pregunta(
-        "mes-ajustado", R.string.saldito_test_q6,
-        listOf(R.string.saldito_test_q6_a, R.string.saldito_test_q6_b),
-        listOf(
-            TestOption(SalditoProfileField.CUSHION_RULE, "capture_first"),
-            TestOption(SalditoProfileField.CUSHION_RULE, "none"),
-        ),
-    ),
+private val textos: List<Int> = listOf(
+    R.string.saldito_tx1_i1, R.string.saldito_tx1_i2, R.string.saldito_tx1_i3, R.string.saldito_tx1_i4,
+    R.string.saldito_tx1_i5, R.string.saldito_tx1_i6, R.string.saldito_tx1_i7, R.string.saldito_tx1_i8,
+    R.string.saldito_tx1_i9, R.string.saldito_tx1_i10, R.string.saldito_tx1_i11, R.string.saldito_tx1_i12,
+    R.string.saldito_tx1_i13, R.string.saldito_tx1_i14, R.string.saldito_tx1_i15, R.string.saldito_tx1_i16,
+    R.string.saldito_tx1_i17, R.string.saldito_tx1_i18, R.string.saldito_tx1_i19, R.string.saldito_tx1_i20,
+    R.string.saldito_tx1_i21, R.string.saldito_tx1_i22, R.string.saldito_tx1_i23, R.string.saldito_tx1_i24,
+    R.string.saldito_tx1_i25, R.string.saldito_tx1_i26, R.string.saldito_tx1_i27, R.string.saldito_tx1_i28,
+    R.string.saldito_tx1_i29, R.string.saldito_tx1_i30, R.string.saldito_tx1_i31, R.string.saldito_tx1_i32,
+    R.string.saldito_tx1_i33, R.string.saldito_tx1_i34, R.string.saldito_tx1_i35, R.string.saldito_tx1_i36,
+    R.string.saldito_tx1_i37, R.string.saldito_tx1_i38, R.string.saldito_tx1_i39, R.string.saldito_tx1_i40,
+    R.string.saldito_tx1_i41, R.string.saldito_tx1_i42, R.string.saldito_tx1_i43,
+)
+
+/** Título de cada bloque del instrumento (A…I). */
+private val bloques: Map<Char, Int> = mapOf(
+    'A' to R.string.saldito_tx1_bloque_a,
+    'B' to R.string.saldito_tx1_bloque_b,
+    'C' to R.string.saldito_tx1_bloque_c,
+    'D' to R.string.saldito_tx1_bloque_d,
+    'E' to R.string.saldito_tx1_bloque_e,
+    'F' to R.string.saldito_tx1_bloque_f,
+    'G' to R.string.saldito_tx1_bloque_g,
+    'H' to R.string.saldito_tx1_bloque_h,
+    'I' to R.string.saldito_tx1_bloque_i,
 )
 
 /**
- * «El test de Saldito»: la puerta del perfilamiento (decisión del operador, 2026-12-05). Seis preguntas
- * cerradas que declaran `moneyScript` y `cushionRule`, más la meta en palabras del usuario (hasta
+ * «El test de Saldito»: la calibración opcional del perfil declarado (TX-1). 43 ítems Likert 1–5
+ * agrupados en nueve bloques, más la meta en palabras del usuario (hasta
  * [SalditoPersonalTest.GOALS_MAX] caracteres, que se quedan en el teléfono).
  *
- * El test **no consume cupo**: no llama al motor. Solo cambia lo que viaja en cada consulta (códigos),
- * y cada consulta sigue costando 1 (2 al día gratis, 10 en Pro).
+ * El test **no consume consulta**: no llama al motor. Solo cambia los códigos que viajan en cada
+ * consulta (y cada consulta sigue costando 1: 2 al día gratis, 10 en Pro). Ningún puntaje se le
+ * muestra al usuario: las respuestas se convierten en frases de conducta en «Tu perfil».
  */
 @Composable
 fun SalditoTestScreen() {
@@ -144,7 +95,7 @@ fun SalditoTestScreen() {
 
     var consentido by remember { mutableStateOf(SalditoProfilePrefs.consentAt(ctx) > 0) }
     var empezado by remember { mutableStateOf(consentido) }
-    val respuestas = remember { mutableStateMapOf<String, Int>() }
+    val respuestas = remember { mutableStateMapOf<Int, Int>() }
     var meta by remember { mutableStateOf(SalditoProfilePrefs.goalsNote(ctx)) }
     var guardado by remember { mutableStateOf(false) }
 
@@ -189,31 +140,36 @@ fun SalditoTestScreen() {
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 ) { Text(Res.s(R.string.saldito_test_empezar)) }
             } else {
-                preguntas.forEach { q ->
-                    BambuaCard(Modifier.padding(top = 16.dp)) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text(Res.s(q.texto), style = MaterialTheme.typography.titleSmall)
-                            q.opciones.forEachIndexed { i, texto ->
-                                val elegida = respuestas[q.id] == i
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .selectable(selected = elegida, role = Role.RadioButton) { respuestas[q.id] = i }
-                                        .padding(top = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    RadioButton(selected = elegida, onClick = null)
-                                    Text(
-                                        Res.s(texto),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        modifier = Modifier.padding(start = 8.dp),
-                                    )
-                                }
-                            }
-                        }
+                BambuaCard(Modifier.padding(top = 16.dp)) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(
+                            Res.s(R.string.saldito_tx1_escala),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            Res.s(
+                                R.string.saldito_test_progreso,
+                                respuestas.size, SalditoPersonalTest.ITEMS,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
                     }
                 }
 
-                BambuaCard(Modifier.padding(top = 16.dp)) {
+                SalditoPersonalTest.items.groupBy { it.block }.forEach { (bloque, items) ->
+                    Text(
+                        Res.s(bloques.getValue(bloque)),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 22.dp),
+                    )
+                    items.forEach { item ->
+                        ItemRow(item = item, elegida = respuestas[item.id]) { n -> respuestas[item.id] = n }
+                    }
+                }
+
+                BambuaCard(Modifier.padding(top = 20.dp)) {
                     Column(Modifier.padding(14.dp)) {
                         Text(Res.s(R.string.saldito_test_meta_pregunta), style = MaterialTheme.typography.titleSmall)
                         OutlinedTextField(
@@ -235,8 +191,8 @@ fun SalditoTestScreen() {
                 }
 
                 // Si no contestó nada, vino solo a cambiar su meta: se respetan los rasgos que ya
-                // tenía. Con respuestas, se cuenta lo contestado (aunque falte alguna): guardar en
-                // silencio un perfil vacío es peor que declarar con las respuestas que hay.
+                // tenía. Con respuestas, se cuenta lo contestado (aunque falte algún ítem): guardar en
+                // silencio un perfil vacío es peor que declarar con lo que hay.
                 if (guardado) {
                     Text(
                         Res.s(R.string.saldito_test_guardado),
@@ -247,13 +203,10 @@ fun SalditoTestScreen() {
                 } else {
                     Button(
                         onClick = {
-                            val votos = respuestas.mapNotNull { (id, i) ->
-                                preguntas.firstOrNull { it.id == id }?.votos?.getOrNull(i)
-                            }
                             val valores = if (respuestas.isEmpty()) {
                                 SalditoProfilePrefs.declared(ctx)
                             } else {
-                                SalditoPersonalTest.tally(votos)
+                                SalditoPersonalTest.declared(respuestas)
                             }
                             SalditoProfilePrefs.saveTest(ctx, valores, meta.trim())
                             guardado = true
@@ -267,6 +220,41 @@ fun SalditoTestScreen() {
                 Text(Res.s(R.string.saldito_test_ahora_no))
             }
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** Un ítem con su escala 1–5. Sin texto hardcodeado: el número no es una palabra. */
+@Composable
+private fun ItemRow(item: Item, elegida: Int?, onPick: (Int) -> Unit) {
+    Column(Modifier.padding(top = 16.dp)) {
+        Text(Res.s(textos[item.id - 1]), style = MaterialTheme.typography.bodyMedium)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (n in SalditoPersonalTest.MIN_ANSWER..SalditoPersonalTest.MAX_ANSWER) {
+                val sel = elegida == n
+                Box(
+                    Modifier.weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            if (sel) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                        .selectable(selected = sel, role = Role.RadioButton) { onPick(n) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "$n",
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                        color = if (sel) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

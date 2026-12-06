@@ -105,6 +105,15 @@ fun SalditoProfileScreen() {
                         else -> null
                     },
                 )
+                Declarado(
+                    titulo = R.string.saldito_perfil_riesgo,
+                    valor = when (declarado[SalditoProfileField.RISK_TOLERANCE]) {
+                        "risk_taking" -> R.string.saldito_perfil_riesgo_risk_taking
+                        "balanced" -> R.string.saldito_perfil_riesgo_balanced
+                        "conservative" -> R.string.saldito_perfil_riesgo_conservative
+                        else -> null
+                    },
+                )
             }
 
             if (meta.isNotBlank()) {

@@ -14,8 +14,9 @@ import com.bambua.app.domain.SalditoProfileField
  * Tres cosas distintas viven aquí, y no se pisan entre sí:
  *
  * - **Correcciones** («no soy así», R6 §4.4): apagan un rasgo **inferido**; el campo vuelve a `unknown`.
- * - **Declarados** (test corto, 2026-12-05): lo que el usuario contestó. No son una corrección: se
- *   cambian rehaciendo el test, no apagándolos. Se guarda el valor, nunca el texto de las respuestas.
+ * - **Declarados** (instrumento TX-1, 2026-12-05): lo que el usuario contestó. No son una corrección:
+ *   se cambian rehaciendo el test, no apagándolos. Se guarda el valor por campo, nunca el texto de las
+ *   respuestas ni la puntuación de las escalas.
  * - **Consentimiento** del test: cuándo aceptó que esos códigos viajen con cada consulta.
  *
  * La meta escrita a mano (`goalsNote`, hasta [SalditoPersonalTest.GOALS_MAX] caracteres) se queda en el

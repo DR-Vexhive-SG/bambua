@@ -248,6 +248,7 @@ internal object SalditoProtocol {
             p.debtAvoidance?.let { put("debtAvoidance", it) }
             p.cushionRule?.let { put("cushionRule", it) }
             p.abandonmentSignal?.let { put("abandonmentSignal", it) }
+            p.riskTolerance?.let { put("riskTolerance", it) }
             p.riskGap?.let { put("riskGap", it) }
             // D22: el origen dice si el valor lo declaró la persona o lo midió la app. Solo códigos.
             if (p.origins.isNotEmpty()) put("origin", JSONObject(p.origins as Map<*, *>))
