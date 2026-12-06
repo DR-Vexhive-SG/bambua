@@ -16,6 +16,7 @@ object SalditoConfig {
     private const val FILE = "bambua_saldito"
     private const val KEY_SERVER = "server_url"
     private const val KEY_DEVICE = "device_id"
+    private const val KEY_DEVICE_SECRET = "device_secret"
 
     // Claves del respaldo de desarrollo que existió hasta el 2026-12-04. Ya no se escriben; se borran
     // si una instalación de pruebas las dejó guardadas (una de ellas era una clave del proveedor).
@@ -43,6 +44,18 @@ object SalditoConfig {
      */
     fun clear(ctx: Context) {
         prefs(ctx).edit().remove(KEY_SERVER).apply { LEGACY_DEV_KEYS.forEach(::remove) }.apply()
+    }
+
+    /**
+     * Credencial anónima del dispositivo que emite el Worker en `/v1/register` (una sola vez).
+     * No es una clave de proveedor: solo sirve para pedir sesiones de este teléfono. Se guarda en el
+     * almacenamiento privado de la app y nunca sale del teléfono salvo hacia el servidor.
+     */
+    fun deviceSecret(ctx: Context): String? =
+        prefs(ctx).getString(KEY_DEVICE_SECRET, null)?.takeIf { it.isNotBlank() }
+
+    fun setDeviceSecret(ctx: Context, value: String) {
+        prefs(ctx).edit().putString(KEY_DEVICE_SECRET, value.trim()).apply()
     }
 
     /** D2: identidad anónima del dispositivo, generada aquí y nunca derivada de datos personales. */

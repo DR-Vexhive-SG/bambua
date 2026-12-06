@@ -7,6 +7,13 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Clave de arranque del Worker (solo debug). No se versiona: se pasa con -Pbambua.bootstrapKey o
+// BAMBUA_BOOTSTRAP_KEY. En release queda vacía para no meter un secreto en un APK distribuido.
+val salditoBootstrapKey = ((project.findProperty("bambua.bootstrapKey") as String?)
+    ?: System.getenv("BAMBUA_BOOTSTRAP_KEY") ?: "")
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+
 val keystoreProps = Properties().apply {
     // B3 (v0.4): el keystore vive FUERA del repo (../keystore/ del operador) — nunca en el git.
     val f = rootProject.projectDir.parentFile.resolve("keystore/keystore.properties")
@@ -23,6 +30,7 @@ android {
         targetSdk = 36
         versionCode = 8
         versionName = "0.3.0"
+        buildConfigField("String", "SALDITO_BOOTSTRAP_KEY", "\"\"")
     }
 
     signingConfigs {
@@ -47,6 +55,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("String", "SALDITO_BOOTSTRAP_KEY", "\"$salditoBootstrapKey\"")
         }
     }
 

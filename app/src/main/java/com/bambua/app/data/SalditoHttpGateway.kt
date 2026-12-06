@@ -55,20 +55,29 @@ class SalditoException(val status: Int?, message: String) : Exception(message)
 class SalditoTimeoutException : IOException("el servidor no contestó a tiempo")
 
 /**
- * Camino normal: el teléfono habla con el backend del operador (`saldito-backend/`), nunca con el
- * proveedor del LLM.
+ * Camino normal: el teléfono habla con el servidor del operador, nunca con el proveedor del LLM.
  *
- * - `POST /v1/session` abre una sesión anónima del dispositivo y devuelve un token de vida corta
- *   (la clave de descifrado rota en el servidor: D10).
- * - `POST /v1/propose` manda la intención, los hechos agregados y el catálogo, y recibe la
- *   `Proposal`. El servidor aplica el cupo (2/10) y la clave del proveedor vive solo allá.
+ * Hay dos servidores con el mismo contrato de propuesta:
+ * - `saldito-backend/` (docker local): `/v1/session` con el `deviceId` del teléfono.
+ * - el Worker de Cloudflare (`zerog-tee-gateway/`): registro del dispositivo con la clave de
+ *   arranque, `/v1/session` con la credencial del dispositivo y `/v1/propose` con el JWT de sesión.
+ *   El prompt de Saldito vive en el Worker; el teléfono solo manda la intención y los agregados.
  *
- * La sesión se pide por cada propuesta: el token es de un solo uso y de 60 s, así que no se guarda.
+ * `bootstrapKey` solo viene en la compilación de depuración: sin ella se usa el contrato del backend
+ * local. La credencial del dispositivo se guarda en el teléfono y se reutiliza.
+ *
+ * La sesión se pide por cada propuesta: el token es de vida corta y de un solo uso, así que no se
+ * guarda.
  */
 class SalditoBackendGateway(
     private val serverUrl: String,
     private val deviceId: String,
+    private val bootstrapKey: String = "",
+    secret: String? = null,
+    private val saveSecret: (String) -> Unit = {},
 ) : SalditoGateway {
+
+    private var deviceSecret: String? = secret?.takeIf { it.isNotBlank() }
 
     override suspend fun putContext(context: SalditoContext): SalditoContextReceipt =
         SalditoProtocol.localReceipt(context)
@@ -182,7 +191,31 @@ class SalditoBackendGateway(
     )
 
     private suspend fun session(): Session {
+        if (bootstrapKey.isNotBlank()) return workerSession()
         val reply = post("/v1/session", JSONObject().put("deviceId", deviceId), null)
+        return sessionOf(reply)
+    }
+
+    /**
+     * Worker: la credencial del dispositivo se gasta en `/v1/register` una sola vez y luego se cambia
+     * por un JWT de sesión. El nonce viene firmado dentro del token y se manda en cada propuesta.
+     */
+    private suspend fun workerSession(): Session {
+        val secret = deviceSecret ?: register()
+        val reply = post("/v1/session", JSONObject(), secret)
+        return sessionOf(reply)
+    }
+
+    private suspend fun register(): String {
+        val reply = post("/v1/register", JSONObject(), token = null, bootstrapKey = bootstrapKey)
+        val secret = reply.optString("device_secret").takeIf { it.isNotBlank() }
+            ?: throw SalditoException(null, "el servidor no registró el dispositivo")
+        deviceSecret = secret
+        saveSecret(secret)
+        return secret
+    }
+
+    private fun sessionOf(reply: JSONObject): Session {
         val token = reply.optString("token").takeIf { it.isNotBlank() }
             ?: throw SalditoException(null, "el servidor no devolvió la sesión")
         return Session(
@@ -201,6 +234,7 @@ class SalditoBackendGateway(
         token: String?,
         readTimeoutMs: Int = 60_000,
         nonce: String? = null,
+        bootstrapKey: String? = null,
     ): JSONObject =
         withContext(Dispatchers.IO) {
             val url = SalditoProtocol.https(base()) { it + path }
@@ -215,6 +249,7 @@ class SalditoBackendGateway(
                 setRequestProperty("X-Device-Id", deviceId)
                 if (token != null) setRequestProperty("Authorization", "Bearer $token")
                 if (nonce != null) setRequestProperty("X-Session-Nonce", nonce)
+                if (bootstrapKey != null) setRequestProperty("X-Bootstrap-Key", bootstrapKey)
             }
             try {
                 conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }

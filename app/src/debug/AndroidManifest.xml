@@ -3,5 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
     <application
         android:icon="@drawable/ic_launcher_debug"
+        android:networkSecurityConfig="@xml/network_security_config"
         tools:replace="android:icon" />
 </manifest>

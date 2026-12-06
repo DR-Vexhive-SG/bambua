@@ -6,6 +6,7 @@
 // nombres de cuentas o tarjetas, ni ids internos de la base.
 package com.bambua.app.data
 
+import com.bambua.app.BuildConfig
 import com.bambua.app.R
 import com.bambua.app.data.db.Account
 import com.bambua.app.data.db.AccountType
@@ -150,6 +151,14 @@ object SalditoLocal {
      */
     fun gateway(ctx: android.content.Context): com.bambua.app.domain.SalditoGateway? =
         SalditoConfig.serverUrl(ctx).takeIf { it.isNotBlank() }?.let {
-            SalditoBackendGateway(serverUrl = it, deviceId = SalditoConfig.deviceId(ctx))
+            SalditoBackendGateway(
+                serverUrl = it,
+                deviceId = SalditoConfig.deviceId(ctx),
+                // Vacía en release: la clave de arranque del Worker solo existe en la compilación de
+                // depuración que se usa para probar el despliegue.
+                bootstrapKey = BuildConfig.SALDITO_BOOTSTRAP_KEY,
+                secret = SalditoConfig.deviceSecret(ctx),
+                saveSecret = { value -> SalditoConfig.setDeviceSecret(ctx, value) },
+            )
         }
 }
