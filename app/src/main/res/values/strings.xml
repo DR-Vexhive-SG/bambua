@@ -1650,6 +1650,7 @@
     <string name="saldito_rechazo_categoria">Essa categoria não é de gastos.</string>
     <string name="saldito_rechazo_nada_que_editar">Essa mudança não trazia nada para editar.</string>
     <string name="saldito_rechazo_precondicion">Uma condição dessa operação não se cumpre (por exemplo, saldo suficiente).</string>
+    <string name="saldito_rechazo_nonce">A sessão desta proposta não é válida. Peça uma proposta nova.</string>
     <string name="saldito_rechazo_sin_confirmar">A proposta não pedia a sua confirmação.</string>
     <string name="saldito_rechazo_vacia">O Saldito não propôs nenhuma mudança.</string>
     <string name="saldito_rechazo_malformada">A proposta veio malformada.</string>

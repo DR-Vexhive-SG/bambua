@@ -1724,4 +1724,5 @@
     <string name="backup_cifrado_exportar_titulo">백업 비밀번호 정하기</string>
     <string name="backup_cifrado_abrir_titulo">백업 비밀번호</string>
     <string name="backup_cifrado_aviso">복원하면 현재 데이터가 백업 내용으로 바뀝니다.</string>
+    <string name="saldito_rechazo_nonce">이 제안의 세션이 유효하지 않습니다. 새 제안을 요청하세요.</string>
 </resources>

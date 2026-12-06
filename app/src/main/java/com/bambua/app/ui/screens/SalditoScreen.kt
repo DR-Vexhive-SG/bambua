@@ -58,6 +58,7 @@ import com.bambua.app.data.SalditoUndo
 import com.bambua.app.data.SalditoLocal
 import com.bambua.app.data.SalditoPlanSync
 import com.bambua.app.data.SalditoProfilePrefs
+import com.bambua.app.data.SalditoSessionStore
 import com.bambua.app.data.findActivity
 import com.bambua.app.data.SalditoSubscription
 import com.bambua.app.data.SalditoTimeoutException
@@ -251,6 +252,9 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                         profile = perfil,
                     ),
                 ).conCuentaPorDefecto(SalditoLocal.defaultAccountId(snap, settings.defaultAccountId))
+                // La propuesta queda atada a la sesión que la emitió. Si el nonce falta, venció o es
+                // de otra sesión, el aplicador la rechaza antes de escribir.
+                SalditoSessionStore.remember(ctx, p.sessionId, p.nonce, p.nonceExpiresAt)
                 val quota = p.serverQuota
                 if (quota != null) {
                     SalditoSubscription.adoptServer(ctx, quota.day, quota.used)
@@ -697,6 +701,7 @@ fun SalditoScreen(gateway: SalditoGateway? = null, billing: SalditoBilling? = nu
                     c.message(
                         when {
                             out.alreadyApplied -> Res.s(R.string.saldito_ya_aplicada)
+                            out.proposalRejected != null -> motivoLegible(out.proposalRejected)
                             out.appliedCount > 0 -> Res.s(R.string.saldito_dev_aplicada, out.appliedCount)
                             else -> Res.s(R.string.saldito_dev_nada)
                         },

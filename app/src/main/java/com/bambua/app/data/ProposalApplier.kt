@@ -27,6 +27,15 @@ import com.bambua.app.domain.Rejection
 import com.bambua.app.domain.SalditoOp
 import com.bambua.app.domain.Snapshot
 import java.time.LocalDate
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Un solo candado para el camino de escritura: dos toques concurrentes (o un undo mientras se aplica)
+ * no pueden leer el registro a la vez y escribir dos veces. La UI también bloquea el botón, pero la
+ * garantía de dinero no puede depender de que la pantalla se redibuje a tiempo.
+ */
+internal val SalditoApplyMutex = Mutex()
 
 /**
  * Aplica una propuesta del motor a los datos locales. Es el último tramo del flujo de
@@ -46,6 +55,7 @@ class ProposalApplier(
     private val clock: () -> LocalDate = LocalDate::now,
     /** Si viene, la propuesta se aplica una sola vez y queda registrada para «Deshacer». */
     private val ctx: Context? = null,
+    private val nowMs: () -> Long = System::currentTimeMillis,
 ) {
 
     data class Outcome(
@@ -63,10 +73,19 @@ class ProposalApplier(
         val didWrite: Boolean get() = applied.isNotEmpty()
     }
 
-    suspend fun apply(proposal: Proposal): Outcome {
+    suspend fun apply(proposal: Proposal): Outcome = SalditoApplyMutex.withLock { applyLocked(proposal) }
+
+    private suspend fun applyLocked(proposal: Proposal): Outcome {
         // Idempotencia: un reintento o un doble toque que llegue hasta acá no duplica el gasto.
         if (ctx != null && SalditoApplyLog.wasApplied(ctx, proposal.proposalId)) {
             return Outcome(proposal.proposalId, emptyList(), emptyMap(), emptyList(), alreadyApplied = true)
+        }
+        // La propuesta tiene que ser de la sesión activa y su nonce no puede estar vencido. El servidor
+        // ya validó el nonce al emitirla; esta es la segunda mitad, en el teléfono, antes de escribir.
+        if (ctx != null) {
+            nonceProblem(proposal)?.let { reason ->
+                return Outcome(proposal.proposalId, emptyList(), emptyMap(), emptyList(), proposalRejected = reason)
+            }
         }
         val today = clock()
         val snapshot = repo.loadOnce()
@@ -78,11 +97,16 @@ class ProposalApplier(
         if (result.accepted.isEmpty()) {
             return Outcome(proposal.proposalId, emptyList(), emptyMap(), result.rejected)
         }
+        // Idempotencia por op: si otra propuesta repite una op ya escrita, esa op no se escribe otra vez.
+        val pending = result.accepted.filterNot { ctx != null && SalditoApplyLog.wasAppliedOp(ctx, it.id) }
+        if (pending.isEmpty()) {
+            return Outcome(proposal.proposalId, emptyList(), emptyMap(), result.rejected, alreadyApplied = true)
+        }
 
-        val applied = ArrayList<String>(result.accepted.size)
+        val applied = ArrayList<String>(pending.size)
         val written = LinkedHashMap<String, Long>()
         repo.inTransaction {
-            for (op in result.accepted) {
+            for (op in pending) {
                 val id = write(op, snapshot, today)
                 applied += op.id
                 if (id != null) written[op.id] = id
@@ -91,17 +115,31 @@ class ProposalApplier(
         if (ctx != null) {
             // Solo es reversible una tanda que creó movimientos: editar, borrar, presupuestar o pagar
             // tarjeta no se deshace borrando filas.
-            val soloAltas = result.accepted.all {
+            val soloAltas = pending.all {
                 it is OpAddTransaction || it is OpTransfer || it is OpGoalContribution
             }
             SalditoApplyLog.record(
                 ctx,
                 proposal.proposalId,
+                applied,
                 written.values.toList(),
                 undoable = soloAltas && written.size == applied.size,
             )
         }
         return Outcome(proposal.proposalId, applied, written, result.rejected)
+    }
+
+    /** Nonce ausente, vencido o de otra sesión: `null` sólo si la propuesta es aplicable. */
+    private fun nonceProblem(p: Proposal): RejectReason? {
+        val active = ctx?.let { SalditoSessionStore.current(it) } ?: return RejectReason.NONCE_SESSION_MISMATCH
+        if (p.nonce.isNullOrBlank() || p.sessionId.isNullOrBlank() || p.nonceExpiresAt == null) {
+            return RejectReason.NONCE_MISSING
+        }
+        if (p.nonceExpiresAt <= nowMs()) return RejectReason.NONCE_EXPIRED
+        if (active.sessionId != p.sessionId || active.nonce != p.nonce) {
+            return RejectReason.NONCE_SESSION_MISMATCH
+        }
+        return null
     }
 
     /** Escribe una op y devuelve el id de la entidad tocada (`null` si fue un borrado o un ajuste sin id). */

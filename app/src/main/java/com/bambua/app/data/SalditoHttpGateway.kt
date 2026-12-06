@@ -74,7 +74,7 @@ class SalditoBackendGateway(
         SalditoProtocol.localReceipt(context)
 
     override suspend fun propose(request: SalditoProposeRequest): Proposal {
-        val token = session()
+        val s = session()
         val body = JSONObject()
             .put("intent", request.intent)
             .put("locale", request.locale)
@@ -87,13 +87,16 @@ class SalditoBackendGateway(
         // El backend deja al motor hasta 60 s (router.js) y recién entonces responde con un error y
         // devuelve el cupo. La app espera un poco más para recibir esa respuesta en vez de rendirse antes
         // (MEDIDO 2026-12-04: con 60 s en ambos lados, la app decía "no hay conexión" cuando el motor tardaba).
-        val reply = post("/v1/propose", body, token, readTimeoutMs = 75_000)
+        val reply = post("/v1/propose", body, s.token, readTimeoutMs = 75_000, nonce = s.nonce)
         // El backend envuelve la propuesta: {"proposal": {...}, "cupos": {...}}.
         val raw = reply.optJSONObject("proposal")?.toString() ?: reply.toString()
         // Las referencias del catálogo son posiciones: se traducen a ids reales aquí, en el teléfono.
         return SalditoProtocol.parseProposal(raw, request.catalog).copy(
             intentText = request.intent,
             factsCents = request.facts?.let { listOf(it.weeklyBalanceCents, it.weeklyIncomeCents) }.orEmpty(),
+            nonce = reply.optString("nonce").ifBlank { s.nonce.orEmpty() }.ifBlank { null },
+            nonceExpiresAt = reply.optLong("nonceExpiresAt", 0L).takeIf { it > 0L } ?: s.nonceExpiresAt,
+            sessionId = reply.optString("sessionId").ifBlank { s.sessionId.orEmpty() }.ifBlank { null },
             // El servidor dice qué día y cuántas consultas lleva: es la verdad del cupo, no el reloj
             // del teléfono (que puede ir un día atrás).
             serverQuota = reply.optJSONObject("cupos")?.let {
@@ -108,7 +111,7 @@ class SalditoBackendGateway(
     }
 
     override suspend fun chat(request: SalditoChatRequest): SalditoChatReply {
-        val token = session()
+        val s = session()
         val body = JSONObject()
             .put("message", request.message)
             .put("locale", request.locale)
@@ -119,7 +122,7 @@ class SalditoBackendGateway(
                     request.history.forEach { put(JSONObject().put("fromUser", it.fromUser).put("text", it.text)) }
                 },
             )
-        val reply = post("/v1/chat", body, token)
+        val reply = post("/v1/chat", body, s.token)
         return SalditoChatReply(
             mode = SalditoReplyMode.ANSWER,
             text = reply.optString("text").trim(),
@@ -132,16 +135,16 @@ class SalditoBackendGateway(
      * el vencimiento que informa Play. El teléfono solo lleva el recibo; nunca decide el plan.
      */
     override suspend fun verifyPurchase(purchase: SalditoPurchase): SalditoEntitlement {
-        val token = session()
+        val s = session()
         val body = JSONObject().put("purchaseToken", purchase.purchaseToken).put("productId", purchase.productId)
-        val reply = post("/v1/purchase/verify", body, token)
+        val reply = post("/v1/purchase/verify", body, s.token)
         return SalditoEntitlement(paid = reply.optString("plan") == "PAID", until = reply.optLong("until"))
     }
 
     /** `POST /v1/account/delete`: derecho de supresión de la cuenta anónima del servidor. */
     override suspend fun deleteAccount(): Boolean {
-        val token = session()
-        return post("/v1/account/delete", JSONObject(), token).optBoolean("deleted")
+        val s = session()
+        return post("/v1/account/delete", JSONObject(), s.token).optBoolean("deleted")
     }
 
     /** `GET /v1/health` (sin token): 2xx = el servidor responde; 401/403 = la dirección es de otro. */
@@ -171,10 +174,23 @@ class SalditoBackendGateway(
     /** La dirección puede venir con o sin `/v1`: el contrato fija las rutas y acá se normaliza. */
     private fun base(): String = serverUrl.trim().trimEnd('/').removeSuffix("/v1")
 
-    private suspend fun session(): String {
+    private data class Session(
+        val token: String,
+        val nonce: String?,
+        val sessionId: String?,
+        val nonceExpiresAt: Long?,
+    )
+
+    private suspend fun session(): Session {
         val reply = post("/v1/session", JSONObject().put("deviceId", deviceId), null)
-        return reply.optString("token").takeIf { it.isNotBlank() }
+        val token = reply.optString("token").takeIf { it.isNotBlank() }
             ?: throw SalditoException(null, "el servidor no devolvió la sesión")
+        return Session(
+            token = token,
+            nonce = reply.optString("nonce").ifBlank { null },
+            sessionId = reply.optString("sessionId").ifBlank { null },
+            nonceExpiresAt = reply.optLong("nonceExpiresAt", 0L).takeIf { it > 0L },
+        )
     }
 
     /* ------------------------------- HTTP -------------------------------- */
@@ -184,6 +200,7 @@ class SalditoBackendGateway(
         body: JSONObject,
         token: String?,
         readTimeoutMs: Int = 60_000,
+        nonce: String? = null,
     ): JSONObject =
         withContext(Dispatchers.IO) {
             val url = SalditoProtocol.https(base()) { it + path }
@@ -197,6 +214,7 @@ class SalditoBackendGateway(
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("X-Device-Id", deviceId)
                 if (token != null) setRequestProperty("Authorization", "Bearer $token")
+                if (nonce != null) setRequestProperty("X-Session-Nonce", nonce)
             }
             try {
                 conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }

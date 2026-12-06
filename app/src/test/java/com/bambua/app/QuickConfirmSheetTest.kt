@@ -26,6 +26,7 @@ import com.bambua.app.data.db.CategoryKind
 import com.bambua.app.data.db.Tx
 import com.bambua.app.data.db.TxType
 import com.bambua.app.data.SalditoApplyLog
+import com.bambua.app.data.SalditoSessionStore
 import com.bambua.app.domain.Ledger
 import com.bambua.app.domain.OpAddTransaction
 import com.bambua.app.domain.OpDeleteTransaction
@@ -71,6 +72,10 @@ class QuickConfirmSheetTest {
     private fun snap(): Snapshot = runBlocking { c.repo.loadOnce() }
 
     @Before fun setUp() {
+        SalditoSessionStore.remember(
+            ApplicationProvider.getApplicationContext(),
+            SalditoSamples.SESSION_ID, SalditoSamples.NONCE, Long.MAX_VALUE,
+        )
         runBlocking {
             c = AppContainer(ApplicationProvider.getApplicationContext())
             c.repo.ensureSeeded()

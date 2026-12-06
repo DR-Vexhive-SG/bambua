@@ -1724,4 +1724,5 @@
     <string name="backup_cifrado_exportar_titulo">バックアップのパスワードを決める</string>
     <string name="backup_cifrado_abrir_titulo">バックアップのパスワード</string>
     <string name="backup_cifrado_aviso">復元すると現在のデータはバックアップの内容に置き換わります。</string>
+    <string name="saldito_rechazo_nonce">この提案のセッションは無効です。新しい提案をリクエストしてください。</string>
 </resources>

@@ -1751,4 +1751,5 @@
     <string name="backup_cifrado_exportar_titulo">Scegli una password per la copia</string>
     <string name="backup_cifrado_abrir_titulo">Password della copia</string>
     <string name="backup_cifrado_aviso">Il ripristino sostituisce i dati attuali con quelli della copia.</string>
+    <string name="saldito_rechazo_nonce">La sessione di questa proposta non è valida. Chiedi una nuova proposta.</string>
 </resources>

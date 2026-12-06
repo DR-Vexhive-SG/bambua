@@ -44,6 +44,12 @@ enum class RejectReason {
     PRECONDITION_FAILED,
     /** La op mueve un importe que no aparece en lo que dijo el usuario ni en los hechos. */
     AMOUNT_NOT_IN_SOURCE,
+    /** La propuesta no trae el nonce de la sesión que la emitió. */
+    NONCE_MISSING,
+    /** El nonce venció: la confirmación llegó tarde y hay que pedir una propuesta nueva. */
+    NONCE_EXPIRED,
+    /** El nonce pertenece a otra sesión; no se puede aplicar una propuesta vieja. */
+    NONCE_SESSION_MISMATCH,
 }
 
 data class Rejection(val opId: String, val reason: RejectReason, val detail: String = "")

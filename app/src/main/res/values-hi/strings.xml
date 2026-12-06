@@ -1751,4 +1751,5 @@
     <string name="backup_cifrado_exportar_titulo">बैकअप के लिए पासवर्ड चुनें</string>
     <string name="backup_cifrado_abrir_titulo">बैकअप का पासवर्ड</string>
     <string name="backup_cifrado_aviso">बहाल करने पर मौजूदा डेटा बैकअप से बदल जाएगा।</string>
+    <string name="saldito_rechazo_nonce">इस प्रस्ताव का सत्र मान्य नहीं है। नया प्रस्ताव माँगें।</string>
 </resources>

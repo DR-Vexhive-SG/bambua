@@ -1525,6 +1525,7 @@
     <string name="saldito_rechazo_categoria">That category isn’t for expenses.</string>
     <string name="saldito_rechazo_nada_que_editar">That change had nothing to edit.</string>
     <string name="saldito_rechazo_precondicion">A condition for that operation isn’t met (for example, enough balance).</string>
+    <string name="saldito_rechazo_nonce">The session for this proposal is not valid. Ask for a new proposal.</string>
     <string name="saldito_rechazo_sin_confirmar">The proposal didn’t ask for your confirmation.</string>
     <string name="saldito_rechazo_vacia">Saldito didn’t propose any change.</string>
     <string name="saldito_rechazo_malformada">The proposal was malformed.</string>

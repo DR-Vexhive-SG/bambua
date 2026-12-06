@@ -1751,4 +1751,5 @@
     <string name="backup_cifrado_exportar_titulo">Choisissez un mot de passe pour la sauvegarde</string>
     <string name="backup_cifrado_abrir_titulo">Mot de passe de la sauvegarde</string>
     <string name="backup_cifrado_aviso">La restauration remplace les données actuelles par celles de la sauvegarde.</string>
+    <string name="saldito_rechazo_nonce">La session de cette proposition n’est pas valide. Demande une nouvelle proposition.</string>
 </resources>

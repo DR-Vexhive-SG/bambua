@@ -92,7 +92,8 @@ class SalditoBackendGatewayTest {
         http = TinyHttpServer()
         http.start()
         http.routes["/v1/session"] =
-            200 to """{"token":"tok-1","expiresAt":1,"plan":"FREE","cupos":{"limit":2,"used":0,"left":2}}"""
+            200 to """{"token":"tok-1","expiresAt":1,"nonce":"nonce-1","sessionId":"sess-1",
+                "nonceExpiresAt":9999999999999,"plan":"FREE","cupos":{"limit":2,"used":0,"left":2}}"""
     }
 
     @After fun tearDown() = http.stop()
@@ -110,6 +111,9 @@ class SalditoBackendGatewayTest {
         assertEquals("prop-b1", p.proposalId)
         assertEquals(300000L, p.ops.filterIsInstance<OpSetBudget>().single().limitCents)
         assertEquals("Bearer tok-1", http.lastAuth)
+        assertEquals("nonce-1", http.lastNonce)
+        assertEquals("nonce-1", p.nonce)
+        assertEquals("sess-1", p.sessionId)
         assertTrue("el token es el del backend, no el de un proveedor", http.bodies.none { it.contains("sk-") })
         assertTrue(http.bodies.last().contains("\"intent\""))
         assertEquals("dev-123", http.lastDevice)
@@ -350,6 +354,7 @@ private class TinyHttpServer {
     val routes: MutableMap<String, Pair<Int, String>> = java.util.Collections.synchronizedMap(mutableMapOf())
     @Volatile var lastBody: String = ""
     @Volatile var lastAuth: String? = null
+    @Volatile var lastNonce: String? = null
     @Volatile var lastDevice: String? = null
     val bodies: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
     val calls: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
@@ -378,6 +383,7 @@ private class TinyHttpServer {
         val path = requestLine.split(" ").getOrNull(1)?.substringBefore('?') ?: "/"
         var length = 0
         var auth: String? = null
+        var nonce: String? = null
         var device: String? = null
         while (true) {
             val line = readLine(input) ?: break
@@ -389,6 +395,7 @@ private class TinyHttpServer {
             when (name) {
                 "content-length" -> length = value.toIntOrNull() ?: 0
                 "authorization" -> auth = value
+                "x-session-nonce" -> nonce = value
                 "x-device-id" -> device = value
             }
         }
@@ -402,6 +409,7 @@ private class TinyHttpServer {
         }
         lastBody = String(bytesBody, 0, read, Charsets.UTF_8)
         lastAuth = auth
+        lastNonce = nonce
         lastDevice = device
         bodies += lastBody
         calls += path

@@ -15,6 +15,8 @@ import java.time.LocalDate
 object SalditoSamples {
 
     const val PROP_ID = "dev-prop-0001"
+    const val SESSION_ID = "dev-session"
+    const val NONCE = "dev-nonce"
 
     fun proposal(s: Snapshot, today: LocalDate): Proposal {
         val ops = ArrayList<SalditoOp>(2)
@@ -44,6 +46,11 @@ object SalditoSamples {
             )
         }
 
-        return Proposal(PROP_ID, ops)
+        return Proposal(
+            PROP_ID, ops,
+            nonce = NONCE,
+            nonceExpiresAt = Long.MAX_VALUE,
+            sessionId = SESSION_ID,
+        )
     }
 }

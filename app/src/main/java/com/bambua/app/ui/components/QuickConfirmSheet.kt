@@ -96,6 +96,10 @@ fun motivoLegible(reason: RejectReason): String = when (reason) {
     RejectReason.EMPTY_PROPOSAL -> R.string.saldito_rechazo_vacia
     RejectReason.TOO_MANY_OPS -> R.string.saldito_rechazo_demasiadas
     RejectReason.DUPLICATE_ID, RejectReason.BLANK_ID, RejectReason.SHORT_ID -> R.string.saldito_rechazo_malformada
+    RejectReason.NONCE_MISSING,
+    RejectReason.NONCE_EXPIRED,
+    RejectReason.NONCE_SESSION_MISMATCH,
+    -> R.string.saldito_rechazo_nonce
 }.let { Res.s(it) }
 
 /**

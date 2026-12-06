@@ -97,6 +97,7 @@ import com.bambua.app.domain.Money
 import com.bambua.app.domain.Proposal
 import com.bambua.app.domain.ProposalValidator
 import com.bambua.app.domain.SalditoSamples
+import com.bambua.app.data.SalditoSessionStore
 import com.bambua.app.ui.components.QuickConfirmSheet
 import com.bambua.app.ui.theme.palette
 import com.bambua.app.ui.LocalNav
@@ -320,7 +321,11 @@ fun SettingsScreen() {
                     SettingLink(
                         Icons.Rounded.Explore, Res.s(R.string.saldito_dev_probar),
                         Res.s(R.string.saldito_dev_probar_sub),
-                    ) { devProposal = SalditoSamples.proposal(l.s, l.today) }
+                    ) {
+                        val p = SalditoSamples.proposal(l.s, l.today)
+                        SalditoSessionStore.remember(ctx, p.sessionId, p.nonce, p.nonceExpiresAt)
+                        devProposal = p
+                    }
                 }
             }
 

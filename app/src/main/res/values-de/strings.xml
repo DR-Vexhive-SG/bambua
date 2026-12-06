@@ -1751,4 +1751,5 @@
     <string name="backup_cifrado_exportar_titulo">Passwort für die Sicherung wählen</string>
     <string name="backup_cifrado_abrir_titulo">Passwort der Sicherung</string>
     <string name="backup_cifrado_aviso">Beim Wiederherstellen werden die aktuellen Daten durch die der Sicherung ersetzt.</string>
+    <string name="saldito_rechazo_nonce">Die Sitzung dieses Vorschlags ist ungültig. Fordere einen neuen Vorschlag an.</string>
 </resources>

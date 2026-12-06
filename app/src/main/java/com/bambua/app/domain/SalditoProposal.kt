@@ -216,6 +216,13 @@ data class Proposal(
     val factsCents: List<Long> = emptyList(),
     /** Cupos que devolvió el servidor en esta misma respuesta (el día lo decide él). */
     val serverQuota: SalditoServerQuota? = null,
+    /**
+     * Nonce de la sesión que emitió esta propuesta. El servidor lo valida al emitirla y la app lo
+     * vuelve a validar antes de escribir: sin él, vencido o de otra sesión, no se aplica nada.
+     */
+    val nonce: String? = null,
+    val nonceExpiresAt: Long? = null,
+    val sessionId: String? = null,
 )
 
 /**
